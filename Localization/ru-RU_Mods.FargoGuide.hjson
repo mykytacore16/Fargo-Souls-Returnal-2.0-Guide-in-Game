@@ -1,4 +1,4 @@
-Keybinds.ToggleBook.DisplayName: Открыть книгу-гайд
+Keybinds.ToggleBook.DisplayName: Открыть Гайд
 
 Configs: {
 	Figure: {
@@ -21,7 +21,7 @@ Configs: {
 	}
 
 	GuideConfig: {
-		DisplayName: Настройки книги
+		DisplayName: Гайд: настройки
 
 		GearFigure: {
 			Label: Кто показывает снаряжение
@@ -67,9 +67,9 @@ UI: {
 	SearchCreature: существо
 	SearchPlace: место
 	SearchChapter: глава
-	Title: Гайд Fargo Souls
+	Title: Гайд
 	SubTitle: По главе на каждого босса
-	Button: Гайд Fargo Souls
+	Button: Гайд
 	Contents: Оглавление
 	NewChapter: В книге Fargo открылась новая глава: {0}
 	HadBefore: Уже было у вас

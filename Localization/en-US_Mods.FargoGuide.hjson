@@ -1,4 +1,4 @@
-Keybinds.ToggleBook.DisplayName: Open the guide book
+Keybinds.ToggleBook.DisplayName: Open the Guide
 
 Configs: {
 	Figure: {
@@ -21,7 +21,7 @@ Configs: {
 	}
 
 	GuideConfig: {
-		DisplayName: Book settings
+		DisplayName: Guide: settings
 
 		GearFigure: {
 			Label: Who shows the gear
@@ -67,9 +67,9 @@ UI: {
 	SearchCreature: creature
 	SearchPlace: place
 	SearchChapter: chapter
-	Title: Fargo Souls Guide
+	Title: Guide
 	SubTitle: One chapter for every boss
-	Button: Fargo Souls Guide
+	Button: Guide
 	Contents: Contents
 	NewChapter: A new chapter opened in the Fargo book: {0}
 	HadBefore: You had it before
