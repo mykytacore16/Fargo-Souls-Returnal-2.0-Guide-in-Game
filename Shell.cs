@@ -42,67 +42,79 @@ internal static partial class Book
 			}
 	}
 
-	/// <summary>A tongue of stitched leather of any size. Its corners stay as they are and the middle is repeated, so the stitches are always equally long.</summary>
-	/// <param name="name">Tab sticks out to the right, TabLong has a seam too, TabUp upwards, TabDown downwards, Pill is closed at both ends.</param>
-	/// <param name="e">Size of a corner.</param>
-	internal static void Tongue(string name, float x, float y, float w, float h, Color c, bool mirror = false, int e = 18)
+	/// <summary>One square dot of the shell in units of the book. It always covers a whole number of dots of the screen: only then is the upper corner the exact mirror of the lower one.</summary>
+	internal static float U => Dot / (K * Main.UIScale);
+	private static int Dot => Math.Max(1, (int)MathF.Round(2 * K * Main.UIScale));
+	/// <summary>The nearest place that begins on a whole dot of the screen. Everything that stands whole U away from it does so too.</summary>
+	private static float Lay(float v, float origin) => (Edge(v, origin) - origin) / K;
+
+	/// <summary>A tongue of soft leather of any size. Its corners stay as they are and the middle is repeated.</summary>
+	/// <param name="name">Tab sticks out to the right, TabLong has a seam too, TabUp upwards, TabDown downwards, Pill is closed at both ends. Back and BackDown are the flaps that lie under them.</param>
+	internal static void Tongue(string name, float x, float y, float w, float h, Color c, bool mirror = false)
 	{
 		var t = Tex(name);
-		void Cut(List<(float at, int from, int size)> l, float full, int size)
+		float ui = Main.UIScale;
+		int d = Dot, corner = name switch { "Back" or "BackDown" => 16, "TabLong" => 9, _ => 8 }, left = (int)MathF.Round((O.X + x * K) * ui), top = (int)MathF.Round((O.Y + y * K) * ui), wide = (int)MathF.Round((O.X + (x + w) * K) * ui) - left, high = (int)MathF.Round((O.Y + (y + h) * K) * ui) - top;
+		if (wide < 2 || high < 2)
+			return;
+		// at, size: dots of the screen; from, dots: of the picture
+		void Cut(List<(int at, int size, int from, int dots)> l, int full, int size, bool rootLast)
 		{
 			l.Clear();
-			float a = Math.Min(e, full / 2);
-			l.Add((0, 0, (int)a));
+			int e = Math.Min(corner * d, full / 2), tile = (size / 2 - 2 * corner) * d, room = full - 2 * e, cut = room % tile, p = e;
+			l.Add((0, e, 0, Math.Max(1, e * 2 / d)));
+			void Rest()
+			{
+				if (cut == 0)
+					return;
+				int n = Math.Max(1, (int)MathF.Round(cut * 2f / d));
+				l.Add((p, cut, rootLast ? corner * 2 : size - corner * 2 - n, n));
+				p += cut;
+			}
 			// whole pieces are laid from the free end, what is cut lies at the root, under the cover
-			float p = a, room = full - 2 * a, first = room % (size - 2 * e);
-			if (first > .01f)
-			{
-				int len = Math.Max(1, (int)MathF.Round(first));
-				l.Add((p, size - e - len, len));
-				p += first;
-			}
-			for (; p < full - a - .01f; p += size - 2 * e)
-				l.Add((p, e, size - 2 * e));
-			l.Add((full - a, size - (int)a, (int)a));
+			if (!rootLast)
+				Rest();
+			for (int i = room / tile; i > 0; i--, p += tile)
+				l.Add((p, tile, corner * 2, size - corner * 4));
+			if (rootLast)
+				Rest();
+			int k = Math.Max(1, (full - p) * 2 / d);
+			l.Add((p, full - p, size - k, k));
 		}
-		Cut(across, w, t.Width);
-		Cut(along, h, t.Height);
-		for (int j = 0; j < along.Count; j++)
-		{
-			float y0 = Edge(y + along[j].at, O.Y), y1 = Edge(j + 1 < along.Count ? y + along[j + 1].at : y + h, O.Y);
-			for (int i = 0; i < across.Count; i++)
+		Cut(across, wide, t.Width, false);
+		Cut(along, high, t.Height, name == "TabUp");
+		foreach (var (ay, sy, fy, ny) in along)
+			foreach (var (ax, sx, fx, nx) in across)
 			{
-				float a = across[i].at, b = i + 1 < across.Count ? across[i + 1].at : w, x0 = Edge(mirror ? x + w - b : x + a, O.X), x1 = Edge(mirror ? x + w - a : x + b, O.X);
-				var src = new Rectangle(across[i].from, along[j].from, across[i].size, along[j].size);
-				if (x1 > x0 && y1 > y0 && src.Width > 0 && src.Height > 0)
-					Sb.Draw(t, new Vector2(x0, y0), src, c * Alpha, 0, Vector2.Zero, new Vector2((x1 - x0) / src.Width, (y1 - y0) / src.Height), mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+				int px = mirror ? left + wide - ax - sx : left + ax;
+				Sb.Draw(t, new Vector2(px, top + ay) / ui, new Rectangle(fx, fy, nx, ny), c * Alpha, 0, Vector2.Zero, new Vector2(sx / (float)nx, sy / (float)ny) / ui, mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
 			}
-		}
 	}
-	private static readonly List<(float at, int from, int size)> across = new(), along = new();
+	private static readonly List<(int at, int size, int from, int dots)> across = new(), along = new();
 
 	/// <summary>The tongue with its shadow; the open one has a golden rim.</summary>
 	private static void Flap(string name, float x, float y, float w, float h, Color c, bool open, bool mirror = false)
 	{
-		float up = name == "TabUp" ? 1 : 0, down = name == "TabDown" ? 1 : 0, side = 1 - up - down;
-		if (open && name == "Pill")
-		{
-			Tongue(name, x - 3, y - 3, w + 6, h + 6, new Color(255, 214, 92));
-			open = false;
-		}
-		Tongue(name, x + 2, y + 3 - up * 3, w, h, Color.Black * .28f, mirror);
+		float u = U;
+		bool up = name == "TabUp", down = name == "TabDown", both = name == "Pill", side = !up && !down && !both;
+		Tongue(name, x + u, up ? y : y + 1.5f * u, w, h, Color.Black * .28f, mirror);
 		if (open)
-			Tongue(name, x - 3 * (1 - side) - (side > 0 && mirror ? 3 : 0), y - 3 * (1 - down), w + 3 * (2 - side), h + 3 * (1 + side), new Color(255, 214, 92), mirror);
+		{
+			float l = side && !mirror ? 0 : u, r = side && mirror ? 0 : u, t = down ? 0 : u, b = up ? 0 : u;
+			Tongue(name, x - l, y - t, w + l + r, h + t + b, new Color(255, 214, 92), mirror);
+		}
 		Tongue(name, x, y, w, h, c, mirror);
 	}
 
 	private static float Edge(float v, float origin) => MathF.Round((origin + v * K) * Main.UIScale) / Main.UIScale;
 
-	/// <summary>A small picture of the shell in its own size, one dot is one unit.</summary>
+	/// <summary>A small picture of the shell around a point, its left half is the exact mirror of the right one.</summary>
 	private static void Piece(string name, float cx, float cy, Color c, bool mirror = false)
 	{
 		var t = Tex(name);
-		Sb.Draw(t, new Vector2(Edge(cx - t.Width / 2f, O.X), Edge(cy - t.Height / 2f, O.Y)), null, c * Alpha, 0, Vector2.Zero, K, mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+		float ui = Main.UIScale, s = Dot / 2f;
+		var at = new Vector2(MathF.Round((O.X + cx * K) * ui - t.Width * s / 2), MathF.Round((O.Y + cy * K) * ui - t.Height * s / 2)) / ui;
+		Sb.Draw(t, at, null, c * Alpha, 0, Vector2.Zero, s / ui, mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
 	}
 
 	private static readonly float[] lifted = new float[2];
@@ -131,7 +143,7 @@ internal static partial class Book
 		Crisp(() =>
 		{
 			Flap("TabUp", x, closeY, w, 64, on ? new Color(255, 170, 170) : new Color(240, 150, 176), false);
-			Img(Tex("Cross"), x + w / 2 - 10, closeY + 12, 20, 20, Color.White);
+			Piece("Cross", x + w / 2, closeY + 21, Color.White);
 		});
 		if (!on)
 			return;

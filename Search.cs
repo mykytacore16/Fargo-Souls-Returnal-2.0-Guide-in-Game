@@ -243,7 +243,7 @@ internal static class Search
 		{
 			Book.Tongue("Pill", X + 2, y + 3, FieldW, FieldH, Color.Black * .28f);
 			if (Active)
-				Book.Tongue("Pill", X - 3, y - 3, FieldW + 6, FieldH + 6, new Color(255, 214, 92));
+				Book.Tongue("Pill", X - Book.U, y - Book.U, FieldW + 2 * Book.U, FieldH + 2 * Book.U, new Color(255, 214, 92));
 			Book.Tongue("Pill", X, y, FieldW, FieldH, Color.Lerp(new Color(226, 204, 172), new Color(255, 242, 216), lift));
 			Book.Img(Book.Tex("Lens"), X + 14, y + 8, 22, 22, Color.White);
 			if (text.Length > 0)

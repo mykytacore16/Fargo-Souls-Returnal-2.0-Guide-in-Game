@@ -19,7 +19,10 @@ internal static partial class Book
 	private static readonly List<Section> sections = new();
 	/// <summary>Where each tongue begins in the row and how wide it is.</summary>
 	private static readonly List<(float x, float w)> flaps = new();
-	private const float BarX = 40, BarW = W - 80, BarTop = 590, BarLow = 652, BarS = .84f, End = 34;
+	private const float BarX = 50, BarW = W - 100, BarTop = 586, BarS = .82f, End = 32;
+	/// <summary>Lower ends of the tongues, and of the flap below them: around the tongues lies as much leather as in the list of bosses.</summary>
+	private static float BarLow => Lay(610, O.Y) + 18 * U;
+	private static float BarEnd => BarLow + Round * U;
 	private static float barLong, bar, barTo;
 	private static int barAt = -1;
 	private static readonly float[] ends = new float[2];
@@ -77,7 +80,7 @@ internal static partial class Book
 
 	private static float BarMore => Math.Max(0, barLong - (BarW - 2 * End));
 	private static bool BarScrolls => barLong > BarW + 1;
-	private static bool OverBar => flaps.Count > 0 && In(BarX, H - 14, BarW, BarLow - H + 20);
+	private static bool OverBar => flaps.Count > 0 && In(BarX - 12, H - 14, BarW + 24, BarEnd - H + 14);
 
 	/// <summary>The wheel over the row moves the row and not the pages.</summary>
 	private static bool BarWheel(int wheel)
@@ -109,9 +112,16 @@ internal static partial class Book
 		Glide(ref bar, barTo, .22f);
 		float side = BarScrolls ? End : 0, x0 = BarX + side, wide = BarW - 2 * side;
 		int over = -1;
-		if (In(x0, H - 10, wide, BarLow - H + 14))
-			over = flaps.FindIndex(f => In(x0 + f.x - bar, H - 10, f.w, BarLow - H + 14));
+		if (In(x0, H - 10, wide, BarLow - H + 12))
+			over = flaps.FindIndex(f => In(x0 + f.x - bar, H - 10, f.w, BarLow - H + 12));
 		var tint = Color.Lerp(Paint, new Color(236, 212, 184), .55f);
+		float u = U, low = BarLow, mid = (610 + low) / 2;
+		// the same flap of the cover as at the right side, only it hangs down
+		Crisp(() =>
+		{
+			Tongue("BackDown", BarX - (Round - 1) * u, BarTop, BarW + 2 * Round * u, BarEnd - BarTop + 2 * u, Color.Black * .30f);
+			Tongue("BackDown", BarX - Round * u, BarTop, BarW + 2 * Round * u, BarEnd - BarTop, Color.White);
+		});
 		Window(x0 - (BarScrolls ? 0 : 6), BarTop, wide + (BarScrolls ? 0 : 12), 90, () =>
 		{
 			Crisp(() =>
@@ -124,20 +134,20 @@ internal static partial class Book
 						float x = x0 + flaps[i].x - bar;
 						if (here != (turn == 1) || x > x0 + wide || x + flaps[i].w < x0)
 							continue;
-						Flap("TabDown", x, BarTop, flaps[i].w, BarLow - BarTop + (here ? 7 : i == over ? 4 : 0), Color.Lerp(tint, new Color(255, 250, 238), here ? .62f : i == over ? .46f : .10f), here);
+						Flap("TabDown", x, BarTop, flaps[i].w, low - BarTop + (here ? 2 * u : i == over ? u : 0), Color.Lerp(tint, new Color(255, 250, 238), here ? .62f : i == over ? .46f : .10f), here);
 					}
 			});
 			for (int i = 0; i < flaps.Count; i++)
-				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, BarS)) / 2, 622 + (Here(i) ? 4 : i == over ? 2 : 0), BarS, Here(i) || i == over ? Red : Ink);
+				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, BarS)) / 2, mid - 11 * BarS + (Here(i) ? u : i == over ? u / 2 : 0), BarS, Here(i) || i == over ? Red : Ink);
 		});
 		if (BarScrolls)
 			for (int e = 0; e < 2; e++)
 			{
-				bool can = e == 0 ? barTo > 1 : barTo < BarMore - 1, on = can && In(e == 0 ? BarX - 4 : BarX + BarW - End + 4, H - 10, End, BarLow - H + 14);
+				bool can = e == 0 ? barTo > 1 : barTo < BarMore - 1, on = can && In(e == 0 ? BarX - 4 : BarX + BarW - End + 4, H - 10, End, BarLow - H + 12);
 				Glide(ref ends[e], on ? 1 : 0, .25f);
-				float cx = e == 0 ? BarX + End / 2 - 3 : BarX + BarW - End / 2 + 3;
-				if (can)
-					Crisp(() => Piece(on ? "TurnOn" : "Turn", cx + (e == 0 ? -3 : 3) * ends[e], 634, Color.White, e == 0));
+				float cx = e == 0 ? BarX + End / 2 - 4 : BarX + BarW - End / 2 + 4;
+				// where nothing more follows the arrow is only a pale mark
+					Crisp(() => Piece(on ? "TurnOn" : "Turn", cx + (e == 0 ? -3 : 3) * ends[e], mid, Color.White * (can ? 1 : .35f), e == 0));
 				if (on && Clicked())
 				{
 					SoundEngine.PlaySound(SoundID.MenuTick);
