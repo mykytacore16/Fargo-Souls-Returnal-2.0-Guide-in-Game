@@ -106,10 +106,15 @@ internal class Heading : Block
 	private readonly string text;
 	private readonly float s;
 	private readonly bool title;
+	/// <summary>The words as they were given, and whether it is only a side note.</summary>
+	public readonly string Said;
+	public readonly bool Small;
 	private readonly int kind, seed;
 	public Heading(string text, float scale, int seed, float max = 420)
 	{
 		// a side note is written in plain letters, only sections and names are in capitals
+		Said = text;
+		Small = scale < .39f;
 		this.text = scale < .39f ? text : text.ToUpper();
 		this.seed = seed;
 		title = scale > .6f;
@@ -160,7 +165,10 @@ internal class Titled : Block
 		parts.Add((b, b.W < W ? Math.Min(W - b.W, 6 + seed % 9) : 0, h.H + 3));
 		H = h.H + 3 + b.H;
 		LessonNo = b.LessonNo;
+		Section = h.Small ? null : h.Said;
 	}
+	/// <summary>Name of the section that begins here.</summary>
+	public readonly string Section;
 	public override bool Open => parts[1].b.Open;
 	/// <summary>Where the announced thing begins, and whether it begins with words and not with a picture.</summary>
 	public float Lead => parts[1].y;

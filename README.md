@@ -35,9 +35,12 @@
 - **Что купить, вместо того чтобы фармить,** и как заработать денег.
 - **Дома и биомы, счастье жителей, столбы.**
 - **Энциклопедия:** страница у каждой вещи, существа, места и эффекта, больше 2600 страниц. Поиск понимает русский, английский и опечатки.
+- **Разделы под книгой:** у длинных глав внизу видны все разделы, нажал и сразу читаешь нужный.
 - **Как найти мерцание:** книга смотрит на ваш мир и говорит, с какой стороны и на какой глубине искать.
 
 ![Фермы, крылья и дома](docs/github/plans.jpg)
+
+![Разделы главы под книгой](docs/github/sections.jpg)
 
 Левый клик по вещи открывает её страницу, правый клик открывает Recipe Browser. Зелёная галочка значит, что вещь у вас есть, золотая, что уже была. Глава «Хитрости» скрыта, её включают в настройках мода.
 
@@ -72,6 +75,7 @@ A complete guide to Fargo's Souls Returnal inside the game, in the form of a han
 - What to buy instead of farming, and how to earn money.
 - Houses, home-made biomes, happy residents and pylons.
 - An encyclopedia with a page for every item, creature, place and effect, more than 2600 pages, with a search that forgives typos.
+- A board with all sections under every long chapter: one click opens the section.
 - How to find the Shimmer: the book looks at your world and tells you which side and which depth to search.
 
 A left click opens the page of a thing, a right click opens Recipe Browser. Written for Terraria 1.4.4.9 and Fargo's Souls 2.0.0.17.

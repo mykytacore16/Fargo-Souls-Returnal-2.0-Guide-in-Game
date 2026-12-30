@@ -469,7 +469,7 @@ internal static partial class Book
 		lead = 0;
 		leadChapter = -1;
 		Search.Input();
-		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop);
+		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || plates.Count > 0 && In(BarX, H - 20, BarW, BarBottom - H + 24);
 
 		Alpha = a0;
 		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
@@ -479,8 +479,9 @@ internal static partial class Book
 		Crisp(() =>
 		{
 			Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White);
-			Img(Tex("Book"), 0, 0, W, H, Color.White);
 		});
+		Bar();
+		Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
 
 		Leaves(a0);
 		Alpha = a0;
@@ -752,9 +753,15 @@ internal static partial class Book
 			HoverText = FargoGuide.T("Class" + (Classes[i] ?? "all"));
 			if (Clicked())
 			{
+				SoundEngine.PlaySound(SoundID.MenuTick);
+				// every class has its own way through the chapter, so it is read from the first page
+				if (Card == 0 && (!on || Spread > 0))
+				{
+					Flip(i > Array.IndexOf(Classes, Class) ? 1 : -1, 2);
+					Spread = 0;
+				}
 				Class = Classes[i];
 				built = null;
-				SoundEngine.PlaySound(SoundID.MenuTick);
 			}
 		}
 	}
