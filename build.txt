@@ -1,0 +1,7 @@
+displayName = Fargo Souls Returnal 2.0 Guide in Game
+author = mykytacore16
+version = 5.3
+side = Client
+sortBefore = RecipeBrowser
+homepage = https://github.com/mykytacore16/Fargo-Souls-Returnal-2.0-Guide-in-Game
+buildIgnore = *.csproj, *.user, *.md, obj\*, bin\*, docs\*, ready\*, tools\*, Assets\Pen\*.png, Assets\Back\*.png, Assets\Boss\*.png, *.bat, .vs\*, .git\*

@@ -1,0 +1,908 @@
+Keybinds.ToggleBook.DisplayName: Open the guide book
+
+Configs: {
+	ArrowLine: {
+		Tooltip: ""
+
+		Long: {
+			Label: With a long line
+			Tooltip: ""
+		}
+
+		Short: {
+			Label: With a short line
+			Tooltip: ""
+		}
+
+		Head: {
+			Label: Without a line
+			Tooltip: ""
+		}
+	}
+
+	Figure: {
+		Tooltip: ""
+
+		Drawing: {
+			Label: Drawing
+			Tooltip: ""
+		}
+
+		Pixels: {
+			Label: Pixels
+			Tooltip: ""
+		}
+
+		Hero: {
+			Label: My character
+			Tooltip: ""
+		}
+	}
+
+	GuideConfig: {
+		DisplayName: Book settings
+
+		PageArrow: {
+			Label: Arrow at the foot of the page
+			Tooltip: ""
+		}
+
+		GearFigure: {
+			Label: Who shows the gear
+			Tooltip: The six-armed drawing, the same in pixels, or your own character. A click on the figure in the book changes it too.
+		}
+
+		ShowAllChapters: {
+			Label: Open all chapters at once
+			Tooltip: When off, a new tab appears after each victory.
+		}
+
+		ShowTricks: {
+			Label: Show the Tricks tab
+			Tooltip: Unfair speedrunner tricks: hoiks, teleporters, quick boss kills. Off by default so that it does not spoil the game.
+		}
+
+		ShowButton: {
+			Label: Inventory button
+			Tooltip: Sits next to Boss Checklist. Drag it with the right mouse button.
+		}
+
+		BookSize: {
+			Label: Book size, %
+			Tooltip: The book shrinks by itself on a small screen.
+		}
+
+		ButtonX: {
+			Label: Button horizontal offset
+			Tooltip: ""
+		}
+
+		ButtonY: {
+			Label: Button vertical offset
+			Tooltip: ""
+		}
+	}
+}
+
+UI: {
+	SearchHint: Search the book
+	SearchNone: Nothing found
+	SearchItem: item
+	SearchCreature: creature
+	SearchPlace: place
+	SearchChapter: chapter
+	Title: Fargo Souls Guide
+	SubTitle: One chapter for every boss
+	Button: Fargo Souls Guide
+	Contents: Contents
+	NewChapter: A new chapter opened in the Fargo book: {0}
+	HadBefore: You had it before
+	Stamp: ETERNITY
+	Damage: "{0} damage"
+	Defense: "{0} defense"
+	DropsPart: Drops {0}
+	Rare: rarely drops
+	Sure: always drops
+	NotBeaten: Not defeated yet
+	NotBeatenEvent: Not completed yet
+	Prev: Back
+	Next: Next
+	Back: Return
+	Close: Close
+	CardFooter: Item card
+	Figure: Fig. {0}. {1}
+	Prepare: Preparation
+	About: What to do
+	Wear: What to wear
+	Weapons: Weapons for the fight
+	Potions: Potions for the fight
+	Where: Where to summon them
+	Loot: Boss loot
+	CraftNew: New crafts after the victory
+	CraftNow: What you can craft
+	Found: What else you can find
+	Tip: Deviantt's tip
+	FigureEvent: Event. {0}
+	InEternity: In Eternity Mode
+	OnlyEternity: Eternity only
+	Foes: Who to watch out for
+	EventLoot: What to take from here
+	EventNeed: Needed for Fargo crafts
+	For: For: {0}
+	Events: Events
+	Miniboss: Miniboss
+	FromBag: from the bag
+	Chance: Chance: {0}
+	Have: You already have it
+	CanCraft: You have everything needed to craft it
+	Craftable: Made by a recipe
+	AnyOf: Any of {0} will do
+	ClickHint: Click: page, right click: Recipe Browser
+	ClickHintNoBrowser: Click: page
+	HowGet: How to get
+	Effect: What it does
+	Recipe: Recipe
+	Or: or
+	Station: Crafted at: {0}.
+	Altar: Demon or Crimson Altar
+	ByHand: Crafted by hand, no station needed.
+	Makes: Makes {0}.
+	UsedIn: Used in
+	Since: Available from chapter: {0}
+	EternityOnly: Eternity Mode only
+	HowTo: How to use it
+	HowToText: Turn pages with the arrows or the mouse wheel. Lists of bosses, events and souls are on the right, preparation and creatures on the left, search and classes at the top. Click any item, creature or place and the book opens its page. Right click an item for its recipe in Recipe Browser, right click an empty place to go back.
+	ShowAll: Open all chapters at once
+	OtherFigure: Click: another view
+	Classall: All classes
+	Classmelee: Melee
+	Classranged: Ranged
+	Classmagic: Magic
+	Classsummon: Summon
+	Rec_combat: Combat, any class
+	Rec_movement: Movement
+	Rec_melee: Melee
+	Rec_ranged: Ranged
+	Rec_magic: Magic
+	Rec_summon: Summon
+	Cat_weapon: Weapons
+	Cat_armor: Armor
+	Cat_ench: Enchantments
+	Cat_force: Forces
+	Cat_soul: Souls
+	Cat_eternity: Eternity accessories
+	Cat_acc: Accessories
+	Cat_ammo: Ammo
+	Cat_energizer: Energizers for weapon upgrades
+	Cat_material: Materials
+	Cat_summon: Boss and event summons
+	Cat_misc: Useful things
+	Cat_helper: From Fargo's Mutant Mod
+	EternityLoot: Eternity Mode also drops:
+	Cat_rest: Furniture, pets, vanity
+	Aim_D: DAMAGE
+	Aim_S: DEFENSE
+	Aim_M: SPEED
+	Aim_U: ALL-ROUND
+	Aim_melee: MELEE
+	Aim_ranged: RANGED
+	Aim_magic: MAGIC
+	Aim_summon: SUMMON
+	OrJoin: " or "
+	OrMore: " and others"
+	ArmorChoice: Choose your armor
+	PickClass: The best for every class. The full list is under the tab of your class at the top.
+	Minions: Minions and sentries
+	Whips: Whips
+	OneTarget: Against the boss
+	Crowd: Against mobs and crowds
+	Others: More options
+	StillGood: Still good
+	AccChoice: Choose your accessories
+	AccText: First what Fargo advises, then the best from the official wiki. Mix them: two for damage, two for defense, two for speed.
+	More_D: More damage
+	More_S: More defense
+	More_M: More speed
+	Menu_pre: Pre-Hardmode
+	Menu_hard: Hardmode
+	Menu_final: After the Moon Lord
+	MenuFold: Click: fold the list
+	MenuUnfold: Click: show the bosses
+	MenuLocked: Opens when you get to these bosses
+	Ground: Where to fight
+	ShowTricks: Show the Tricks tab (unfair methods)
+	Kind_blade: melee, hits up close
+	Kind_beam: melee, sword with a projectile
+	Kind_far: melee, reaches far
+	Kind_boomerang: melee, boomerang
+	Kind_yoyo: melee, yoyo
+	Kind_spear: melee, spear
+	Kind_flail: melee, flail
+	Kind_bow: ranged, bow
+	Kind_gun: ranged, bullets
+	Kind_dart: ranged, darts
+	Kind_gel: ranged, flamethrower
+	Kind_rocket: ranged, rockets
+	Kind_throw: ranged, thrown
+	Kind_ammo: ranged, special ammo
+	Kind_ranged: ranged
+	Kind_magic: magic
+	Kind_minion: summon, minion
+	Kind_sentry: summon, sentry
+	Kind_whip: summon, whip
+	Kind_any: any class
+	Mana: mana {0}
+	Fight: How the fight goes
+	Numbers: Numbers
+	Life: Life
+	Armor: Defense
+	Touch: Touch damage
+	Works: Works on it: {0}
+	Fails: Immune to: {0}
+	OpenPage: Click: open the page
+	BackTo: Back to: {0}
+	Creatures: Creatures
+	CreaturesText: Everyone you can meet, sorted by place. Click a place or any creature in the book to open its page.
+	Lives: Where it lives
+	Comes: Comes: {0}
+	Story: What it is
+	Immune: Has no effect
+	BeastNumbers: Life {0}, defense {1}, contact damage {2}.
+	BeastHeavy: Hits do not push it back.
+	KinBunnies: Gem bunnies
+	KinSquirrels: Gem squirrels
+	KinGold: Gold critters
+	Lore: How the world works
+	SearchEffect: effect
+	SearchLore: article
+	AlsoKnown: More about this
+	ReadMore: Read on
+	Road: The way through the game
+	RoadSay: How to get to the Soul of Eternity
+	RoadMore: The rest of the road opens after the next victories.
+	RoadWords: What the marks mean
+	Means_must: Without it the game does not go on or gets very hard.
+	Means_good: The game goes on without it, but the reward helps a lot in the next fights.
+	Means_free: A nice extra. If it happens by itself, have a look. You do not have to wait for it or call it.
+	Need_soul: For the soul
+	Need_goal: The aim
+	NeedTip_soul: Things for the Soul of Eternity come from here
+	Means_soul: The game goes on without it, but the Soul of Eternity needs things from here.
+	Aim: The aim: Soul of Eternity
+	AimText: To beat Fargo means to make it. It takes the Soul of the Universe, Soul of Dimensions, Soul of the Master, Soul of Terraria and 30 Eternal Energy. Almost every boss and event gives parts.
+	AimCount: Needed things you have had: {0} of {1}
+	ForSoul: For the Soul of Eternity
+	ForSoulText: These things go into the souls. A tick means that you have had it.
+	FarmHere: A small chance
+	FarmAny: Build an enemy farm
+	FarmAnyText: How to make it at every stage
+	FarmBetter: Quicker: {0}
+	IncomeText: Coins, bag and items together. The red part pays for the summon from Mutant.
+	ForWhom: Against whom
+	ForBoss: Bosses
+	ForMob: Mobs
+	BossFar: hits from afar, you can keep your distance
+	BossNear: you have to come near, mind the contact damage
+	BossClose: weak: you have to stand beside the boss, and its touch hurts
+	BossAlone: fights by itself while you dodge
+	MobMany: hits many at once
+	MobSome: hits one or two at a time
+	MobOne: hits one at a time
+	MobAlone: finds enemies nearby by itself
+	BossRisk: hits hard, but from up close: the touch of a boss hurts
+	ShimLeft: on the left
+	ShimRight: on the right
+	ShimWest: west
+	ShimEast: east
+	ShimHere: The lake is {0}: the Dungeon of this world is on the other side. Search from {1} to {2} tiles from the edge of the world, begin with {3}.
+	ShimMeters: The Compass shows {1} to {2} feet {0} there, the Depth Meter {3} to {4} feet below the surface. Two feet are one tile.
+	RoadText: The whole way in order. "Needed": without it the game does not go on or gets very hard. "For the soul": things from here are needed. "Worth it": helps in fights. "If you like": can be skipped, do not wait for it.
+	WhatNext: What comes next
+	EvWorth: Is it worth it
+	EvChanged: What Fargo reworked
+	EvWeapons: What to fight with
+	EvWeaponsText: All of this can be had before.
+	EvHelp: What else helps
+	Need_must: Needed
+	Need_good: Worth it
+	Need_free: If you like
+	NeedTip_must: Without it you cannot go on, or it is very hard
+	NeedTip_good: Not needed, but worth it
+	NeedTip_free: Only if you like, no need to wait for it
+	BeastShort: Life {0}, damage {1}
+	BeastDrops: What it drops
+	BeastRest: It also drops
+	NeededFor: What it is for
+	Sells: Sold by {0}: {1}
+	OtherMoney: special coins
+	Shelf: What is for sale
+	Banner: Banner
+	BannerText: Every {0} kills give a banner. Near it you deal more damage to these enemies and take less. Killed in this world: {1}.
+	Near: "{0}: who else lives there"
+	DropsFrom: "{0}, {1}"
+	FixOneIn: 1 in {0}
+	FixNamed: only if the name is {0}
+	FixEarly: In Eternity before Hardmode it drops other things, the usual loot comes only in Hardmode.
+	FixPlantera: It comes in a Solar Eclipse only after Plantera is defeated.
+	FixReaper: It comes in a Solar Eclipse only after all three mechanical bosses are defeated.
+	UsefulHere: Useful things from here
+	Live: Creatures: {0}
+	PickPower: Needs a pickaxe with at least {0}% power
+	PriceFor: for {0}
+	InBoxes: Also found in
+	WhatInside: What is inside
+	AlsoThere: "{0}: who else you meet"
+	Shows: How it hits
+	V_sell: Sells for
+	V_stack: Stack
+	V_lasts: Lasts, minutes
+	V_healmana: Restores mana
+	V_heal: Heals
+	V_bait: Bait power
+	V_fishing: Fishing power
+	V_defense: Defense
+	V_hammer: Hammer power
+	V_axe: Axe power
+	V_pick: Pickaxe power
+	V_ammo: Ammo
+	V_mana: Mana cost
+	V_push: Knockback
+	V_crit: Critical chance
+	V_speed: Hits per second
+	V_damage: Damage
+	Useful: Good to know
+	WhatIs: What it is
+	Darts: darts
+	Rockets: rockets
+	Bullets: bullets
+	Arrows: arrows
+	WhereParts: Where the materials come from
+	ForFight: For which fight
+	Alike: Similar
+	BeatFirst: Beat first
+	AndFor: Also used for
+	NormalFight: What the fight looks like
+	Attacks: How it attacks
+	InUse: How it works
+	MobNumbers: Life {0}, defense {1}, damage {2}.
+	Drops: Drops: {0}
+	Menu_souls: Souls
+	Menu_forces: Forces
+	OwnPages: Has its own page, click here
+	Tree: What it is made of
+	Gather: Where to get everything
+	GatherText: Everything you have to get yourself. Equal things are counted together. A green name means you already have enough.
+	Place_fish: FISHING
+	Place_shop: SHOP
+	Place_boss: BOSS
+	Place_event: EVENT
+	Place_mob: ENEMY
+	Place_chest: CHEST OR CRATE
+	Place_world: IN THE WORLD
+	Place_craft: CRAFT
+	Handbook: Preparation
+	GearV_shots: Shots per second
+	GearV_burst: Shots per use
+	GearV_every: Bolt, once every
+	GearV_pierce: Armor penetration
+	GearV_fly: Shot, blocks/s
+	GearV_reach: Range
+	GearV_rest: Cooldown, seconds
+	GearV_seconds: Lasts, seconds
+	GearRare: "{0} rarity"
+	GearRareM1: gray
+	GearRare0: white
+	GearRare1: blue
+	GearRare2: green
+	GearRare3: orange
+	GearRare4: light red
+	GearRare5: pink
+	GearRare6: light purple
+	GearRare7: lime
+	GearRare8: yellow
+	GearRare9: cyan
+	GearRare10: red
+	GearRare11: purple
+	GearRareM11: amber
+	GearRareM12: rainbow
+	GearRareM13: fiery red
+	GearStack: stacks to {0}
+	GearStudy: "{0} to research"
+	GearMod: from {0}
+	GearMore: and {0} more
+	GearSet: The whole set
+	GearBonus: Set bonus
+	GearOther: What else fits
+	GearSame: The same, it only looks different.
+	GearGives: The set then gives: {0}
+	GearSum: Together: {0} defense
+	GearLook: How it looks
+	GearShot: How it flies
+	GearHelper: Your helper
+	GearTurret: Sentry
+	GearEndless: It goes through every enemy on its way.
+	GearHits: One shot hits up to {0} times, then it is gone.
+	GearWalls: It passes through walls.
+	GearMinion: Takes one minion slot. At first you have only one: armor, accessories and the Summoning Potion give more.
+	GearMinionPart: Takes this many minion slots: {0}. At first you have only one: armor, accessories and the Summoning Potion give more.
+	GearMinionPair: Two of them come at once, together they take one minion slot.
+	GearDragon: There is only one dragon. Every new summon makes it longer and stronger and takes one more minion slot.
+	GearSentry: Stands where you put it for {0}. At first you can have only one sentry: armor and accessories make room for more.
+	GearBest: The best modifier: {0} ({1}).
+	GearBestTool: The best modifier for work: {0} ({1}).
+	GearUp_damage: "{0}% damage"
+	GearUp_time: "{0}% speed"
+	GearUp_crit: "{0}% critical chance"
+	GearUp_size: "{0}% size"
+	GearUp_shot: "{0}% shot speed"
+	GearUp_push: "{0}% knockback"
+	GearUp_mana: "{0}% mana cost"
+	GearUp_defense: "{0} defense"
+	GearUp_taken: "{0}% damage taken"
+	GearUp_run: "{0}% running speed"
+	GearModifiers: Best modifiers
+	GearByHook: Hooks compared
+	GearCapHook: How far it reaches, how many hold at once and how many blocks per second they pull.
+	GearByWing: Wings compared
+	GearCapWing: How many seconds you fly up and how fast you fly sideways.
+	GearByMount: Who is faster
+	GearCapMount: Speed in blocks per second.
+	GearByPick: Pickaxes compared
+	GearCapPick: Pickaxe power and how often it hits.
+	GearByAxe: Axes compared
+	GearCapAxe: Axe power and how often it hits.
+	GearByHammer: Hammers compared
+	GearCapHammer: Hammer power and how often it hits.
+	GearByPole: Rods compared
+	GearCapPole: Fishing power.
+	GearByBait: Bait compared
+	GearCapBait: Bait power. It is added to the power of the rod.
+	GearByHeal: How much it heals
+	GearCapHeal: Health at once.
+	GearByMana: How much mana
+	GearCapMana: Mana at once.
+	GearByFood: Food compared
+	GearCapFood: How many minutes it lasts.
+	GearByBar: Bars compared
+	GearCapBar: Defense of the best armor made of them.
+	GearByOre: What digs it
+	GearCapOre: How strong the pickaxe has to be.
+	GearByGem: Gems compared
+	GearCapGem: What one gem sells for.
+	GearByArrow: Arrows compared
+	GearByBullet: Bullets compared
+	GearByDart: Darts compared
+	GearByRocket: Rockets compared
+	GearCapArrow: Damage that is added to the damage of the bow.
+	GearCapBullet: Damage that is added to the damage of the gun.
+	GearCapDart: Damage that is added to the damage of the weapon.
+	GearCapRocket: Damage that is added to the damage of the launcher.
+	GearAll: goes through all enemies
+	GearUpTo: hits up to {0} times
+	GearPick: its pickaxe: {0}%
+	GearAny: any
+	GearPull: pull: {0}
+	GearHover: can hover
+	GearFlies: flies without rest
+	GearFliesFor: flies for {0} s
+	GearHookStats: The hook in numbers
+	GearReach: Reaches
+	GearAtOnce: Hold at once
+	GearOut: Flies out
+	GearBack: Comes back
+	GearDrag: Pulls you
+	GearPace: Speed in blocks per second.
+	GearHookOne: A new shot lets the old hook go.
+	GearHookMany: Held by several of them, you hang in the middle.
+	GearHookTwo: While the first hook holds, the second one may already fly on.
+	GearHookJump: It does not pull, it teleports you to the place it hits.
+	GearHookStatic: It does not pull by itself: move along it with the keys.
+	GearHookTree: It grabs tree trunks too.
+	GearHookFree: You float around the place it holds, wherever you press.
+	GearFlight: Flight
+	GearUpTime: Flight time
+	GearAir: Speed sideways
+	GearHoverPace: While hovering
+	GearWingText: Hold jump to glide down slowly. With wings on, falls do not hurt.
+	GearHoverText: To hover, hold down and jump.
+	GearMount: In the saddle
+	GearCart: On the rails
+	GearRailKit: Upgraded
+	GearRailWood: Without your own cart
+	GearRailText: The upgrade comes from {0}, once and for all carts.
+	GearWalk: On the ground
+	GearFly: In the air
+	GearRun: Speed
+	GearSwim: In water
+	GearInAir: Flight time
+	GearForever: no limit
+	GearJump: Jump, about
+	GearFall: Fall damage
+	GearNoFall: none
+	GearSec: "{0} s"
+	GearMin: "{0} min"
+	GearBlock: block|blocks|blocks
+	GearSpeed: block per second|blocks per second|blocks per second
+	GearBites: hit per second|hits per second|hits per second
+	GearMinutes: minute|minutes|minutes
+	GearKeys: Other keys
+	GearKeyGold: A locked Gold Chest in the Dungeon. It is used up.
+	GearKeyShadow: Shadow Chests in the Underworld. It is not used up.
+	GearKeyNight: Alone in an empty chest it calls a Corrupt or Crimson Mimic.
+	GearKeyLight: Alone in an empty chest it calls a Hallowed Mimic.
+	GearKeyTemple: The door of the Jungle Temple. It is used up.
+	GearKeyBiome: The chest of its biome in the Dungeon, after Plantera. It is used up.
+	GearFlasks: What to take instead
+	GearCrates: Other crates
+	GearCratesHard: Other Hardmode crates
+	GearHolds: hold: {0}
+	GearWith: "{0}: {1}"
+	GearEqual: The same: {0}
+	SrcOr: or
+	SrcAnd: and
+	SrcMode0: Classic
+	SrcMode1: Expert
+	SrcMode2: Master
+	SrcOnly: Only in {0}
+	SrcEternity: Only in Eternity Mode
+	SrcEternityOr: Only in Eternity Mode or in {0}
+	SrcIn: "{1} in {0}"
+	SrcInEternity: in Eternity Mode
+	SrcOdds: chance {0}
+	SrcAnyone: Any enemy
+	SrcSometimes: not always in stock
+	SrcNext: Next, {0} more
+	SrcFirst: Back to the first
+	SrcByHand: by hand
+	Src_fish: Fishing
+	Src_chest: Chests
+	Src_world: In the world
+	Src_shop: Sold by
+	SrcDrops: Dropped by
+	SrcShop: Sold by
+	SrcMore: There are {0} more.
+	SrcNeeds: Condition: {0}.
+	SrcBeside: And beside it: {0}.
+	SrcAlso: Other ways to make it
+	SrcSwap: Exchange
+	SrcTree: The whole tree
+	SrcTotal: You need in all
+	SrcWays: And {0} more ways.
+	SrcAfterMoon: After the Moon Lord is defeated.
+	SrcAfterGolem: Defeat Golem first.
+	SrcAfterSkeletron: Defeat Skeletron first.
+	SrcLuck: Coins thrown into Shimmer vanish and give you luck.
+	SrcTurns: Throw it into Shimmer to get:
+	SrcMoon: The phase of the moon decides which brick comes out.
+	SrcFrees: Throw it into Shimmer and this slime comes to live in the world.
+	SrcBecomes: You get it by throwing this into Shimmer
+	SrcApart: Throw it into Shimmer to get back everything it was made of.
+	SrcEach: Throw in {0} at a time.
+	SrcFalls: In Shimmer it falls apart into:
+	SrcFrom: Comes out of Shimmer when you throw in:
+	SrcShimmer: Shimmer
+	SrcMinutes: "{0} min"
+	SrcSeconds: "{0} s"
+	SrcLasts: Lasts {0}.
+	SrcClick: Right-click it, that lasts {0}.
+	SrcNear: Works while you stay near it.
+	SrcOneFlask: Only one flask works at a time.
+	SrcStays: It stays after death.
+	SrcGives: Gives an effect
+	SrcSame: The same effect
+	SrcHurts: What it does to enemies
+	SrcFlag: You get one for every {0} kills. Killed in this world: {1}. Banners you have: {2}.
+	SrcFlagPower: Near it you deal {0} more damage to them and take {1} less.
+	SrcWhose: Whose banner it is
+	SrcNet: Any net catches it:
+	SrcHotNet: Only a net that withstands lava will do:
+	SrcCatch: How to catch it
+	SrcBait: Its {0}% are added to your fishing power. A catch uses it up with a chance of {1}. The others:
+	SrcBaits: Other bait and its power:
+	SrcBottles: a Bottle on a table or {0}
+	SrcLure: Bait
+	SrcSieve: Put it into the {0} and one of these comes out:
+	SrcTrade: The {0} exchanges it for:
+	SrcSize: Size {0} × {1}.
+	SrcHouse: A house counts it as {0}.
+	SrcTable: a table
+	SrcChair: a chair
+	SrcLight: a light
+	SrcDoor: a door
+	SrcShines: It gives light.
+	SrcPlaced: When placed
+	SrcInstead: What replaces it
+	SrcTwin: Works just the same:
+	SrcBetter: These do its work and more:
+	SrcWorse: It does the work of these too:
+	SrcMake: Made here, {0}: {1}
+	SrcMake_weapon: weapons
+	SrcMake_tool: tools
+	SrcMake_armor: armor
+	SrcMake_acc: accessories
+	SrcMake_ammo: ammunition
+	SrcMake_potion: potions and food
+	SrcMake_summon: summoning items
+	SrcMake_material: materials
+	SrcMake_light: lights
+	SrcMake_furniture: furniture
+	SrcMake_block: blocks
+	SrcMake_wall: walls
+	SrcMake_vanity: vanity and dyes
+	SrcMake_rest: other things
+	Beast2Classic: Classic
+	Beast2Expert: Expert
+	Beast2Master: Master
+	Beast2Eternity: Eternity
+	Beast2Push0: Hits do not push it back.
+	Beast2Push1: Hits push it back a little.
+	Beast2Push2: Hits push it back.
+	Beast2Push3: Hits throw it far back.
+	Beast2Sizes: May be smaller or larger: life from {0} to {1}, damage from {2} to {3}.
+	Beast2When: When and how often
+	Beast2Event: Event: {0}
+	Beast2With: Comes together with the boss
+	Beast2From_hm: Only in Hardmode
+	Beast2From_mech: After any mechanical boss
+	Beast2From_mechs: After all three mechanical bosses
+	Beast2From_plant: Only after Plantera
+	Beast2From_golem: Only after Golem
+	Beast2From_cult: Only after the Lunatic Cultist
+	Beast2From_skel: Only after Skeletron
+	Beast2Wave: From wave {0} on.
+	Beast2Wave1: From the very first wave on.
+	Beast2Rare: A rare creature: the Lifeform Analyzer shows when it is near.
+	Beast2AtDay: by day
+	Beast2AtNight: at night
+	Beast2AtRain: in the rain
+	Beast2AtWind: in a strong wind
+	Beast2AtSand: in a Sandstorm
+	Beast2AtSnow: in a blizzard
+	Beast2Proof: Almost nothing works: no poison, no fire and no other harmful effect. The marks of whips do.
+	Beast2ProofAll: No effect works on it.
+	Beast2Come: How it arrives
+	Beast2House: A free house is needed.
+	Beast2Home: A house is needed, even one shared with a resident.
+	Beast2Use: Good for
+	Beast2Carry: A net catches residents too, so you can carry them to another place.
+	Beast2Shows: How it looks
+	Beast2Kin: Other colours
+	Beast2Looks: Other looks
+	Beast2Tiers: Three grades
+	Beast2Tier1: At first
+	Beast2Tier2: After a mech boss
+	Beast2Tier3: After Golem
+	Beast2Parts: Its parts
+	Beast2Catch: How to catch it
+	Beast2Net: Any net catches it.
+	Beast2NetLava: An ordinary net burns. You need the Lavaproof or the Golden one.
+	Beast2Bait: As bait it has {0}% power.
+	Beast2Worth: Sells for {0}.
+	Beast2Golden: One time in {0} a golden one comes instead. It sells for {1}.
+	Beast2IsGolden: Comes in place of an ordinary one, one time in {0}. Luck raises the chance.
+	Beast2Made: What is made of it
+	Beast2Likes: Likes and dislikes
+	Beast2Love: Loves
+	Beast2Like: Likes
+	Beast2Dislike: Dislikes
+	Beast2Hate: Hates
+	Beast2Price: price {0}%
+	Beast2Others: What the neighbours think
+	Beast2Glad: Glad to live near
+	Beast2Sad: Unhappy near it
+	Beast2Always: Always
+	Beast2Princess: She loves any neighbour: up to three near her, each lowers the price by 12%. Without neighbours she is sad and everything costs half as much again. Everybody else likes her: next to her their price is 6% lower.
+	Beast2Each: What is sold when
+	Beast2Sometimes: Sometimes
+	Beast2IfCarry: If you carry {0}
+	Beast2IfThere: If there is the {0}
+	Beast2More: Also for sale
+	Beast2Decor: The Decor shop
+	Beast2ShopPre: Bosses before Hardmode
+	Beast2ShopHard: Bosses of Hardmode
+	Beast2ShopLast: After the Moon Lord
+	Beast2Pylon: Pylons. Sold when the resident is happy: the price is 90% or lower and another resident lives near. You get the pylon of the place where you trade.
+	Beast2Golf: A golf score of {0}
+	Beast2Bestiary: The Bestiary is {0}% full
+	Beast2After: After you beat the one named beside it
+	Beast2Found: Once you have picked up what is named beside it
+	Beast2Carried: If you carry it with you
+	Beast2Present: If the one named beside it lives in the world
+	LoreText: How everything works, from Shimmer to wires. Below are all effects of the game and of Fargo's mods: point at one for its name, click to read about it.
+	LoreFxHarm: Harmful effects
+	LoreFxFargo: Harmful effects of Fargo
+	LoreFxFoe: What you put on enemies
+	LoreFxDrink: From potions
+	LoreFxFlask: Weapon flasks
+	LoreFxFood: From food
+	LoreFxCamp: From things nearby
+	LoreFxGear: From armor and accessories
+	LoreFxSouls: From Fargo's gear
+	LoreFxCool: Cooldowns of Fargo
+	LoreFxCall: Lures of Deviantt
+	LoreFxMinion: Minions
+	LoreFxMount: Mounts
+	LoreFxPet: Pets
+	LoreFxLight: Pets that give light
+	LoreIsHarm: harmful effect
+	LoreIsFargo: harmful effect of Fargo
+	LoreIsFoe: works on enemies
+	LoreIsDrink: useful, from a potion
+	LoreIsFlask: weapon flask
+	LoreIsFood: useful, from food
+	LoreIsCamp: works near a thing
+	LoreIsGear: from gear
+	LoreIsSouls: from Fargo's gear
+	LoreIsCool: cooldown
+	LoreIsCall: lure for an enemy
+	LoreIsMinion: a minion is with you
+	LoreIsMount: you ride a mount
+	LoreIsPet: a pet is with you
+	LoreIsLight: a pet gives light
+	LoreMark: Mark: {0}
+	LoreDoes: What it does
+	LoreSaid: What the game says
+	LoreFoe: On an enemy
+	LoreNumbers: In short
+	LoreLasts: Lasts
+	LoreWhileNear: while you are near
+	LoreWhileOn: until you put it away
+	LoreNurse: Cured by the Nurse
+	LoreYes: yes
+	LoreNo: no
+	LoreHarder: In Expert and above
+	LoreLonger: longer
+	LoreDeath: After death
+	LoreStays: stays
+	LoreSec: "{0} s"
+	LoreMin: "{0} min"
+	LoreFrom: Where it comes from
+	LoreNear: What to place
+	LoreGives: What gives it
+	LoreBy: Who puts it on you
+	LoreByMore: These do it too
+	LoreOnlyE: only in Eternity
+	LoreOnlyX: Expert and above
+	LoreGuard: What protects
+	LoreGuardMore: These protect too
+	LoreGuardSet: A full set of armor protects too
+	LoreDrink: while it lasts
+	LoreArms: How to put it on an enemy
+	LoreImmune: On whom it works
+	LoreWorks: Works on these bosses
+	LoreFails: Does not work on these bosses
+	LoreFailsMob: Does not work on these enemies
+	LoreKin: Similar effects
+	LoreSaves: What helps:
+	LoreResult: this is the result
+	LoreToday: The Angler wants it today
+	LoreQuestNow: Quests done: {0}. Today's fish is still wanted.
+	LoreQuestDone: Quests done: {0}. You already gave today's fish.
+	LoreBait1: Power {0}%
+	LoreBait: Power {0}–{1}%
+	LoreSells: Sold by {0}
+	LoreMoonFish: Fishing {0}.
+	LoreMoonFull: Werewolves come out at night, but only in Hardmode.
+	LoreMoonNew: There is never a Blood Moon.
+	LoreMode0: Classic
+	LoreMode1: Journey
+	LoreMode2: Expert
+	LoreMode3: Master
+	LoreMode4: Eternity
+	LoreMode5: Masochist
+	LoreModeLife: Enemy health
+	LoreModeDamage: Enemy damage
+	LoreModeDebuff: Bad effects
+	LoreModeMoney: Coins
+	LoreModeLoot: From bosses
+	LoreModeLoot0: items
+	LoreModeLoot1: bag
+	LoreModeLoot2: bag, relic
+	LoreModeLoot3: also Eternity items
+	LoreByE: Who puts it on you in Eternity
+	LoreLuckAll: Luck now
+	LoreLuckPotion: potion
+	LoreLuckTorch: torches
+	LoreLuckCoin: coins in Shimmer
+	LoreLuckBug: ladybug
+	LoreLuckGnome: a gnome is near
+	LoreModDamage: Damage
+	LoreModSpeed: Speed
+	LoreModCrit: Crit
+	LoreModSize: Size
+	LoreModShot: Shot speed
+	LoreModMana: Mana
+	LoreModPush: Knockback
+	LoreModBad: Do not keep these, they are weaker or useless: {0}.
+	LoreEternity: In Eternity Mode
+	LorePlace: What this place is
+	LoreWhen: When to go
+	LoreAny: Enemies here drop
+	LoreNeed: How to make such a place
+	LoreCount: There are {1} around you now, it takes {0} such tiles nearby.
+	LoreCountGrave: There are {1} around you now, it takes 7 tombstones close together.
+	LoreHome: What residents think of it
+	LoreLove: Like it
+	LoreHate: Dislike it
+	LorePylon: Pylon
+	LoreLies: What lies here
+	LoreHere: You will find
+	LoreBoxes: In chests
+	LoreFish: Fish and crates
+	LoreQuest: for a quest of the Angler
+	LoreShop: Sold only here
+	LoreChapter: More about it
+	FargoParts: What each part gives
+	FargoUpgrade: How to strengthen it
+	FargoWizard: With the Wizard Enchantment in the slot right above it
+	FargoInside: Inside the {0}
+	FargoPower: Power and controls
+	FargoDamage: Damage of the effect right now, {0}.
+	FargoDamageFlat: Damage of the effect, your damage bonuses do not change it.
+	FargoShare: This much of the damage of your weapon goes into the effect, less with a strong weapon.
+	FargoOf_any: it grows with the bonuses of your strongest class
+	FargoOf_melee: it grows with melee bonuses
+	FargoOf_ranged: it grows with ranged bonuses
+	FargoOf_magic: it grows with magic bonuses
+	FargoOf_summon: it grows with summon bonuses
+	FargoOf_both: it grows with magic and summon bonuses
+	FargoOf_whip: it grows with melee and summon bonuses
+	FargoSkill: Skill: {0}
+	FargoSkills: It has {0} skills: {1}.
+	FargoBind: You choose its key in the skill menu, the menu opens with the "{0}" key.
+	FargoBindAny: You choose its key in the skill menu, the button of the menu is in the inventory.
+	FargoMenu: In the effect menu ("{0}" key)
+	FargoMenuAny: In the effect menu
+	FargoSwitch: "{0} you can turn off: {1}."
+	FargoSwitchOff: "{0} you first have to turn on: {1}."
+	FargoSword: The blade swings towards the cursor, up and down as well.
+	FargoSpear: A thrust deals 1.5 times the damage, but hits each enemy only once.
+	FargoMythril: After 2 seconds without attacking the next hit deals 8 times the damage, and even more with a fast attack speed.
+	FargoEnergized: Energized boss
+	FargoReward: How to earn it
+	FargoTen: 10 at once: {0}.
+	FargoTenDay: 10 at once and only by day: {0}. The energized Dungeon Guardian will come.
+	FargoTradeHead: Trading bags
+	FargoTrade: No luck with the loot? Two of these bags can be traded for this item. Where: {0}.
+	FargoTradeAny: Bags for one item: {0}. You choose which one. Where: {1}.
+	FargoMutant: Perks of Mutant Mod
+	FargoEndless: "{0} of them in your inventory, piggy bank, safe or Potion Cooler give the effect without end and are never used up."
+	FargoStack: In Hardmode a stack of 3996 or more is never used up.
+	FargoStation: Carry the station once. After that {0} turns on by itself near any station of this kind.
+	FargoBank: Works right from the piggy bank and the safe, no inventory slot needed.
+	FargoFountain_Ocean: Near a running fountain you count as being at the Ocean.
+	FargoFountain_Desert: Near a running fountain you count as being in the Desert.
+	FargoFountain_Jungle: Near a running fountain you count as being in the Jungle.
+	FargoFountain_Snow: Near a running fountain you count as being in the Snow.
+	FargoFountain_Corruption: Near a running fountain you count as being in the Corruption.
+	FargoFountain_Crimson: Near a running fountain you count as being in the Crimson.
+	FargoFountain_Hallow: Near a running fountain you count as being in the Hallow, but only in Hardmode.
+	FargoNet: It also catches townsfolk. You can carry a caught one with you and release it anywhere.
+	FargoLures: Lures per cast: {0}.
+	FargoTorch: It swaps the torches you place for the ones that suit the place, and your luck grows.
+	FargoBed: While you sleep time runs even faster: {0} times.
+	FargoNight: Works by day too: night falls at once.
+	FargoDay: Works at night too: day breaks at once.
+	FargoWood: It lies in the Tree Treasures of the LumberJack: {0}, {1} at once. You need a pylon of that place.
+	FargoGift: It can turn up in the Tree Treasures of the LumberJack: {0}. You need a pylon of that place.
+	FargoCopy: The Enchanted Tree makes copies. Price of one: {0}.
+	FargoHarm: What it does to you
+	FargoBeat: How to beat it
+	FargoBinds: You choose their keys in the skill menu, the menu opens with the "{0}" key.
+	FargoBindsAny: You choose their keys in the skill menu, the button of the menu is in the inventory.
+	FargoCopyParts: The Enchanted Tree makes copies, of its parts as well. Price of one: {0}.
+	A2Same: The same place as {0}.
+	A2Instead: These will do too: {0}.
+	A2More: These are good too
+	A2Normal: Filmed without Eternity Mode. Eternity adds more attacks.
+	A2AllWork: Everything works on it: fire, poison, ichor and curses.
+	A2NoneWork: Fire, poison, ichor and curses do not work on it.
+	A2Double: Double ring: only in Eternity Mode.
+	A2Whole: This whole fight is told for Eternity Mode.
+	A2Who: Dropped by: {0}.
+	AnyFlag: Any of these banners
+	Painter: Painted by {0}.
+	NearEvent: "{0}: who else comes"
+	BeastMore: More drops
+	BeastTim: With Tim's Concoction on
+}

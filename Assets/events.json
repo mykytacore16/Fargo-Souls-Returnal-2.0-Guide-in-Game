@@ -1,0 +1,2005 @@
+{
+ "events": {
+  "ev_slime": {
+   "need": "free",
+   "under": "brain",
+   "why": [
+    "Это событие не нужно, и ждать его не надо. Короля слизней зовёт Корона слизней, а дождь даёт только гель и шанс встретить Пинки: Розовый гель с неё идёт в Проклятие Девиантт. Хотите начать сейчас: купите Склизкий барометр у Отвратта за 4 золотых.",
+    "You do not need this event and you do not have to wait for it. A Slime Crown calls King Slime anyway, the rain only gives gel and a chance to meet Pinky: her Pink Gel goes into Deviantt's Curse. To start it now, buy a Slimy Barometer from Abominationn for 4 gold."
+   ],
+   "when": [
+    "Зовите его нарочно только перед боссом Девиантт, если у вас ещё нет Розового геля.",
+    "Call it on purpose only before the Deviantt boss, if you have no Pink Gel yet."
+   ],
+   "fargo": [
+    "Каждый восьмой обычный слизень превращается в другого: красного, фиолетового, жёлтого, чёрного или шипастого. Цветные иногда делятся после смерти. Пока жив Король слизней, новые слизни исчезают.",
+    "One basic slime in eight turns into another kind: red, purple, yellow, black or spiked. Coloured ones sometimes split when they die. New slimes vanish while King Slime is alive."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/5012",
+      "Крутится вокруг вас и бьёт всех, кто допрыгнул",
+      "Spins around you and hits every slime that lands near"
+     ],
+     [
+      "Terraria/191",
+      "Пробивает всех слизней на пути и сам возвращается",
+      "Goes through every slime on its way and comes back"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/42",
+      "Пробивает до 4 слизней, продаётся у Торговца",
+      "Hits up to 4 slimes, the Merchant sells it"
+     ],
+     [
+      "FargowiltasSouls/AcornCannon",
+      "Бревно после 5 желудей задевает до 9 врагов",
+      "The log after 5 acorns hits up to 9 enemies"
+     ]
+    ],
+    "magic": [
+     [
+      "FargowiltasSouls/RazorleafStaff",
+      "Ряд листьев из земли пробивает всех перед вами",
+      "A row of leaves from the ground pierces all in front"
+     ],
+     [
+      "Terraria/64",
+      "Шип на 15 блоков пробивает всех слизней подряд",
+      "A 15 tile thorn goes through every slime in a row"
+     ],
+     [
+      "Terraria/1256",
+      "Туча сама поливает слизней, а вы бьёте остальных",
+      "The cloud rains on slimes while you hit the rest"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/5114",
+      "Эбигейл ранит светом всех слизней вокруг себя",
+      "Abigail's light hurts every slime around her"
+     ],
+     [
+      "Terraria/4913",
+      "Один взмах задевает сразу нескольких слизней",
+      "One swing hits several slimes at once"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Fargowiltas/SlimyBarometer",
+     "Начинает дождь сразу, но не в обычный дождь",
+     "Starts the rain at once, but not in normal rain"
+    ],
+    [
+     "Terraria/3090",
+     "С ним слизни не нападают и не ранят касанием",
+     "With it slimes do not attack or hurt you by touch"
+    ],
+    [
+     "FargowiltasSouls/SlimyShield",
+     "Защищает от «Слизи», приземление бьёт врагов рядом",
+     "Blocks Slimed, and your landing hits enemies nearby"
+    ]
+   ]
+  },
+  "ev_blood": {
+   "need": "soul",
+   "under": "eye",
+   "why": [
+    "Возьмите удочку: на крючок попадаются монстры с Посохом клыка вампира, Луком кровавого дождя и Ведром кет. Ведро нужно для Проклятия Девиантт, без него этого босса в первый раз не вызвать.",
+    "Bring a fishing rod: you hook monsters that drop the Vampire Frog Staff, the Blood Rain Bow and the Chum Bucket. The bucket goes into Deviantt's Curse, without it you cannot call that boss for the first time."
+   ],
+   "when": [
+    "После Глаза Ктулху, когда есть 200 здоровья, удочка и наживка; в хардмоде вернитесь за Наутилоидеями.",
+    "After the Eye of Cthulhu, with 200 health, a fishing rod and bait; in Hardmode come back for the Dreadnautilus."
+   ],
+   "fargo": [
+    "Луна отменяется, пока не побеждён ни один босс или пока у вас меньше 200 здоровья. Зомби-тритон прыгает на вас сквозь блоки, а Блуждающий рыбий глаз пролетает по трём точкам рядом с вами. За Кровавым зомби тянется кровь: она мешает лечиться.",
+    "The moon is cancelled until any boss is beaten and until you have 200 health. The Zombie Merman leaps at you through blocks, the Wandering Eye Fish dashes through three points near you. The Blood Zombie leaves blood behind it that stops your healing."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "FargowiltasSouls/Eyeleash",
+      "Прислужники летят к врагам даже сквозь стены дома",
+      "Its servants fly at enemies even through house walls"
+     ],
+     [
+      "Terraria/5012",
+      "Крутится вокруг вас и не подпускает зомби",
+      "Spins around you and keeps zombies away"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/98",
+      "Частыми пулями легче попасть по летящему глазу",
+      "Rapid bullets make the flying eye easier to hit"
+     ],
+     [
+      "FargowiltasSouls/AcornCannon",
+      "Бревно бьёт вдвое сильнее и задевает до 9 врагов",
+      "The log hits twice as hard and up to 9 enemies"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/64",
+      "Бьёт зомби сквозь стену. Тритона стена не удержит",
+      "Hits zombies through a wall. A wall will not stop a merman"
+     ],
+     [
+      "Terraria/1256",
+      "Повесьте тучу над прудом: польёт всех, кто выйдет",
+      "Hang the cloud over the pond, it rains on all who come"
+     ],
+     [
+      "FargowiltasSouls/OmmatophoreStaff",
+      "Заряд летит за курсором и задевает до 4 врагов",
+      "The shot follows the cursor and hits up to 4 enemies"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/5069",
+      "Флинкс прыгает на врагов, пока вы рыбачите",
+      "The Flinx jumps at enemies while you fish"
+     ],
+     [
+      "Terraria/4913",
+      "Задевает сразу нескольких и ускоряет ваши взмахи",
+      "Hits several at once and speeds up your swings"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/4271",
+     "Начинает луну сразу. У Отвратта 5 золотых",
+     "Starts the moon at once. 5 gold at Abominationn"
+    ],
+    [
+     "Terraria/2291",
+     "Рыбачьте всю ночь: лучшая добыча клюёт на крючок",
+     "Fish all night: the best loot comes on the hook"
+    ],
+    [
+     "Terraria/966",
+     "Костёр у пруда лечит между поклёвками",
+     "A campfire by the pond heals you between bites"
+    ]
+   ]
+  },
+  "ev_goblin": {
+   "need": "must",
+   "under": "coffin",
+   "why": [
+    "Без Гоблина-изобретателя проходить игру очень трудно. После победы ищите его связанным в пещерах: он перековывает вещи, продаёт Реактивные сапоги и Мастерскую изобретателя, а на ней собирают части для большей половины душ. В город придёт и Отвратт с предметами для других событий. Одно Боевое знамя гоблинов отложите для Проклятия Отвратта.",
+    "Without the Goblin Tinkerer the game is very hard to get through. After the victory look for him tied up in the caves: he reforges things, sells Rocket Boots and the Tinkerer's Workshop, where parts for more than half of the souls are made. Abominationn moves to town too, with items for other events. Keep one Goblin Battle Standard for Abominationn's Curse."
+   ],
+   "when": [
+    "Перед Пожирателем миров или Мозгом Ктулху: вторая разбитая теневая сфера или багряное сердце сразу зовёт армию.",
+    "Before the Eater of Worlds or the Brain of Cthulhu: the second smashed Shadow Orb or Crimson Heart calls the army at once."
+   ],
+   "fargo": [
+    "Пехотинец несёт флаг, который усиливает гоблинов вокруг, а из бочки лезут новые. Лучники бьют навесом сверху и под крышу не стреляют. Волшебник может перенести флаг или бочку прямо к вам.",
+    "A peon carries a flag that empowers goblins around it, and new ones crawl out of a barrel. Archers shoot high arcs and do not fire at you under a roof. The sorcerer can move the flag or the barrel right to you."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "FargowiltasSouls/SisypheanFist",
+      "Валун давит слабых гоблинов и летит дальше",
+      "The boulder crushes weak goblins and keeps going"
+     ],
+     [
+      "FargowiltasSouls/Eyeleash",
+      "Прислужники сквозь стены достают волшебника",
+      "Its servants reach the sorcerer through walls"
+     ]
+    ],
+    "ranged": [
+     [
+      "FargowiltasSouls/SpiritLongbow",
+      "Стрела бьёт до 3 гоблинов и оставляет огоньки",
+      "The arrow hits up to 3 goblins and leaves flames"
+     ],
+     [
+      "FargowiltasSouls/Soulpiercer",
+      "Бросьте в пол под толпой: взрыв накроет всех рядом",
+      "Throw it at the floor under a crowd: it explodes"
+     ]
+    ],
+    "magic": [
+     [
+      "FargowiltasSouls/OmmatophoreStaff",
+      "Заряд летит за курсором и бьёт до 4 гоблинов",
+      "The shot follows the cursor and hits up to 4 goblins"
+     ],
+     [
+      "FargowiltasSouls/RazorleafStaff",
+      "Листья из земли пробивают всех, кто идёт к вам",
+      "Leaves from the ground pierce all who walk at you"
+     ]
+    ],
+    "summon": [
+     [
+      "FargowiltasSouls/EgyptianFlail",
+      "Сразу 3 хлыста веером: задевают весь ряд",
+      "3 whips at once in a fan: they hit the whole row"
+     ],
+     [
+      "Terraria/5069",
+      "Флинкс сам догоняет гоблинов и бьёт очень часто",
+      "The Flinx chases goblins and hits very often"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/361",
+     "Начинает армию: 10 Потрепанной ткани и 5 древесины",
+     "Starts the army: 10 Tattered Cloth and 5 wood"
+    ],
+    [
+     "Terraria/9",
+     "Сделайте крышу: лучники под неё не стреляют",
+     "Build a roof: archers do not shoot at you under it"
+    ],
+    [
+     "Terraria/3097",
+     "Рывком быстро достанете Гоблина-волшебника",
+     "Dash to reach the Goblin Sorcerer fast"
+    ]
+   ]
+  },
+  "ev_ooa": {
+   "need": "must",
+   "under": "brain",
+   "why": [
+    "Армию нужно пройти: с первого уровня падает Стол войны, он даёт ещё одну турель. За медали Трактирщик продаёт броню и посохи, а из них собирают восемь зачарований, без которых нет Души Вечности. Один Этерианский кристалл отложите для Проклятия Отвратта.",
+    "You have to do it: the first tier drops the War Table, which gives you one more sentry. For medals the Tavernkeep sells armor and staffs, and eight enchantments are made of them, without which there is no Soul of Eternity. Keep one Eternia Crystal for Abominationn's Curse."
+   ],
+   "when": [
+    "После Пожирателя миров или Мозга Ктулху; второй уровень проходите после любого механического босса, третий после Голема.",
+    "After the Eater of Worlds or the Brain of Cthulhu; do the second tier after any mechanical boss, the third after Golem."
+   ],
+   "fargo": [
+    "Все волны собраны заново, а медалей дают вдвое больше. Победили Темного мага на первом уровне, и бой сразу выигран. Усохшее чудовище турели Трактирщика не берут, а на третьем уровне их глушит Этерианский светляк.",
+    "All waves are rebuilt, and medals are doubled. Beat the Dark Mage on the first tier and the fight is won at once. Tavernkeep sentries cannot hurt the Wither Beast, and on the third tier the Etherian Lightning Bug jams them."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "FargowiltasSouls/TheLightningRod",
+      "Сама бьёт молнией врагов рядом, удобно по вивернам",
+      "Zaps enemies around it, handy against wyverns"
+     ],
+     [
+      "FargowiltasSouls/SisypheanFist",
+      "Валун давит слабых врагов на пути к кристаллу",
+      "The boulder crushes weak enemies near the crystal"
+     ]
+    ],
+    "ranged": [
+     [
+      "FargowiltasSouls/JadeDragon",
+      "Пламя пробивает всех: встаньте в 10 блоках от портала",
+      "The flames pierce everyone: stand 10 blocks from the portal"
+     ],
+     [
+      "FargowiltasSouls/SpiritLongbow",
+      "Стрела пробивает 3 врагов в ряд",
+      "The arrow goes through 3 enemies in a row"
+     ]
+    ],
+    "magic": [
+     [
+      "FargowiltasSouls/BurstingBulb",
+      "Облако 5 секунд травит всех, кто идёт через него",
+      "The cloud poisons all who walk through it for 5 seconds"
+     ],
+     [
+      "FargowiltasSouls/OmmatophoreStaff",
+      "Заряд летит за курсором и догоняет виверн",
+      "The shot follows the cursor and catches wyverns"
+     ]
+    ],
+    "summon": [
+     [
+      "FargowiltasSouls/DeathBloom",
+      "Турель у дорожки: пыльца ранит до 4 врагов",
+      "A sentry by the path: its pollen hurts up to 4 enemies"
+     ],
+     [
+      "FargowiltasSouls/EgyptianFlail",
+      "Сразу 3 хлыста веером, бьют толпу у кристалла",
+      "3 whips at once in a fan hit the crowd by the crystal"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/3828",
+     "Начинает бой. 25 серебряных у Трактирщика",
+     "Starts the fight. 25 silver at the Tavernkeep"
+    ],
+    [
+     "Terraria/3816",
+     "Место для кристалла. 1 золотой у Трактирщика",
+     "The place for the crystal. 1 gold at the Tavernkeep"
+    ],
+    [
+     "Terraria/3829",
+     "Бьёт током всех в круге. Цена 5 медалей",
+     "Shocks everyone inside the circle. Costs 5 medals"
+    ]
+   ]
+  },
+  "ev_pirate": {
+   "need": "soul",
+   "under": "hm",
+   "why": [
+    "Выгодно в начале хардмода: корабль и капитан дают по денежному аксессуару, а Защищённый кошелёк вдвое удешевляет перековку. Одну Пиратскую карту отложите для Проклятия Отвратта.",
+    "It pays off early in Hardmode: the ship and the Captain each drop a money accessory, and the Security Wallet makes reforging half the price. Keep one Pirate Map for Abominationn's Curse."
+   ],
+   "when": [
+    "В начале хардмода, когда вы сделали броню из новых руд, и до Королевы слизней.",
+    "Early in Hardmode, once you have armor from the new ores, and before Queen Slime."
+   ],
+   "fargo": [
+    "Летучий голландец с самого начала висит на фоне и сбрасывает пиратов на парашютах. На 80% он спускается в бой, а после него выходит Капитан пиратов: победа над ним заканчивает вторжение. Каждый четвёртый матрос бежит на вас с бочкой взрывчатки.",
+    "The Flying Dutchman hangs in the background from the start and drops pirates on parachutes. At 80% it comes down to fight, then the Pirate Captain appears: beating him ends the invasion. Every fourth deckhand runs at you with a barrel of explosives."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/426",
+      "По свежему врагу бьёт в 2,5 раза сильнее",
+      "Hits a fresh enemy 2.5 times as hard"
+     ],
+     [
+      "FargowiltasSouls/Vineslinger",
+      "Крутите цеп в толпе: листья сами ищут пиратов",
+      "Spin it in a crowd: the leaves find pirates themselves"
+     ],
+     [
+      "Terraria/3054",
+      "Нож прыгает с врага на врага, до 3 попаданий",
+      "The knife jumps from enemy to enemy, up to 3 hits"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/434",
+      "Очередь из 3 пуль снимает арбалетчиков издалека",
+      "A burst of 3 bullets kills crossbowers from afar"
+     ],
+     [
+      "Terraria/3788",
+      "Тёмный кристалл взрывается: бейте толпу вблизи",
+      "The dark crystal explodes: use it on a crowd up close"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/3269",
+      "Бьёт до 3 пиратов рядом сразу, целиться не нужно",
+      "Hits up to 3 pirates near you, no aiming needed"
+     ],
+     [
+      "Terraria/3209",
+      "Стреляйте в пол: искры прыгают по толпе",
+      "Shoot the floor: sparks bounce through the crowd"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/2366",
+      "Паучки сами бегут к пиратам и травят их",
+      "Spiderlings run to the pirates and poison them"
+     ],
+     [
+      "Terraria/4912",
+      "Следующий удар миньона по врагу взрывается",
+      "The next minion hit on that enemy explodes"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/1315",
+     "Начинает вторжение. Изредка падает в океане",
+     "Starts the invasion. Drops rarely in the Ocean"
+    ],
+    [
+     "Terraria/2324",
+     "Если тяжело: с ним пираты высаживаются реже",
+     "If it is hard: with it pirates land less often"
+    ],
+    [
+     "Terraria/300",
+     "Если легко: с ним пираты высаживаются чаще",
+     "If it is easy: with it pirates land more often"
+    ]
+   ]
+  },
+  "ev_legion": {
+   "need": "free",
+   "under": "hm",
+   "why": [
+    "Это событие не нужно, и ждать его не надо: полезна здесь только Обыкновенная морковка, после неё правая кнопка расширяет обзор. Хотите начать сейчас: Отвратт продаёт Снежный шар в хардмоде за 15 золотых. Один шар пригодится потом и без боя, для Проклятия Отвратта.",
+    "You do not need this event and you do not have to wait for it: only the Ordinary Carrot is useful, after it right click widens your view. To start it now, buy a Snow Globe from Abominationn in Hardmode for 15 gold. One globe is needed later even without the fight, for Abominationn's Curse."
+   ],
+   "when": [
+    "В любой свободный день хардмода, когда у вас уже есть броня из новых руд.",
+    "On any free day of Hardmode, once you have armor from the new ores."
+   ],
+   "fargo": [
+    "Пули Снеговика-гангстера пролетают сквозь блоки, поэтому стена не спасёт. Снежок замораживает вас на 0,75 секунды. С любого снеговика с шансом 4% падает Обыкновенная морковка.",
+    "Bullets of the Snowman Gangsta fly through blocks, so a wall will not save you. A snowball freezes you for 0.75 seconds. Any snowman drops the Ordinary Carrot with a 4% chance."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/426",
+      "По свежему снеговику бьёт в 2,5 раза сильнее",
+      "Hits a fresh snowman 2.5 times as hard"
+     ],
+     [
+      "Terraria/273",
+      "Дуга шире клинка и задевает сразу двоих",
+      "The arc is wider than the blade and hits two at once"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/197",
+      "Звёзды пробивают весь ряд снеговиков",
+      "Stars go through the whole row of snowmen"
+     ],
+     [
+      "Terraria/534",
+      "Бейте в упор всей дробью. Продаёт Оружейник",
+      "Use it up close. The Arms Dealer sells it"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/1308",
+      "Клыки летят веером, каждый бьёт до 3 врагов",
+      "Fangs fly in a fan, each hits up to 3 enemies"
+     ],
+     [
+      "Terraria/112",
+      "Шар скачет по земле навстречу легиону",
+      "The fireball bounces along the ground at the legion"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/2551",
+      "Паук догоняет снеговика, кусает и травит его",
+      "The spider catches a snowman, bites and poisons him"
+     ],
+     [
+      "Terraria/5074",
+      "Хлыст почти не слабеет, когда бьёте по толпе",
+      "The whip hardly gets weaker when it hits a crowd"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/602",
+     "Начинает бой. У Отвратта 15 золотых",
+     "Starts the fight. 15 gold at Abominationn"
+    ],
+    [
+     "Terraria/2359",
+     "Снежки и касания снеговиков ранят слабее",
+     "Snowballs and snowman contact hurt you less"
+    ]
+   ]
+  },
+  "ev_eclipse": {
+   "need": "soul",
+   "under": "plant",
+   "why": [
+    "Воину оно нужнее всех: с Мотрона падает Сломаный меч героя, без него не сделать Клинок Земли. Ещё здесь Лунный камень и Ракушка Нептуна для Небесной ракушки.",
+    "Melee needs it most: Mothron drops the Broken Hero Sword, without it there is no Terra Blade. The Moon Stone and Neptune's Shell for the Celestial Shell are here too."
+   ],
+   "when": [
+    "Сразу после Плантеры и перед Големом: до победы над Плантерой Мотрон не прилетает.",
+    "Right after Plantera and before Golem: Mothron does not come until Plantera is beaten."
+   ],
+   "fargo": [
+    "Мотрон делает рывки подряд и выпускает неуязвимый Сломанный меч, а его яйца втрое крепче. Глазор жжёт пламенем сквозь блоки, Жнец бросается на вас с косами. Вампир лечится, когда ранит вас касанием.",
+    "Mothron dashes several times in a row and releases an invulnerable Broken Hero, and its eggs are three times tougher. The Eyezor burns you with flames through blocks, the Reaper rushes at you with scythes. The Vampire heals when it hurts you by touch."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/1513",
+      "Пробивает всех врагов туда и обратно",
+      "Goes through every enemy on the way out and back"
+     ],
+     [
+      "Terraria/674",
+      "Дуга задевает до 6 врагов за взмах",
+      "The arc hits up to 6 enemies per swing"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/4060",
+      "Звёзды пробивают всю толпу до первого блока",
+      "Stars go through the whole crowd up to the first block"
+     ],
+     [
+      "Terraria/1254",
+      "Снимает Глазора и Мотрона издалека",
+      "Hits the Eyezor and Mothron from far away"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/788",
+      "Лоза идёт сквозь стены и пробивает всех",
+      "The vine goes through walls and pierces everyone"
+     ],
+     [
+      "Terraria/1445",
+      "Облако огня жжёт всех, кто идёт к вам",
+      "A cloud of fire burns all who come at you"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/2535",
+      "Близнецы летают сквозь стены и сами находят врага",
+      "The twins fly through walls and find enemies"
+     ],
+     [
+      "Terraria/4678",
+      "Хлыст ускоряет ваши взмахи и усиливает миньонов",
+      "The whip speeds up your swings and helps minions"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/2767",
+     "Начинает затмение сразу. У Отвратта 20 золотых",
+     "Starts the eclipse at once. 20 gold at Abominationn"
+    ],
+    [
+     "Fargowiltas/BattleCry",
+     "Врагов втрое больше, а с ними чаще и Мотрон",
+     "Three times the enemies, so Mothron comes more often"
+    ],
+    [
+     "Fargowiltas/MothronEgg",
+     "Мотрон чаще. У Девиантт после первой победы",
+     "More Mothrons. At Deviantt after your first win"
+    ]
+   ]
+  },
+  "ev_pumpkin": {
+   "need": "soul",
+   "under": "plant",
+   "why": [
+    "Призывателю она нужнее всех: здесь Темный жнец, Посох ворона и Жуткая броня, а в Вечности ещё Плащ тыквенного короля для Метки Властителя. Один Медальон тыквенной луны отложите для Проклятия Отвратта.",
+    "Summoners need it most: here are the Dark Harvest, the Raven Staff and Spooky armor, and in Eternity Pumpking's Cape for the Mark of the Master. Keep one Pumpkin Moon Medallion for Abominationn's Curse."
+   ],
+   "when": [
+    "После затмения и перед Големом; постарайтесь дойти до 12 волны, с неё Тыквенный Король в эксперте всегда даёт добычу.",
+    "After the eclipse and before Golem; try to reach wave 12, from there on Pumpking always drops loot in Expert."
+   ],
+   "fargo": [
+    "Тыквенный Король выпускает огненные шары залпами по пять. Всадник без головы бросает сквозь блоки клинок, который делится на четыре, а Занозец сыплет огнём. Касание Полтергейста не даёт магу колдовать.",
+    "Pumpking fires fireballs in volleys of five. The Headless Horseman throws a blade through blocks that splits into four, and the Splinterling scatters fire. A Poltergeist's touch stops a mage from casting."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/757",
+      "Зелёный серп пробивает всех врагов в ряд",
+      "The green blade goes through all enemies in a row"
+     ],
+     [
+      "Terraria/1513",
+      "Пробивает всю толпу туда и обратно",
+      "Goes through the whole crowd and back"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/4060",
+      "Звёзды пробивают всю толпу до первого блока",
+      "Stars go through the whole crowd up to the first block"
+     ],
+     [
+      "Terraria/3107",
+      "Взрыв гвоздя задевает и соседей, а вас не ранит",
+      "The nail blast also hits neighbours, but not you"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/1444",
+      "Луч пробивает всех и отскакивает от стен",
+      "The beam goes through everyone and bounces off walls"
+     ],
+     [
+      "Terraria/1445",
+      "Залейте огнём дорогу, по которой идут враги",
+      "Cover the path of the enemies with fire"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/3249",
+      "Сфера сама таранит врагов на открытом месте",
+      "The sphere rams enemies by itself in the open"
+     ],
+     [
+      "Terraria/4679",
+      "Хлыст почти не слабеет, когда бьёте по толпе",
+      "The whip hardly gets weaker when it hits a crowd"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/1844",
+     "Начинает луну сразу, даже если сейчас день",
+     "Starts the moon at once, even by day"
+    ],
+    [
+     "Fargowiltas/BattleCry",
+     "Враги приходят вдвое чаще, волны идут быстрее",
+     "Enemies come twice as often, waves go faster"
+    ],
+    [
+     "Terraria/1859",
+     "Повесьте над ареной: лечит всю ночь",
+     "Hang it over the arena: it heals you all night"
+    ]
+   ]
+  },
+  "ev_martian": {
+   "need": "soul",
+   "under": "golem",
+   "why": [
+    "Летающая тарелка марсиан всегда даёт одну вещь из шести, среди них Колебатель приливов и ездовой НЛО, который летает без ограничения. В Вечности с неё ещё падает Консоль управления тарелкой для Метки Властителя.",
+    "The Martian Saucer always drops one of six items, among them the Influx Waver and a rideable UFO that flies without a limit. In Eternity it can also drop the Saucer Control Console for the Mark of the Master."
+   ],
+   "when": [
+    "Сразу после Голема, до Морозной луны и Бетси: добыча пригодится и там.",
+    "Right after Golem, before the Frost Moon and Betsy: the loot helps there too."
+   ],
+   "fargo": [
+    "Касание любого марсианина бьёт током, а силовой пузырь стреляет в ответ на попадания. Тарелка иногда замирает и секунд пять стреляет кольцами лазеров сквозь блоки, а её ракета отключает вам крылья. До Голема улетевший зонд зовёт одну ослабленную тарелку, с неё Консоль управления тарелкой падает всегда.",
+    "Touching any Martian shocks you, and the force bubble shoots back when hit. The saucer sometimes stops and fires rings of lasers through blocks for about five seconds, and its missile disables your wings. Before Golem an escaped probe calls one weaker saucer, and that one always drops the Saucer Control Console."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/1826",
+      "Каждый удар шлёт тыкву, она сама летит к врагу",
+      "Every hit sends a pumpkin that finds an enemy itself"
+     ],
+     [
+      "Terraria/757",
+      "Серп пробивает пехоту и достаёт тарелку над вами",
+      "The blade pierces infantry and reaches the saucer"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/1835",
+      "Кол пробивает до 10 врагов, в Вечности урон +30%",
+      "A stake hits up to 10 enemies, +30% damage in Eternity"
+     ],
+     [
+      "Terraria/1258",
+      "Болт рассыпается на взрывы: и в толпу, и в тарелку",
+      "The bolt bursts into blasts: for crowds and the saucer"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/1295",
+      "Луч мгновенный: по летящей тарелке не промахнётесь",
+      "The ray is instant: you will not miss the saucer"
+     ],
+     [
+      "Terraria/1296",
+      "Валун катится по земле и бьёт до 6 врагов",
+      "The boulder rolls on the ground and hits up to 6"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/1802",
+      "Вороны сами летят к тарелке и пронзают врагов",
+      "Ravens fly to the saucer and pierce enemies"
+     ],
+     [
+      "Terraria/4680",
+      "Метка бьёт ещё 3 врагов рядом с целью",
+      "The mark also hits 3 more enemies near the target"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Fargowiltas/RunawayProbe",
+     "Начинает вторжение сразу. У Отвратта 50 золотых",
+     "Starts the invasion at once. 50 gold at Abominationn"
+    ],
+    [
+     "FargowiltasSouls/RemoteControl",
+     "Защищает от удара током, он здесь от любого касания",
+     "Blocks Electrified, here every touch gives it"
+    ],
+    [
+     "Terraria/148",
+     "С ней зонд чаще появляется в небе",
+     "With it the probe comes to the sky more often"
+    ]
+   ]
+  },
+  "ev_frost": {
+   "need": "soul",
+   "under": "golem",
+   "why": [
+    "Пушка снеговика, Северный полюс и Тигель эльфа помогут на последних боссах обычной игры, а Диадема ледяной королевы нужна для Метки Властителя. Один Гадкий подарок отложите для Проклятия Отвратта.",
+    "The Snowman Cannon, North Pole and Elf Melter help against the last bosses of the normal game, and the Mark of the Master needs the Ice Queen's Tiara. Keep one Naughty Present for Abominationn's Curse."
+   ],
+   "when": [
+    "После Голема и марсиан, перед Императрицей света: на ней уже пригодится Диадема ледяной королевы.",
+    "After Golem and the Martians, before the Empress of Light: the Ice Queen's Tiara already helps against her."
+   ],
+   "fargo": [
+    "Крампус и Йети замирают, а потом прыгают к вам сквозь блоки. Эльф-лучник выпускает сразу пять стрел, а Флоко после смерти разбрасывает осколки льда. Чем меньше здоровья у Ледяной королевы, тем она быстрее.",
+    "Krampus and the Yeti stop and then leap at you through blocks. The Elf Archer fires five arrows at once, and Flocko scatters ice shards when it dies. The less health the Ice Queen has, the faster she is."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/2880",
+      "После попадания меч прыгает ещё на двух врагов",
+      "After a hit the sword jumps to two more enemies"
+     ],
+     [
+      "Terraria/1826",
+      "Каждый удар шлёт тыкву, она сама летит к врагу",
+      "Every hit sends a pumpkin that finds an enemy itself"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/1258",
+      "Взрывы накрывают толпу, в Вечности урон +50%",
+      "Blasts cover a crowd, +50% damage in Eternity"
+     ],
+     [
+      "Terraria/2797",
+      "Пузыри дают залп туда, где курсор: бейте боссов",
+      "Bubbles fire at your cursor: use them on bosses"
+     ]
+    ],
+    "magic": [
+     [
+      "FargowiltasSouls/RockSlide",
+      "Полный валун бьёт босса до 17 раз",
+      "A full boulder hits a boss up to 17 times"
+     ],
+     [
+      "Terraria/1266",
+      "Сфера сама бьёт врагов, пока вы уклоняетесь",
+      "The sphere hits enemies while you dodge"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/2749",
+      "Луч не промахивается даже по летающим врагам",
+      "Its beam does not miss even flying enemies"
+     ],
+     [
+      "Terraria/4680",
+      "Метка бьёт ещё 3 врагов рядом с целью",
+      "The mark also hits 3 more enemies near the target"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/1958",
+     "Начинает луну сразу, даже если сейчас день",
+     "Starts the moon at once, even by day"
+    ],
+    [
+     "Fargowiltas/BattleCry",
+     "Враги приходят вдвое чаще, волны идут быстрее",
+     "Enemies come twice as often, waves go faster"
+    ],
+    [
+     "Terraria/2359",
+     "Ледяные враги и их снаряды ранят слабее",
+     "Ice enemies and their shots hurt you less"
+    ]
+   ]
+  },
+  "ev_lunar": {
+   "need": "must",
+   "under": "cult",
+   "why": [
+    "Без этого события игра не идёт дальше: Лунный лорд приходит только после четырёх башен. Из их фрагментов делают оружие и броню каждого класса, а с Лунного лорда падает люминит для последних боссов Fargo.",
+    "The game does not go on without it: the Moon Lord comes only after the four pillars. Their fragments make weapons and armor for every class, and the Moon Lord drops the Luminite for the last Fargo bosses."
+   ],
+   "when": [
+    "Башни встают сразу после победы над Культистом-лунатиком, поэтому оружие и арену готовьте до боя с ним.",
+    "The pillars appear right after you beat the Lunatic Cultist, so prepare weapons and an arena before that fight."
+   ],
+   "fargo": [
+    "У башен вдвое больше здоровья, зато щит падает раньше: 25 убийств у солнечной, 20 у вихревой, по 35 у туманности и звёздной. Врагов вдвое меньше, но у большинства в 2 или 3 раза больше здоровья. Рядом с башней урон её класса выше на 30%.",
+    "The pillars have double health, but the shield falls sooner: 25 kills for Solar, 20 for Vortex, 35 each for Nebula and Stardust. There are half as many enemies, but most have 2 or 3 times the health. Near a pillar its class deals 30% more damage."
+   ],
+   "wep": {
+    "melee": [
+     [
+      "Terraria/3827",
+      "Серп летит сквозь стены и бьёт до 5 врагов",
+      "The blade flies through walls and hits up to 5 enemies"
+     ],
+     [
+      "Terraria/1947",
+      "Башня не двигается: снежинки сыплются прямо на неё",
+      "The pillar stands still, so the snowflakes fall on it"
+     ]
+    ],
+    "ranged": [
+     [
+      "Terraria/1946",
+      "Ракеты сами ищут врага, а вас не ранят",
+      "The rockets find enemies and do not hurt you"
+     ],
+     [
+      "Terraria/4953",
+      "Деревянные стрелы станут копьями и пробьют врагов",
+      "Wooden arrows turn into lances that pierce enemies"
+     ]
+    ],
+    "magic": [
+     [
+      "Terraria/2622",
+      "Диск сам ищет врага и пробивает всех",
+      "The disc finds enemies and goes through everyone"
+     ],
+     [
+      "Terraria/4952",
+      "Снаряды сами летят к врагу, а вы уклоняетесь",
+      "The shots home in on enemies while you dodge"
+     ]
+    ],
+    "summon": [
+     [
+      "Terraria/4914",
+      "Хлыст почти не слабеет, когда бьёте по толпе",
+      "The whip hardly gets weaker when it hits a crowd"
+     ],
+     [
+      "Terraria/2621",
+      "Акулонадо держится у цели и ранит её касанием",
+      "The sharknado stays at the target and hurts it"
+     ]
+    ]
+   },
+   "help": [
+    [
+     "Terraria/3549",
+     "Сразу сделайте на нём оружие из первых фрагментов",
+     "Make a weapon at it from your first fragments"
+    ],
+    [
+     "Fargowiltas/PillarSummon",
+     "Ставит башни ещё раз. У Отвратта 75 золотых",
+     "Brings the pillars back. 75 gold at Abominationn"
+    ]
+   ]
+  }
+ },
+ "road": [
+  {
+   "k": "start",
+   "need": "must",
+   "ru": "Соберите оружие, броню и ботинки. В Беличьей мастерской есть оружие каждому классу.",
+   "en": "Get a weapon, armor and boots. The Squirrel Workshop has a weapon for every class."
+  },
+  {
+   "k": "trojan",
+   "need": "good",
+   "ru": "Доски на дешёвую броню и оружие, 2 Кристалла жизни, а в город придёт Бельчонок.",
+   "en": "Planks for cheap armor and weapons, 2 Life Crystals, and the Squirrel moves to town."
+  },
+  {
+   "k": "king",
+   "need": "soul",
+   "ru": "Отвердитель и Слизневый щит. В Вечности из него выходит Мутант, продавец призывов.",
+   "en": "A Solidifier and the Slimy Shield. In Eternity the Mutant, who sells summons, comes out."
+  },
+  {
+   "k": "eye",
+   "need": "soul",
+   "ru": "Щит Ктулху даёт первый рывок, а руды с Глаза хватает на новое оружие.",
+   "en": "The Shield of Cthulhu gives your first dash, its ore is enough for a new weapon."
+  },
+  {
+   "k": "ev_blood",
+   "need": "soul",
+   "ru": "Рыбачьте в эту ночь: там оружие и Ведро кет для Проклятия Девиантт.",
+   "en": "Fish that night: it has weapons and the Chum Bucket for Deviantt's Curse."
+  },
+  {
+   "k": "coffin",
+   "need": "good",
+   "ru": "Сильное оружие для каждого класса, как раз перед гоблинами и следующим боссом.",
+   "en": "Strong weapons for every class, just before the goblins and the next boss."
+  },
+  {
+   "k": "ev_goblin",
+   "need": "must",
+   "ru": "Без Гоблина-изобретателя дальше очень трудно. Ещё приходит Отвратт с событиями.",
+   "en": "Without the Goblin Tinkerer it gets very hard. Abominationn comes too, with events."
+  },
+  {
+   "k": "eater",
+   "need": "must",
+   "ru": "Босс мира с порчей. Открывает Трактирщика и кирку, которая берёт адский камень.",
+   "en": "The boss of a Corruption world. Opens the Tavernkeep and a pickaxe for Hellstone."
+  },
+  {
+   "k": "brain",
+   "need": "must",
+   "ru": "Босс мира с багрянцем. Открывает Трактирщика и кирку, которая берёт адский камень.",
+   "en": "The boss of a Crimson world. Opens the Tavernkeep and a pickaxe for Hellstone."
+  },
+  {
+   "k": "ev_ooa",
+   "need": "must",
+   "ru": "Стол войны даёт ещё одну турель, а броня за медали идёт в восемь зачарований.",
+   "en": "The War Table gives one more sentry, and the armor for medals makes eight enchantments."
+  },
+  {
+   "k": "ev_slime",
+   "need": "free",
+   "ru": "Не нужен, ждать не надо. Зовите его, только если нет Розового геля для Девиантт.",
+   "en": "Not needed, do not wait for it. Call it only if you lack Pink Gel for Deviantt."
+  },
+  {
+   "k": "bee",
+   "need": "soul",
+   "ru": "Пчелиное оружие, Рюкзак-улей и Жало королевы. В город придёт Знахарь.",
+   "en": "Bee weapons, the Hive Pack and the Queen's Stinger. The Witch Doctor moves in."
+  },
+  {
+   "k": "deer",
+   "need": "soul",
+   "ru": "Копыто циклопа-оленя усиливает рывок и нужно для Верховной смертоносной феи.",
+   "en": "The Deerclawps boost your dash and go into the Supreme Deathbringer Fairy."
+  },
+  {
+   "k": "skel",
+   "need": "must",
+   "ru": "Открывает Темницу. Без этой победы в конце игры не придут культисты.",
+   "en": "Opens the Dungeon. Without this win the cultists never come late in the game."
+  },
+  {
+   "k": "devi",
+   "need": "soul",
+   "ru": "Девиантная энергия: она нужна для всех больших аксессуаров Вечности.",
+   "en": "Deviating Energy: every big Eternity accessory needs it."
+  },
+  {
+   "k": "wof",
+   "need": "must",
+   "ru": "Начинает хардмод: новые руды, враги и боссы.",
+   "en": "Starts Hardmode: new ores, enemies and bosses."
+  },
+  {
+   "k": "hm",
+   "need": "must",
+   "ru": "Разбейте алтари Святым молотом и сделайте броню из новых руд.",
+   "en": "Break altars with the Pwnhammer and make armor from the new ores."
+  },
+  {
+   "k": "ev_pirate",
+   "need": "soul",
+   "ru": "Денежные аксессуары и кошелёк, с которым перековка вдвое дешевле.",
+   "en": "Money accessories and a wallet that makes reforging half the price."
+  },
+  {
+   "k": "ev_legion",
+   "need": "free",
+   "ru": "Не нужен, ждать не надо. Полезна только морковка, которая расширяет обзор.",
+   "en": "Not needed, do not wait for it. Only the carrot that widens your view is useful."
+  },
+  {
+   "k": "qslime",
+   "need": "soul",
+   "ru": "Гелеподобные крылья: лишний прыжок в воздухе и часть Чистейшего сердца.",
+   "en": "Gelic Wings: a double jump and a part of the Pure Heart."
+  },
+  {
+   "k": "baron",
+   "need": "free",
+   "ru": "По желанию: сильное оружие перед механическими боссами.",
+   "en": "If you like: strong weapons before the mechanical bosses."
+  },
+  {
+   "k": "twins",
+   "need": "must",
+   "ru": "Первый из трёх. Пока не побеждены все трое, Плантеру не вызвать.",
+   "en": "The first of three. Plantera cannot be called until all three are beaten."
+  },
+  {
+   "k": "destroyer",
+   "need": "must",
+   "ru": "Второй из трёх. С него Эссенция могущества и святые слитки.",
+   "en": "The second of three. It drops Souls of Might and Hallowed Bars."
+  },
+  {
+   "k": "prime",
+   "need": "must",
+   "ru": "Третий из трёх. Теперь можно копать хлорофит, и вырастают бутоны Плантеры.",
+   "en": "The third of three. Now you can mine chlorophyte, and Plantera's Bulbs grow."
+  },
+  {
+   "k": "life",
+   "need": "free",
+   "ru": "По желанию: сильное оружие для каждого класса перед Плантерой.",
+   "en": "If you like: a strong weapon for every class before Plantera."
+  },
+  {
+   "k": "plant",
+   "need": "must",
+   "ru": "Ключ от храма, где спит Голем. В Темнице появляется эктоплазма.",
+   "en": "The key to the temple where Golem sleeps. Ectoplasm appears in the Dungeon."
+  },
+  {
+   "k": "ev_eclipse",
+   "need": "soul",
+   "ru": "Сломаный меч героя для Клинка Земли и камни для Небесной ракушки.",
+   "en": "The Broken Hero Sword for the Terra Blade and parts of the Celestial Shell."
+  },
+  {
+   "k": "ev_pumpkin",
+   "need": "soul",
+   "ru": "Лучшее время для призывателя: Темный жнец и Жуткая броня.",
+   "en": "The best time for summoners: the Dark Harvest and Spooky armor."
+  },
+  {
+   "k": "golem",
+   "need": "must",
+   "ru": "Без него не придут культисты. Открывает марсиан и Бетси.",
+   "en": "The cultists do not come without this win. Opens the Martians and Betsy."
+  },
+  {
+   "k": "ev_martian",
+   "need": "soul",
+   "ru": "Колебатель приливов, ездовой НЛО и другая добыча с тарелки.",
+   "en": "The Influx Waver, a rideable UFO and other loot from the saucer."
+  },
+  {
+   "k": "ev_frost",
+   "need": "soul",
+   "ru": "Пушка снеговика, Северный полюс и другое оружие для последних боссов.",
+   "en": "The Snowman Cannon, North Pole and other weapons for the last bosses."
+  },
+  {
+   "k": "betsy",
+   "need": "soul",
+   "ru": "Одно оружие из четырёх и Сердце Бетси для Метки Властителя.",
+   "en": "One of four weapons and Betsy's Heart for the Mark of the Master."
+  },
+  {
+   "k": "empress",
+   "need": "soul",
+   "ru": "Парящая эмблема: крылья не устают. Печать точности для Метки Властителя.",
+   "en": "Soaring Insignia: endless wings. The Precision Seal for the Mark of the Master."
+  },
+  {
+   "k": "duke",
+   "need": "soul",
+   "ru": "Одно оружие из пяти и Антитела Мутанта для Метки Властителя.",
+   "en": "One of five weapons and the Mutant Antibodies for the Mark of the Master."
+  },
+  {
+   "k": "cult",
+   "need": "must",
+   "ru": "Древний манипулятор и четыре Небесные башни сразу после боя.",
+   "en": "The Ancient Manipulator, and the four Celestial Pillars right after the fight."
+  },
+  {
+   "k": "ev_lunar",
+   "need": "must",
+   "ru": "Разрушьте все четыре башни, иначе Лунный лорд не придёт.",
+   "en": "Destroy all four pillars, or the Moon Lord will not come."
+  },
+  {
+   "k": "ml",
+   "need": "must",
+   "ru": "Люминит. Из него делают вызовы всех последних боссов Fargo.",
+   "en": "Luminite. The summons of all the last Fargo bosses are made of it."
+  },
+  {
+   "k": "champ",
+   "need": "free",
+   "ru": "По желанию: с каждого из восьми падают 3 готовых зачарования.",
+   "en": "If you like: each of the eight drops 3 ready Enchantments."
+  },
+  {
+   "k": "eri",
+   "need": "must",
+   "ru": "С него Звездоступенчатые кристаллы, 5 из них нужны для Проклятия Мутанта.",
+   "en": "He drops Starstep Crystals, Mutant's Curse needs 5 of them."
+  },
+  {
+   "k": "abom",
+   "need": "must",
+   "ru": "Вызов собирают из предметов шести событий. Его энергия нужна для Проклятия Мутанта.",
+   "en": "His summon takes items of six events. Mutant's Curse needs his energy."
+  },
+  {
+   "k": "mutant",
+   "need": "must",
+   "ru": "Последний бой. Вечная энергия для Души Вечности и лучшего оружия.",
+   "en": "The last fight. Eternal Energy for the Soul of Eternity and the best weapons."
+  },
+  {
+   "k": "s_EternitySoul",
+   "need": "goal",
+   "ru": "Соберите всё вместе в Горниле Космоса. С ней Fargo пройден.",
+   "en": "Put everything together at the Crucible of the Cosmos. With it Fargo is beaten."
+  }
+ ],
+ "soul": {
+  "wof": [
+   {
+    "it": [
+     "Terraria/490"
+    ],
+    "up": "Terraria/935",
+    "soul": "s_ArchWizardsSoul"
+   },
+   {
+    "it": [
+     "Terraria/514",
+     "Terraria/434"
+    ],
+    "up": "FargowiltasSouls/MythrilEnchant",
+    "soul": "s_EarthForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/PungentEyeball"
+    ],
+    "up": "FargowiltasSouls/PureHeart",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "destroyer": [
+   {
+    "it": [
+     "Terraria/548",
+     "Terraria/1225"
+    ],
+    "up": "Terraria/561",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/RemoteControl"
+    ],
+    "up": "FargowiltasSouls/DubiousCircuitry",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "twins": [
+   {
+    "it": [
+     "Terraria/1225"
+    ],
+    "up": "Terraria/561",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "Terraria/549",
+     "FargowiltasSouls/FusedLens"
+    ],
+    "up": "FargowiltasSouls/DubiousCircuitry",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "prime": [
+   {
+    "it": [
+     "Terraria/1225"
+    ],
+    "up": "Terraria/561",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "Terraria/547",
+     "FargowiltasSouls/ReinforcedPlating"
+    ],
+    "up": "FargowiltasSouls/DubiousCircuitry",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "deer": [
+   {
+    "it": [
+     "Terraria/5118"
+    ],
+    "up": "FargowiltasSouls/ArchWizardsSoul",
+    "soul": "s_ArchWizardsSoul"
+   },
+   {
+    "it": [
+     "Terraria/5119"
+    ],
+    "up": "FargowiltasSouls/ConjuristsSoul",
+    "soul": "s_ConjuristsSoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/Deerclawps"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/5100"
+    ],
+    "up": "FargowiltasSouls/TrawlerSoul",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "empress": [
+   {
+    "it": [
+     "Terraria/4952"
+    ],
+    "up": "FargowiltasSouls/ArchWizardsSoul",
+    "soul": "s_ArchWizardsSoul"
+   },
+   {
+    "it": [
+     "Terraria/5005"
+    ],
+    "up": "FargowiltasSouls/ConjuristsSoul",
+    "soul": "s_ConjuristsSoul"
+   },
+   {
+    "it": [
+     "Terraria/4989"
+    ],
+    "up": "FargowiltasSouls/FlightMasterySoul",
+    "soul": "s_FlightMasterySoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/PrecisionSeal"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "bee": [
+   {
+    "it": [
+     "Terraria/2431"
+    ],
+    "up": "Terraria/5294",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "Terraria/3333"
+    ],
+    "up": "FargowiltasSouls/BeeEnchant",
+    "soul": "s_LifeForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/QueenStinger"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/2888"
+    ],
+    "up": "FargowiltasSouls/SnipersSoul",
+    "soul": "s_SnipersSoul"
+   },
+   {
+    "it": [
+     "Terraria/1132"
+    ],
+    "up": "FargowiltasSouls/HallowedPendant",
+    "soul": "s_SupersonicSoul"
+   }
+  ],
+  "duke": [
+   {
+    "it": [
+     "Terraria/2611"
+    ],
+    "up": "FargowiltasSouls/BerserkerSoul",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/MutantAntibodies"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/2624"
+    ],
+    "up": "FargowiltasSouls/SnipersSoul",
+    "soul": "s_SnipersSoul"
+   }
+  ],
+  "ev_eclipse": [
+   {
+    "it": [
+     "Terraria/3292"
+    ],
+    "up": "FargowiltasSouls/BerserkerSoul",
+    "soul": "s_BerserkerSoul"
+   },
+   {
+    "it": [
+     "Terraria/3106"
+    ],
+    "up": "FargowiltasSouls/ShinobiEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/1327",
+     "Terraria/3098"
+    ],
+    "up": "FargowiltasSouls/SpookyEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/900"
+    ],
+    "up": "Terraria/1865",
+    "soul": "s_TrawlerSoul"
+   },
+   {
+    "it": [
+     "Terraria/497"
+    ],
+    "up": "Terraria/861",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "golem": [
+   {
+    "it": [
+     "Terraria/3337"
+    ],
+    "up": "FargowiltasSouls/ColossusSoul",
+    "soul": "s_ColossusSoul"
+   },
+   {
+    "it": [
+     "Terraria/2218"
+    ],
+    "up": "FargowiltasSouls/Devilshield",
+    "soul": "s_ColossusSoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/LihzahrdTreasureBox"
+    ],
+    "up": "FargowiltasSouls/VerdantDoomsayerMask",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/1248"
+    ],
+    "up": "Terraria/1301",
+    "soul": "s_SnipersSoul"
+   },
+   {
+    "it": [
+     "Terraria/899"
+    ],
+    "up": "Terraria/1865",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "eater": [
+   {
+    "it": [
+     "Terraria/3224"
+    ],
+    "up": "FargowiltasSouls/ColossusSoul",
+    "soul": "s_ColossusSoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/RottingHeart"
+    ],
+    "up": "FargowiltasSouls/PureHeart",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/86"
+    ],
+    "up": "Terraria/3266",
+    "soul": "s_TerraForce"
+   }
+  ],
+  "ev_pumpkin": [
+   {
+    "it": [
+     "Terraria/1845"
+    ],
+    "up": "Terraria/1864",
+    "soul": "s_ConjuristsSoul"
+   },
+   {
+    "it": [
+     "Terraria/1802"
+    ],
+    "up": "FargowiltasSouls/SpookyEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/1729"
+    ],
+    "up": "Terraria/1832",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/PumpkingsCape"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "ev_ooa": [
+   {
+    "it": [
+     "Terraria/3812"
+    ],
+    "up": "FargowiltasSouls/ConjuristsSoul",
+    "soul": "s_ConjuristsSoul"
+   },
+   {
+    "it": [
+     "Terraria/3797",
+     "Terraria/3798",
+     "Terraria/3799",
+     "Terraria/3852"
+    ],
+    "up": "FargowiltasSouls/ApprenticeEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/3874",
+     "Terraria/3875",
+     "Terraria/3876",
+     "Terraria/3820"
+    ],
+    "up": "FargowiltasSouls/DarkArtistEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/3806",
+     "Terraria/3807",
+     "Terraria/3808",
+     "Terraria/3836"
+    ],
+    "up": "FargowiltasSouls/MonkEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/3880",
+     "Terraria/3881",
+     "Terraria/3882",
+     "Terraria/3831"
+    ],
+    "up": "FargowiltasSouls/ShinobiEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "Terraria/3803",
+     "Terraria/3804",
+     "Terraria/3805",
+     "Terraria/3854"
+    ],
+    "up": "FargowiltasSouls/HuntressEnchant",
+    "soul": "s_WillForce"
+   },
+   {
+    "it": [
+     "Terraria/3877",
+     "Terraria/3878",
+     "Terraria/3879",
+     "Terraria/3834"
+    ],
+    "up": "FargowiltasSouls/RedRidingEnchant",
+    "soul": "s_WillForce"
+   },
+   {
+    "it": [
+     "Terraria/3800",
+     "Terraria/3801",
+     "Terraria/3802"
+    ],
+    "up": "FargowiltasSouls/SquireEnchant",
+    "soul": "s_WillForce"
+   },
+   {
+    "it": [
+     "Terraria/3871",
+     "Terraria/3872",
+     "Terraria/3873",
+     "Terraria/3826"
+    ],
+    "up": "FargowiltasSouls/ValhallaKnightEnchant",
+    "soul": "s_WillForce"
+   }
+  ],
+  "ev_blood": [
+   {
+    "it": [
+     "Terraria/4273",
+     "Terraria/4269"
+    ],
+    "up": "FargowiltasSouls/ConjuristsSoul",
+    "soul": "s_ConjuristsSoul"
+   },
+   {
+    "it": [
+     "Terraria/279"
+    ],
+    "up": "FargowiltasSouls/NinjaEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/DreadShell"
+    ],
+    "up": "FargowiltasSouls/LithosphericLantern",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/3212"
+    ],
+    "up": "FargowiltasSouls/SnipersSoul",
+    "soul": "s_SnipersSoul"
+   },
+   {
+    "it": [
+     "Terraria/4381"
+    ],
+    "up": "FargowiltasSouls/HuntressEnchant",
+    "soul": "s_WillForce"
+   }
+  ],
+  "abom": [
+   {
+    "it": [
+     "FargowiltasSouls/AbomEnergy"
+    ],
+    "up": "FargowiltasSouls/DimensionSoul",
+    "soul": "s_DimensionSoul"
+   }
+  ],
+  "mutant": [
+   {
+    "it": [
+     "FargowiltasSouls/EternalEnergy"
+    ],
+    "up": "FargowiltasSouls/EternitySoul",
+    "soul": "s_EternitySoul"
+   }
+  ],
+  "ml": [
+   {
+    "it": [
+     "Terraria/3541"
+    ],
+    "up": "FargowiltasSouls/NebulaEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/3065"
+    ],
+    "up": "FargowiltasSouls/SolarEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/3571"
+    ],
+    "up": "FargowiltasSouls/StardustEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/1553"
+    ],
+    "up": "FargowiltasSouls/VortexEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/1131",
+     "Terraria/4954"
+    ],
+    "up": "FargowiltasSouls/FlightMasterySoul",
+    "soul": "s_FlightMasterySoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/ChaliceofTheMoon"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "betsy": [
+   {
+    "it": [
+     "Terraria/3883"
+    ],
+    "up": "FargowiltasSouls/FlightMasterySoul",
+    "soul": "s_FlightMasterySoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/BetsysHeart"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/3859"
+    ],
+    "up": "FargowiltasSouls/RedRidingEnchant",
+    "soul": "s_WillForce"
+   }
+  ],
+  "ev_frost": [
+   {
+    "it": [
+     "Terraria/1871"
+    ],
+    "up": "FargowiltasSouls/FlightMasterySoul",
+    "soul": "s_FlightMasterySoul"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/IceQueensTiara"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "ev_lunar": [
+   {
+    "it": [
+     "Terraria/3457"
+    ],
+    "up": "FargowiltasSouls/NebulaEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/3458"
+    ],
+    "up": "FargowiltasSouls/SolarEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/3459"
+    ],
+    "up": "FargowiltasSouls/StardustEnchant",
+    "soul": "s_CosmoForce"
+   },
+   {
+    "it": [
+     "Terraria/3456"
+    ],
+    "up": "FargowiltasSouls/VortexEnchant",
+    "soul": "s_CosmoForce"
+   }
+  ],
+  "king": [
+   {
+    "it": [
+     "Terraria/256",
+     "Terraria/257",
+     "Terraria/258"
+    ],
+    "up": "FargowiltasSouls/NinjaEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/SlimyShield"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/3090"
+    ],
+    "up": "FargowiltasSouls/TrawlerSoul",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "eye": [
+   {
+    "it": [
+     "FargowiltasSouls/AgitatingLens"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/3097"
+    ],
+    "up": "FargowiltasSouls/SupersonicSoul",
+    "soul": "s_SupersonicSoul"
+   }
+  ],
+  "skel": [
+   {
+    "it": [
+     "Terraria/1313"
+    ],
+    "up": "FargowiltasSouls/NecroEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/NecromanticBrew"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "devi": [
+   {
+    "it": [
+     "FargowiltasSouls/DeviatingEnergy"
+    ],
+    "up": "FargowiltasSouls/SupremeDeathbringerFairy",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "brain": [
+   {
+    "it": [
+     "FargowiltasSouls/GuttedHeart"
+    ],
+    "up": "FargowiltasSouls/PureHeart",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/3223"
+    ],
+    "up": "FargowiltasSouls/SupersonicSoul",
+    "soul": "s_SupersonicSoul"
+   },
+   {
+    "it": [
+     "Terraria/1329"
+    ],
+    "up": "Terraria/3266",
+    "soul": "s_TerraForce"
+   }
+  ],
+  "qslime": [
+   {
+    "it": [
+     "Terraria/4982",
+     "Terraria/4983",
+     "Terraria/4984"
+    ],
+    "up": "FargowiltasSouls/CrystalAssassinEnchant",
+    "soul": "s_DeathForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/GelicWings"
+    ],
+    "up": "FargowiltasSouls/PureHeart",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/4987"
+    ],
+    "up": "FargowiltasSouls/TrawlerSoul",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "plant": [
+   {
+    "it": [
+     "FargowiltasSouls/MagicalBulb"
+    ],
+    "up": "FargowiltasSouls/VerdantDoomsayerMask",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/1157"
+    ],
+    "up": "FargowiltasSouls/TikiEnchant",
+    "soul": "s_SpiritForce"
+   },
+   {
+    "it": [
+     "Terraria/3336"
+    ],
+    "up": "FargowiltasSouls/TrawlerSoul",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "cult": [
+   {
+    "it": [
+     "FargowiltasSouls/CelestialRune"
+    ],
+    "up": "FargowiltasSouls/VerdantDoomsayerMask",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "ev_goblin": [
+   {
+    "it": [
+     "Terraria/3054"
+    ],
+    "up": "FargowiltasSouls/OrichalcumEnchant",
+    "soul": "s_EarthForce"
+   },
+   {
+    "it": [
+     "FargowiltasSouls/WretchedPouch"
+    ],
+    "up": "FargowiltasSouls/LithosphericLantern",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/128"
+    ],
+    "up": "Terraria/3993",
+    "soul": "s_SupersonicSoul"
+   },
+   {
+    "it": [
+     "Terraria/160"
+    ],
+    "up": "FargowiltasSouls/SilverEnchant",
+    "soul": "s_TerraForce"
+   },
+   {
+    "it": [
+     "Terraria/486"
+    ],
+    "up": "FargowiltasSouls/TungstenEnchant",
+    "soul": "s_TerraForce"
+   },
+   {
+    "it": [
+     "Terraria/5324"
+    ],
+    "up": "FargowiltasSouls/ProspectorEnchant",
+    "soul": "s_WorldShaperSoul"
+   },
+   {
+    "it": [
+     "Terraria/407"
+    ],
+    "up": "FargowiltasSouls/WorldShaperSoul",
+    "soul": "s_WorldShaperSoul"
+   }
+  ],
+  "ev_pirate": [
+   {
+    "it": [
+     "FargowiltasSouls/SecurityWallet"
+    ],
+    "up": "FargowiltasSouls/LithosphericLantern",
+    "soul": "s_MasochistSoul"
+   },
+   {
+    "it": [
+     "Terraria/2584"
+    ],
+    "up": "FargowiltasSouls/ForbiddenEnchant",
+    "soul": "s_SpiritForce"
+   },
+   {
+    "it": [
+     "Terraria/3033",
+     "Terraria/855"
+    ],
+    "up": "Terraria/3034",
+    "soul": "s_TrawlerSoul"
+   },
+   {
+    "it": [
+     "Terraria/854"
+    ],
+    "up": "Terraria/3035",
+    "soul": "s_TrawlerSoul"
+   }
+  ],
+  "ev_martian": [
+   {
+    "it": [
+     "FargowiltasSouls/SaucerControlConsole"
+    ],
+    "up": "FargowiltasSouls/MarkoftheMaster",
+    "soul": "s_MasochistSoul"
+   }
+  ],
+  "eri": [
+   {
+    "it": [
+     "FargowiltasSouls/Eridanium"
+    ],
+    "up": "FargowiltasSouls/CosmoForce",
+    "soul": "s_CosmoForce"
+   }
+  ]
+ }
+}

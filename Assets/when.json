@@ -1,0 +1,1294 @@
+{
+"words": {
+"NeverTrue": [
+"",
+""
+],
+"IsUsingSpecificAIValues": [
+"",
+""
+],
+"FrostMoonDropGatingChance": [
+"чем дальше волна, тем чаще",
+"more often in later waves"
+],
+"PumpkinMoonDropGatingChance": [
+"чем дальше волна, тем чаще",
+"more often in later waves"
+],
+"FrostMoonDropGateForTrophies": [
+"с волны 15",
+"from wave 15 on"
+],
+"PumpkinMoonDropGateForTrophies": [
+"с волны 15",
+"from wave 15 on"
+],
+"IsPumpkinMoon": [
+"в Тыквенную луну",
+"during a Pumpkin Moon"
+],
+"FromCertainWaveAndAbove": [
+"с волны {0}",
+"from wave {0} on"
+],
+"IsBloodMoonAndNotFromStatue": [
+"в кровавую луну",
+"during a Blood Moon"
+],
+"DownedAllMechBosses": [
+"после всех трёх механических боссов",
+"after all three mechanical bosses"
+],
+"DownedPlantera": [
+"после Плантеры",
+"after Plantera"
+],
+"IsHardmode": [
+"в хардмоде",
+"in Hardmode"
+],
+"IsPreHardmode": [
+"до хардмода",
+"before Hardmode"
+],
+"FirstTimeKillingPlantera": [
+"при первой победе",
+"on the first victory"
+],
+"MechanicalBossesDummyCondition": [
+"в хардмоде, пока этот босс не побеждён",
+"in Hardmode, until that boss is beaten"
+],
+"PirateMap": [
+"в хардмоде у океана",
+"in Hardmode by the ocean"
+],
+"IsChristmas": [
+"на Рождество",
+"at Christmas"
+],
+"MissingTwin": [
+"с последнего из Близнецов",
+"from the last of the Twins"
+],
+"EmpressOfLightIsGenuinelyEnraged": [
+"если бить её только днём",
+"if you only fight her by day"
+],
+"PlayerNeedsHealing": [
+"если у вас неполное здоровье",
+"when your health is not full"
+],
+"MechdusaKill": [
+"с Мехдузы",
+"from Mechdusa"
+],
+"LegacyHack_IsABoss": [
+"",
+""
+],
+"IsExpert": [
+"",
+""
+],
+"IsMasterMode": [
+"",
+""
+],
+"NotExpert": [
+"",
+""
+],
+"NotMasterMode": [
+"",
+""
+],
+"LegacyHack_IsBossAndExpert": [
+"",
+""
+],
+"LegacyHack_IsBossAndNotExpert": [
+"",
+""
+],
+"IsCrimson": [
+"в мире с Багрянцем",
+"in a Crimson world"
+],
+"IsCorruption": [
+"в мире с Порчей",
+"in a Corruption world"
+],
+"HalloweenWeapons": [
+"на Хэллоуин, со слабых врагов",
+"at Halloween, from weak enemies"
+],
+"HalloweenGoodieBagDrop": [
+"на Хэллоуин",
+"at Halloween"
+],
+"XmasPresentDrop": [
+"на Рождество",
+"at Christmas"
+],
+"SoulOfNight": [
+"в хардмоде, глубоко под Порчей или Багрянцем",
+"in Hardmode, deep below the Corruption or the Crimson"
+],
+"SoulOfLight": [
+"в хардмоде, глубоко под Освящением",
+"in Hardmode, deep below the Hallow"
+],
+"NotFromStatue": [
+"",
+""
+],
+"LivingFlames": [
+"в хардмоде в Преисподней",
+"in Hardmode in the Underworld"
+],
+"NamedNPC": [
+"если его зовут {0}",
+"if the name is {0}"
+],
+"HallowKeyCondition": [
+"в хардмоде в Освящении",
+"in Hardmode in the Hallow"
+],
+"JungleKeyCondition": [
+"в хардмоде в Джунглях",
+"in Hardmode in the Jungle"
+],
+"CorruptKeyCondition": [
+"в хардмоде в Порче",
+"in Hardmode in the Corruption"
+],
+"CrimsonKeyCondition": [
+"в хардмоде в Багрянце",
+"in Hardmode in the Crimson"
+],
+"FrozenKeyCondition": [
+"в хардмоде в Снегах",
+"in Hardmode in the Snow"
+],
+"DesertKeyCondition": [
+"в хардмоде в Пустыне",
+"in Hardmode in the Desert"
+],
+"BeatAnyMechBoss": [
+"после любого механического босса",
+"after any mechanical boss"
+],
+"YoyoCascade": [
+"после Скелетрона и до хардмода, в Преисподней и прямо над ней",
+"after Skeletron and before Hardmode, in or just above the Underworld"
+],
+"YoyosAmarok": [
+"в хардмоде в Снегах",
+"in Hardmode in the Snow"
+],
+"YoyosYelets": [
+"в хардмоде в Джунглях, после любого механического босса",
+"in Hardmode in the Jungle, after any mechanical boss"
+],
+"YoyosKraken": [
+"в Темнице после Плантеры",
+"in the Dungeon after Plantera"
+],
+"YoyosHelFire": [
+"в хардмоде глубоко в пещерах и в Преисподней, но не в Темнице",
+"in Hardmode deep in the caverns and in the Underworld, but not in the Dungeon"
+],
+"WindyEnoughForKiteDrops": [
+"в ветреный день",
+"on a windy day"
+],
+"RemixSeedEasymode": [
+"до хардмода",
+"before Hardmode"
+],
+"RemixSeedHardmode": [
+"в хардмоде",
+"in Hardmode"
+],
+"RemixSeed": [
+"",
+""
+],
+"NotRemixSeed": [
+"",
+""
+],
+"TenthAnniversaryIsUp": [
+"",
+""
+],
+"TenthAnniversaryIsNotUp": [
+"",
+""
+],
+"DontStarveIsUp": [
+"",
+""
+],
+"DontStarveIsNotUp": [
+"",
+""
+],
+"NotUsedDemonHeart": [
+"если Сердце демона ещё не съедено",
+"if you have not eaten a Demon Heart yet"
+],
+"NoPortalGun": [
+"если у вас нет Портальной пушки",
+"if you have no Portal Gun"
+],
+"EModeDropCondition": [
+"",
+""
+],
+"EModeNotMasterDropCondition": [
+"",
+""
+],
+"NotEModeDropCondition": [
+"",
+""
+],
+"LockOutsideofCelebSeed": [
+"",
+""
+],
+"EModeEarlyBirdLockDropCondition": [
+"",
+""
+],
+"EModeEarlyBirdRewardDropCondition": [
+"до хардмода",
+"before Hardmode"
+],
+"DownedEvilBossDropCondition": [
+"после босса Порчи или Багрянца",
+"after the boss of the Corruption or the Crimson"
+],
+"FirstKillCondition": [
+"при первой победе",
+"on the first victory"
+],
+"Conditions.NearWater": [
+"рядом с водой",
+"near water"
+],
+"Conditions.NearLava": [
+"рядом с лавой",
+"near lava"
+],
+"Conditions.NearHoney": [
+"рядом с мёдом",
+"near honey"
+],
+"Conditions.NearShimmer": [
+"рядом с мерцанием",
+"near Shimmer"
+],
+"Conditions.InCorrupt": [
+"в Порче",
+"in the Corruption"
+],
+"Conditions.InCrimson": [
+"в Багрянце",
+"in the Crimson"
+],
+"Conditions.InHallow": [
+"в Освящении",
+"in the Hallow"
+],
+"Conditions.InEvilBiome": [
+"в Порче или Багрянце",
+"in the Corruption or the Crimson"
+],
+"Conditions.NotInEvilBiome": [
+"",
+""
+],
+"Conditions.WorldCorrupt": [
+"в мире с Порчей",
+"in a Corruption world"
+],
+"Conditions.WorldCrimson": [
+"в мире с Багрянцем",
+"in a Crimson world"
+],
+"Conditions.WorldNotRemix": [
+"",
+""
+],
+"Conditions.WorldNotZenith": [
+"",
+""
+],
+"Conditions.WorldNotDrunk": [
+"",
+""
+],
+"Conditions.WorldNotDontStarve": [
+"",
+""
+],
+"Conditions.WorldNotNotTheBees": [
+"",
+""
+],
+"Conditions.WorldNotForTheWorthy": [
+"",
+""
+],
+"Conditions.WorldNotAnniversary": [
+"",
+""
+],
+"Conditions.WorldNotNoTraps": [
+"",
+""
+],
+"Conditions.InUnderworldHeight": [
+"в Преисподней",
+"in the Underworld"
+],
+"Conditions.TimeDay": [
+"днём",
+"by day"
+],
+"Conditions.TimeNight": [
+"ночью",
+"at night"
+],
+"Conditions.InHardmode": [
+"в хардмоде",
+"in Hardmode"
+],
+"Conditions.PreHardmode": [
+"до хардмода",
+"before Hardmode"
+],
+"Conditions.HappyEnoughForPylons": [
+"если доволен жизнью",
+"when happy enough"
+],
+"Conditions.AnotherTownNPCNearby": [
+"рядом с другим жителем",
+"with a neighbour nearby"
+],
+"Conditions.ForestPylon": [
+"в лесу на поверхности",
+"in the Forest"
+],
+"Conditions.UndergroundPylon": [
+"под землёй",
+"underground"
+],
+"Conditions.DownedEarlygameBoss": [
+"после одного из первых боссов",
+"after one of the early bosses"
+],
+"Conditions.DownedB2B3HM": [
+"после босса Порчи или Багрянца или после Скелетрона",
+"after the boss of the Corruption or the Crimson, or after Skeletron"
+],
+"Conditions.NightAfterEvilOrHardmode": [
+"ночью после босса Порчи или Багрянца, в хардмоде всегда",
+"at night after the boss of the Corruption or the Crimson, in Hardmode always"
+],
+"Conditions.BloodMoonOrHardmode": [
+"в кровавую луну, в хардмоде всегда",
+"during a Blood Moon, in Hardmode always"
+],
+"Conditions.HardmodeFTW": [
+"в хардмоде, если это мир «For the Worthy»",
+"only in Hardmode if this is a For the Worthy world"
+],
+"Conditions.StyleMoon": [
+"при луне, которая почти полная или почти новая",
+"while the moon is nearly full or nearly new"
+],
+"Conditions.MoonPhasesHalf0OrPreHardmode": [
+"до хардмода всегда, потом от полнолуния до старой луны",
+"before Hardmode always, later from the full moon to the waning crescent"
+],
+"Conditions.MoonPhasesHalf0": [
+"от полнолуния до старой луны",
+"from the full moon to the waning crescent"
+],
+"Conditions.MoonPhasesHalf1": [
+"от новолуния до молодой полной луны",
+"from the new moon to the waxing gibbous"
+],
+"Conditions.InRockOrDirtLayerHeight": [
+"под землёй",
+"underground"
+],
+"Mods.Fargowiltas.Conditions.InRockOrDirtLayerHeight": [
+"под землёй, но не в Темнице и не в Пустыне",
+"underground, but not in the Dungeon or the Desert"
+],
+"Mods.Fargowiltas.Conditions.OwnsRegionalWood": [
+"когда у вас уже была такая древесина",
+"once you have had this wood"
+],
+"Mods.Fargowiltas.Conditions.DownedTheBoss": [
+"после победы над этим боссом",
+"after that boss is defeated"
+],
+"Mods.Fargowiltas.Conditions.Seeds": [
+"если у вас есть оружие, которое стреляет семенами",
+"if you carry a weapon that shoots seeds"
+],
+"Mods.Fargowiltas.Conditions.SiblingPylon": [
+"если рядом его собратья",
+"if the siblings are nearby"
+],
+"TimsConcoctionDropCondition": [
+"если надета Смесь Тима",
+"with Tim's Concoction equipped"
+],
+"PatreonPlantDropCondition": [
+"в джунглях в кровавую луну, если это включено в настройках Fargo's Souls",
+"in the Jungle during a Blood Moon, if switched on in the settings of Fargo's Souls"
+],
+"RuntimeDropCondition": [
+"если это включено в настройках Fargo's Souls",
+"if switched on in the settings of Fargo's Souls"
+]
+},
+"foe": {
+"20": [
+"Отнимает 6 здоровья в секунду.",
+"Takes 6 health a second."
+],
+"24": [
+"Отнимает 4 здоровья в секунду.",
+"Takes 4 health a second."
+],
+"39": [
+"Отнимает 24 здоровья в секунду.",
+"Takes 24 health a second."
+],
+"44": [
+"Отнимает 8 здоровья в секунду.",
+"Takes 8 health a second."
+],
+"323": [
+"Отнимает 15 здоровья в секунду.",
+"Takes 15 health a second."
+],
+"324": [
+"Отнимает 25 здоровья в секунду.",
+"Takes 25 health a second."
+],
+"70": [
+"Отнимает 30 здоровья в секунду.",
+"Takes 30 health a second."
+],
+"153": [
+"Отнимает 15 здоровья в секунду.",
+"Takes 15 health a second."
+],
+"151": [
+"Отнимает 25 здоровья в секунду.",
+"Takes 25 health a second."
+],
+"189": [
+"Отнимает 100 здоровья в секунду.",
+"Takes 100 health a second."
+],
+"169": [
+"Каждое застрявшее копьё отнимает 3 здоровья в секунду.",
+"Every javelin that sticks takes 3 health a second."
+],
+"337": [
+"Каждый застрявший шип отнимает 3 здоровья в секунду.",
+"Every spike that sticks takes 3 health a second."
+],
+"344": [
+"Каждая рана отнимает 4 здоровья в секунду.",
+"Every wound takes 4 health a second."
+],
+"183": [
+"Каждая прилипшая клетка отнимает 20 здоровья в секунду.",
+"Every cell that clings takes 20 health a second."
+],
+"69": [
+"Снижает защиту врага на 15.",
+"Lowers the enemy's defense by 15."
+],
+"203": [
+"Снижает защиту врага на 40.",
+"Lowers the enemy's defense by 40."
+],
+"31": [
+"Враг путается и бежит не туда.",
+"The enemy gets confused and walks the wrong way."
+],
+"72": [
+"С врага падает на 10–50% больше монет.",
+"The enemy drops 10–50% more coins."
+]
+},
+"item": {
+"3211": [
+[
+69,
+100,
+5,
+9
+]
+],
+"121": [
+[
+24,
+50,
+3,
+3
+]
+],
+"3823": [
+[
+323,
+25,
+5,
+5
+]
+],
+"5382": [
+[
+323,
+33,
+5,
+5
+]
+],
+"122": [
+[
+24,
+10,
+3,
+3
+]
+],
+"190": [
+[
+20,
+25,
+7,
+7
+]
+],
+"217": [
+[
+24,
+20,
+3,
+3
+]
+],
+"1123": [
+[
+31,
+90,
+2,
+2
+]
+],
+"1340": [
+[
+70,
+100,
+5,
+9
+]
+],
+"1353": [
+[
+39,
+100,
+3,
+6
+]
+],
+"1354": [
+[
+24,
+100,
+3,
+6
+]
+],
+"1355": [
+[
+72,
+100,
+2,
+2
+]
+],
+"1356": [
+[
+69,
+100,
+10,
+19
+]
+],
+"1357": [
+[
+31,
+100,
+1,
+3
+]
+],
+"1359": [
+[
+20,
+100,
+5,
+9
+]
+],
+"1322": [
+[
+323,
+100,
+1,
+6
+]
+],
+"1343": [
+[
+323,
+100,
+1,
+6
+]
+],
+"1157": [
+[
+70,
+100,
+5,
+10
+]
+],
+"3818": [
+[
+24,
+33,
+3,
+5
+]
+],
+"3819": [
+[
+323,
+50,
+3,
+8
+]
+],
+"3820": [
+[
+323,
+67,
+6,
+8
+]
+],
+"3336": [
+[
+20,
+100,
+5,
+10
+]
+],
+"795": [
+[
+344,
+100,
+9,
+9
+]
+],
+"3474": [
+[
+183,
+100,
+15,
+15
+]
+],
+"2364": [
+[
+20,
+100,
+4,
+6
+]
+],
+"2365": [
+[
+24,
+100,
+3,
+6
+]
+],
+"1910": [
+[
+324,
+100,
+20,
+20
+]
+]
+},
+"shot": {
+"119": [
+[
+324,
+100,
+4,
+4
+]
+],
+"309": [
+[
+324,
+100,
+5,
+5
+]
+],
+"359": [
+[
+324,
+100,
+7,
+7
+]
+],
+"913": [
+[
+323,
+100,
+4,
+4
+]
+],
+"912": [
+[
+324,
+100,
+4,
+4
+]
+],
+"914": [
+[
+20,
+20,
+3,
+3
+]
+],
+"598": [
+[
+169,
+100,
+15,
+15
+]
+],
+"636": [
+[
+189,
+100,
+5,
+5
+]
+],
+"971": [
+[
+337,
+100,
+9,
+9
+]
+],
+"611": [
+[
+189,
+100,
+5,
+5
+]
+],
+"978": [
+[
+24,
+100,
+3,
+3
+]
+],
+"711": [
+[
+203,
+100,
+10,
+10
+]
+],
+"706": [
+[
+323,
+100,
+8,
+8
+]
+],
+"585": [
+[
+153,
+100,
+5,
+10
+]
+],
+"583": [
+[
+20,
+100,
+3,
+5
+]
+],
+"524": [
+[
+69,
+100,
+3,
+7
+]
+],
+"954": [
+[
+24,
+50,
+1,
+4
+]
+],
+"504": [
+[
+323,
+50,
+1,
+4
+]
+],
+"979": [
+[
+44,
+50,
+1,
+4
+]
+],
+"545": [
+[
+24,
+33,
+1,
+4
+]
+],
+"553": [
+[
+323,
+100,
+3,
+8
+]
+],
+"552": [
+[
+324,
+67,
+2,
+5
+]
+],
+"495": [
+[
+153,
+100,
+2,
+5
+]
+],
+"497": [
+[
+153,
+100,
+1,
+3
+]
+],
+"496": [
+[
+153,
+100,
+4,
+8
+]
+],
+"46": [
+[
+153,
+100,
+4,
+5
+]
+],
+"523": [
+[
+20,
+100,
+10,
+29
+]
+],
+"478": [
+[
+39,
+100,
+3,
+6
+]
+],
+"480": [
+[
+39,
+100,
+3,
+6
+]
+],
+"479": [
+[
+69,
+100,
+7,
+14
+]
+],
+"390": [
+[
+70,
+100,
+2,
+4
+]
+],
+"399": [
+[
+24,
+100,
+3,
+6
+]
+],
+"295": [
+[
+323,
+100,
+8,
+15
+]
+],
+"287": [
+[
+72,
+100,
+2,
+2
+]
+],
+"285": [
+[
+31,
+100,
+1,
+3
+]
+],
+"2": [
+[
+24,
+33,
+3,
+3
+]
+],
+"172": [
+[
+44,
+33,
+3,
+3
+]
+],
+"15": [
+[
+24,
+50,
+5,
+5
+]
+],
+"253": [
+[
+324,
+100,
+8,
+8
+]
+],
+"19": [
+[
+24,
+50,
+6,
+6
+]
+],
+"113": [
+[
+44,
+50,
+3,
+3
+]
+],
+"33": [
+[
+20,
+50,
+7,
+7
+]
+],
+"34": [
+[
+24,
+50,
+4,
+8
+]
+],
+"948": [
+[
+24,
+17,
+2,
+3
+]
+],
+"35": [
+[
+24,
+50,
+5,
+5
+]
+],
+"54": [
+[
+20,
+50,
+10,
+10
+]
+],
+"267": [
+[
+20,
+100,
+30,
+60
+]
+],
+"63": [
+[
+31,
+80,
+2,
+4
+]
+],
+"85": [
+[
+323,
+100,
+20,
+20
+]
+],
+"95": [
+[
+39,
+100,
+7,
+7
+]
+],
+"103": [
+[
+39,
+100,
+7,
+7
+]
+],
+"104": [
+[
+39,
+100,
+7,
+7
+]
+],
+"482": [
+[
+39,
+100,
+7,
+7
+]
+],
+"278": [
+[
+69,
+100,
+10,
+10
+]
+],
+"279": [
+[
+69,
+100,
+10,
+10
+]
+],
+"280": [
+[
+69,
+100,
+10,
+10
+]
+],
+"282": [
+[
+70,
+100,
+10,
+10
+]
+],
+"283": [
+[
+70,
+100,
+10,
+10
+]
+],
+"163": [
+[
+24,
+100,
+5,
+10
+]
+],
+"310": [
+[
+24,
+100,
+5,
+10
+]
+],
+"1008": [
+[
+24,
+100,
+5,
+10
+]
+],
+"1010": [
+[
+24,
+100,
+5,
+10
+]
+],
+"1011": [
+[
+24,
+100,
+5,
+10
+]
+],
+"1009": [
+[
+39,
+100,
+10,
+10
+]
+],
+"980": [
+[
+70,
+100,
+5,
+5
+]
+],
+"265": [
+[
+20,
+100,
+30,
+30
+]
+],
+"355": [
+[
+70,
+100,
+30,
+30
+]
+]
+}
+}

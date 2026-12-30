@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.tmod
+# local scripts and drafts, not part of the mod
+tools/
+docs/*
+!docs/github/
+# originals of the packed pictures (.img), the mod does not read them
+Assets/Boss/*.png
+Assets/Back/*.png
+Assets/Pen/*.png
