@@ -239,21 +239,23 @@ internal class Advice : Block
 {
 	private readonly int type, seed;
 	private readonly List<string> name, note;
-	private const float S = .94f, L = 21.8f, NS = .84f, NL = 19, Box = 46;
+	private const float S = .94f, L = 21.8f, NS = .84f, NL = 19, High = 46;
+	private readonly float Box;
 	public override IEnumerable<int> Things => new[] { type };
 	public Advice(int type, string note, int seed, float w)
 	{
 		this.type = type;
 		this.seed = seed;
+		Box = Book.Wide(type, High, w > 230 ? 1.75f : 1.35f);
 		name = Fit(Lang.GetItemNameValue(type), w - Box - 9, S);
 		this.note = Fit(note, w - Box - 9, NS);
 		W = w;
-		H = Math.Max(Box, name.Count * L + this.note.Count * NL + 2) + 5;
+		H = Math.Max(High, name.Count * L + this.note.Count * NL + 2) + 5;
 		Tilt = Lean(seed, .012f);
 	}
 	public override void Draw(float x, float y)
 	{
-		Book.Thing(type, x, y, Box, Box);
+		Book.Thing(type, x, y, Box, High);
 		float tw = name.Max(q => Book.Width(q, S));
 		bool on = Book.In(x + Box + 7, y - 1, tw + 4, name.Count * L);
 		Text(name, x + Box + 9, y, S, L, on ? Book.Red : Book.Accent);

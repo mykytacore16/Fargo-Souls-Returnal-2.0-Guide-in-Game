@@ -237,34 +237,20 @@ internal static class Search
 		Go(q);
 	}
 
-	/// <summary>Stitched cloth, the same as the tabs, closed at both ends.</summary>
-	private static void Cloth(float x, float y, float w, float h, Color c)
-	{
-		// the rounded end stands at both sides, a part of the straight edge is repeated between them
-		var t = Book.Tex("Tab");
-		const int from = 60, end = 97;
-		float k = h / t.Height, cap = (t.Width - end) * k;
-		int n = Math.Max(1, (int)MathF.Round((w - 2 * cap) / ((end - from) * k * 1.25f)));
-		float step = (w - 2 * cap) / n;
-		var corner = new Rectangle(end, 0, t.Width - end, t.Height);
-		Book.Img(t, x, y, cap, h, c, corner, SpriteEffects.FlipHorizontally);
-		for (int i = 0; i < n; i++)
-			Book.Img(t, x + cap + i * step, y, step, h, c, new Rectangle(from, 0, end - from, t.Height));
-		Book.Img(t, x + w - cap, y, cap, h, c, corner);
-	}
-
 	private static void Field(float y)
 	{
-		Cloth(X + 2, y + 3, FieldW, FieldH, Color.Black * .28f);
-		if (Active)
-			Cloth(X - 4, y - 4, FieldW + 8, FieldH + 8, new Color(255, 244, 214));
-		Cloth(X, y, FieldW, FieldH, Color.Lerp(new Color(222, 204, 176), new Color(250, 236, 208), lift));
-		var ink = Color.Lerp(Book.Ink, Book.Red, over && !overCross && !Active ? 1 : 0);
-		// magnifier
-		Book.Ring(X + 15, y + 7, 16, 16, ink, 2, 3);
-		Book.Line(new[] { new Vector2(X + 19, y + 14), new Vector2(X + 20.5f, y + 11), new Vector2(X + 23, y + 10) }, ink * .6f, 1.1f, 2, .2f);
-		Book.Line(new[] { new Vector2(X + 29.5f, y + 21.5f), new Vector2(X + 37, y + 29.5f) }, ink, 5.2f, 4, .3f);
-		float left = X + 46, room = FieldW - 46 - (text.Length > 0 ? 38 : 18), s = .94f;
+		Book.Crisp(() =>
+		{
+			Book.Nine("Board", X + 3, y + 4, FieldW, FieldH, Color.Black * .28f);
+			Book.Nine("Board", X, y, FieldW, FieldH, Color.Lerp(new Color(236, 228, 220), Color.White, lift));
+			Book.Nine("Sheet", X + 40, y + 6, FieldW - 48, FieldH - 12, Color.White, 6);
+			if (Active || over && !overCross)
+				Book.Nine("Frame", X, y, FieldW, FieldH, Color.White * (Active ? 1 : .6f), 8);
+			Book.Img(Book.Tex("Lens"), X + 10, y + 8, 22, 22, Color.White);
+			if (text.Length > 0)
+				Book.Img(Book.Tex("Cross"), X + FieldW - 29, y + FieldH / 2 - 8, 16, 16, Color.White * (overCross ? 1 : .75f));
+		});
+		float left = X + 50, room = FieldW - 50 - (text.Length > 0 ? 40 : 18), s = .92f;
 		string t = text;
 		if (t.Length == 0 && !Active)
 			t = FargoGuide.T("SearchHint");
@@ -280,32 +266,16 @@ internal static class Search
 			float at = left + (t.Length > 0 ? Book.Width(t, s) + 3 : 1);
 			Book.Line(new[] { new Vector2(at, y + 9), new Vector2(at, y + FieldH - 9) }, Book.Ink, 1.7f, 1, .2f);
 		}
-		if (text.Length == 0)
-			return;
-		float cx = X + FieldW - 19, cy = y + FieldH / 2;
-		var c = overCross ? Book.Red : Book.Ink * .7f;
-		Book.Line(new[] { new Vector2(cx - 5, cy - 5), new Vector2(cx + 5, cy + 5) }, c, 2, 6, .4f);
-		Book.Line(new[] { new Vector2(cx + 5, cy - 5), new Vector2(cx - 5, cy + 5) }, c, 2, 8, .4f);
-	}
-
-	/// <summary>Ruled paper of any length. One row of the list is one line of the paper.</summary>
-	private static void Paper(float x, float w, float h, Color c)
-	{
-		var t = Book.Tex("Note");
-		const int line = 22, first = 22, last = 176;
-		void Part(float y, float height, int from, float px) => Book.Img(t, x, y, w, height, c, new Rectangle(0, from, t.Width, Math.Max(1, (int)MathF.Round(px))));
-		Part(Top - RowH, RowH, 0, first);
-		const float full = (last - first) / line * RowH;
-		for (float y = 0; y < h; y += full)
-			Part(Top + y, Math.Min(full, h - y), first, Math.Min(full, h - y) / RowH * line);
-		Part(Top + h, 15, last, t.Height - last);
 	}
 
 	private static void List(bool on)
 	{
 		float x = X + 8, w = FieldW - 16, all = Book.Alpha;
-		Paper(x + 4, w, unroll + 5, Color.Black * .30f);
-		Paper(x, w, unroll, new Color(255, 250, 236));
+		Book.Crisp(() =>
+		{
+			Book.Nine("Sheet", x + 4, Top - 10, w, unroll + 26, Color.Black * .30f);
+			Book.Nine("Sheet", x, Top - 14, w, unroll + 26, Color.White);
+		});
 		if (on && found.Count == 0)
 			Book.Text(FargoGuide.T("SearchNone"), x + 18, Top + RowH / 2 - 11, .88f, Book.Faded);
 		for (int i = 0; on && i < found.Count; i++)
@@ -325,10 +295,11 @@ internal static class Search
 		bool on = i == chosen;
 		if (on)
 		{
-			// two strokes of a marker
-			Book.Img(Book.Tex("Pixel"), x + 9, y + 3, w - 22, RowH - 9, Book.Paint * .22f);
-			Book.Img(Book.Tex("Pixel"), x + 13, y + 6, w - 22, RowH - 9, Book.Paint * .22f);
-			Book.Line(new[] { new Vector2(x + 10, y + RowH - 1.5f), new Vector2(x + w * .5f, y + RowH - .5f), new Vector2(x + w - 10, y + RowH - 2) }, Book.Red, 1.8f, i + 2);
+			Book.Crisp(() =>
+			{
+				Book.Nine("Row", x + 6, y, w - 12, RowH - 1, new Color(248, 226, 176));
+				Book.Nine("Frame", x + 6, y, w - 12, RowH - 1, Color.White, 8);
+			});
 		}
 		float cx = x + 28, cy = y + RowH / 2;
 		if (q.Kind == Finder.Item)

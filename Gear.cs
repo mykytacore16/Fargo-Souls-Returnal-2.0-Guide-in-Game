@@ -26,6 +26,7 @@ internal static class Aim
 internal class ArmorCard : Block
 {
 	private readonly int[] parts;
+	private readonly float suit;
 	private readonly int seed;
 	private readonly string aim;
 	private readonly List<string> name, text, from;
@@ -45,7 +46,8 @@ internal class ArmorCard : Block
 		name = Fit(s.n[l], tw, NS);
 		text = Fit(s.t[l], tw, TS);
 		from = Fit(s.w?[l] ?? "", tw, FS);
-		H = Math.Max(148, 21 + name.Count * nl + 6 + text.Count * tl + 4 + 42 + from.Count * fl + 4);
+		suit = Book.Suit(parts, 51);
+		H = Math.Max(148, 21 + name.Count * nl + 6 + text.Count * tl + 4 + 54 + from.Count * fl + 4);
 		Tilt = Lean(seed, .014f);
 	}
 
@@ -64,8 +66,8 @@ internal class ArmorCard : Block
 		Text(text, tx, ty, TS, tl, Book.Ink);
 		ty += text.Count * tl + 4;
 		for (int i = 0; i < parts.Length; i++)
-			Book.Thing(parts[i], tx + i * 44, ty, 38, 38, max: 1.5f);
-		Text(from, tx, ty + 42, FS, fl, Book.Faded);
+			Book.Thing(parts[i], tx + i * 56, ty, 52, 50, max: 1.5f, same: suit);
+		Text(from, tx, ty + 54, FS, fl, Book.Faded);
 	}
 }
 
@@ -78,7 +80,8 @@ internal class Pick : Block
 	private readonly List<string> name, why, from, kind;
 	private const float Box = 44, NS = .90f, TS = .82f, FS = .75f, KS = .78f;
 	private readonly float nl = NS * 22, tl = TS * 22.5f, fl = FS * 22.5f, kl = KS * 22.5f;
-	private readonly float mark;
+	/// <summary>Width of the picture, and how far the words stand below it when a long weapon lies above them.</summary>
+	private readonly float mark, lie, down, tw;
 
 	public override IEnumerable<int> Things => t.Take(1);
 
@@ -90,7 +93,10 @@ internal class Pick : Block
 		this.seed = seed;
 		W = w;
 		right = seed % 3 == 1;
-		float tw = W - Box - 8;
+		lie = Book.Wide(t[0], Box);
+		if (lie > Box && W < 262)
+			(lie, down) = (Math.Min(W * .66f, 132), 46);
+		tw = down > 0 ? W : W - lie - 8;
 		name = Fit(Lang.GetItemNameValue(t[0]), tw, NS);
 		kind = Fit(Info.Kind(t[0]), tw, KS);
 		why = Fit(Info.Effect(t[0]), tw, TS);
@@ -101,23 +107,24 @@ internal class Pick : Block
 		if (t.Length > 1)
 			from.AddRange(Fit(FargoGuide.T("A2Instead", string.Join(", ", t.Skip(1).Take(3).Select(Lang.GetItemNameValue).Distinct())), tw, FS));
 		mark = Purpose.High(t[0], tw);
-		H = Math.Max(Box + 4, name.Count * nl + kind.Count * kl + mark + why.Count * tl + from.Count * fl + 3) + 3;
+		H = Math.Max(Box + 4, down + name.Count * nl + kind.Count * kl + mark + why.Count * tl + from.Count * fl + 3) + 3;
 		Tilt = Lean(seed, .02f);
 	}
 
 	public override void Draw(float x, float y)
 	{
-		float ix = right ? x + W - Box : x, tx = right ? x : x + Box + 8;
+		float ix = right ? x + W - lie : x, tx = right || down > 0 ? x : x + lie + 8;
 		if (seed % 4 == 0)
-			Book.Blot(ix - 5, y - 3, Box + 10, Box + 8, seed, .30f);
-		Book.Thing(t[0], ix, y, Box, Box, max: 1.7f);
+			Book.Blot(ix - 5, y - 3, lie + 10, Box + 8, seed, .30f);
+		Book.Thing(t[0], ix, y, lie, down > 0 ? 42 : Box, max: 1.7f);
+		y += down;
 		Text(name, tx, y - 1, NS, nl, Book.Accent);
 		if (seed % 3 != 0)
 			Book.Under(tx, y + name.Count * nl - 1, Book.Width(name[^1], NS), Book.Accent * .8f, 1.3f, seed);
 		float ty = y + name.Count * nl + 1;
 		Text(kind, tx, ty, KS, kl, Book.Teal);
 		ty += kind.Count * kl;
-		Purpose.Row(t[0], tx, ty, W - Box - 8, seed);
+		Purpose.Row(t[0], tx, ty, tw, seed);
 		ty += mark;
 		for (int i = 0; i < why.Count; i++)
 			Book.Text(why[i], tx + (i * 5 + seed) % 4, ty + i * tl, TS, Book.Ink);

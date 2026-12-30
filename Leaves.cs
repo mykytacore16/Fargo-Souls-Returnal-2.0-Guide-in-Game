@@ -2,133 +2,263 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 
 namespace FargoGuide;
 
-/// <summary>Turning pages: one leaf for the next page, a whole stack of them when a link leads far away.</summary>
+/// <summary>
+/// Turning pages. Both spreads are painted into pictures first, so the sheet in the air carries the page that was read on its face and the coming page on its back.
+/// Nothing is swapped when it lands. A link that leads far away turns a few sheets one after another.
+/// </summary>
 internal static partial class Book
 {
-	/// <summary>Frames one leaf is in the air and the pause between two leaves.</summary>
-	private const float Fly = 17, Gap = 3.4f, Fade = 6;
-	private const float Spine = 500, LeafW = 468, LeafY = 13, LeafH = 556;
+	/// <summary>How long a sheet is in the air and how much later the next one follows, in sixtieths of a second.</summary>
+	private const float Fly = 21, Gap = 2.6f;
+	/// <summary>The paper of one page.</summary>
+	private const float Spine = 500, LeafW = 474, LeafY = 8, LeafH = 562;
 	private static int leaves = 1, rustled;
 	private static List<Page> before = new();
 	private static int beforeSpread;
-	private static float Frames => Fly + (leaves - 1) * Gap + Fade;
+	private static Foot beforeFoot;
+	private static float Frames => Fly + (leaves - 1) * Gap;
+
+	private static RenderTarget2D old, fresh2;
+	/// <summary>The old spread is painted once, the new one in every frame: its drawings may still be on their way.</summary>
+	private static bool painted, ready2;
+	private static BasicEffect paper;
 
 	/// <summary>Starts the turn. Called while the old pages are still there.</summary>
 	private static void Flip(int dir, int count)
 	{
 		turnDir = dir;
-		leaves = Math.Clamp(count, 1, 9);
-		before = pages;
-		beforeSpread = Spread;
+		leaves = count <= 1 ? 1 : Math.Clamp(1 + count / 2, 2, 4);
+		(before, beforeSpread, beforeFoot) = (pages, Spread, FootNow());
 		turn = 0;
+		if (count > 1)
+			queue = 0;
 		rustled = 0;
+		painted = ready2 = false;
+	}
+
+	internal static void DropLeaves()
+	{
+		var (a, b, c) = (old, fresh2, paper);
+		(old, fresh2, paper) = (null, null, null);
+		painted = ready2 = false;
+		if (a != null || c != null)
+			Main.QueueMainThreadAction(() => { a?.Dispose(); b?.Dispose(); c?.Dispose(); });
+	}
+
+	/// <summary>Before anything else of the frame is drawn, the only moment when other pictures may be painted without harm to the screen.</summary>
+	internal static void Prepaint(GameTime _)
+	{
+		if (!Open || turn >= 1 || before.Count == 0 || Main.gameMenu)
+			return;
+		var d = Main.graphics.GraphicsDevice;
+		int w = d.PresentationParameters.BackBufferWidth, h = d.PresentationParameters.BackBufferHeight;
+		RenderTarget2D Canvas(RenderTarget2D t)
+		{
+			if (t != null && t.Width == w && t.Height == h && !t.IsContentLost)
+				return t;
+			t?.Dispose();
+			painted = false;
+			return new RenderTarget2D(d, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+		}
+		old = Canvas(old);
+		fresh2 = Canvas(fresh2);
+		var (sb, mouse, alpha, k, o) = (Sb, Mouse, Alpha, K, O);
+		(Sb, Mouse, Alpha, raster) = (Main.spriteBatch, false, 1, null);
+		try
+		{
+			if (!painted)
+				Spread2(old, before, beforeSpread, beforeFoot);
+			painted = true;
+			Spread2(fresh2, pages, Spread, FootNow());
+			ready2 = true;
+		}
+		finally
+		{
+			d.SetRenderTarget(null);
+			(Sb, Mouse, Alpha, K, O) = (sb, mouse, alpha, k, o);
+		}
+
+		void Spread2(RenderTarget2D to, List<Page> l, int spread, Foot foot)
+		{
+			d.SetRenderTarget(to);
+			d.Clear(Color.Transparent);
+			Sb.Begin(SpriteSortMode.Deferred, null, null, null, null, null, Main.UIScaleMatrix);
+			Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
+			for (int i = 0; i < 2; i++)
+				if (spread * 2 + i < l.Count)
+				{
+					l[spread * 2 + i].Draw(i == 0 ? 42 : 522);
+					Flush();
+				}
+			Footing(foot);
+			Sb.End();
+		}
 	}
 
 	private static void Leaves(float alpha)
 	{
-		void Side(List<Page> l, int spread, int i, float a)
+		void Side(List<Page> l, int spread, int i)
 		{
 			int n = spread * 2 + i;
-			if (n < 0 || n >= l.Count || a <= 0)
+			if (n >= l.Count)
 				return;
-			Alpha = alpha * a;
+			Alpha = alpha;
 			l[n].Draw(i == 0 ? 42 : 522);
 			Flush();
 		}
 		if (turn >= 1 || before.Count == 0)
 		{
-			Side(pages, Spread, 0, 1);
-			Side(pages, Spread, 1, 1);
+			Side(pages, Spread, 0);
+			Side(pages, Spread, 1);
 			return;
 		}
 		// the old pages must not react to the mouse any more
 		bool mouse = Mouse;
 		Mouse = false;
-		float t = turn * Frames;
-		int to = turnDir > 0 ? 0 : 1, from = 1 - to;
-		float Part(int j) => MathHelper.Clamp((t - j * Gap) / Fly, 0, 1);
-		float first = Part(0), last = Part(leaves - 1), fade = MathHelper.Clamp((t - Frames + Fade) / Fade, 0, 1);
-		// the side the leaves come from: the new page lies under the stack
-		if (last > 0)
-			Side(pages, Spread, from, 1);
-		else
-			Flat(from, leaves - 1, 1);
-		// the side they fall on: the old page until the first one has landed, then the new one shows through
-		if (first < 1)
-			Side(before, beforeSpread, to, 1);
-		else if (last >= 1)
+		if (!ready2)
 		{
-			Side(pages, Spread, to, 1);
-			Flat(to, leaves - 1, 1 - fade);
+			// the click came in this very frame: the old spread stays until the pictures are painted
+			Side(before, beforeSpread, 0);
+			Side(before, beforeSpread, 1);
+			Alpha = alpha;
+			Footing(beforeFoot);
+			Mouse = mouse;
+			return;
 		}
-		else
-			for (int j = leaves - 1; j >= 0; j--)
-				if (Part(j) >= 1)
-				{
-					Flat(to, j, 1);
-					break;
-				}
 		Alpha = alpha;
-		// the ones that have not started yet are deeper in the stack, so the last one is drawn first
+		float t = turn * Frames, ui = Main.UIScale;
+		// where the first sheet comes from the new page is seen at once, on the other side the old one until something covers it
+		void Half(RenderTarget2D from, bool right)
+		{
+			float x0 = right ? Spine : Spine - LeafW - 2;
+			Vector2 a = P(x0, LeafY - 4) * ui, b = P(x0 + LeafW + 2, LeafY + LeafH) * ui;
+			var src = new Rectangle((int)MathF.Round(a.X), (int)MathF.Round(a.Y), (int)MathF.Round(b.X) - (int)MathF.Round(a.X), (int)MathF.Round(b.Y) - (int)MathF.Round(a.Y));
+			Sb.Draw(from, new Vector2(src.X, src.Y) / ui, src, Color.White * alpha, 0, Vector2.Zero, 1 / ui, SpriteEffects.None, 0);
+		}
+		bool landed = t >= Fly;
+		Crisp(() =>
+		{
+			Half(fresh2, turnDir > 0);
+			Half(landed ? fresh2 : old, turnDir < 0);
+		});
+		Sb.End();
+		// what has not yet passed the middle lies in the order of the stack, what has passed it the other way round
 		for (int j = leaves - 1; j >= 0; j--)
 			if (Part(j) is > 0 and < .5f)
-				Bent(j, Part(j));
+				Sheet(j, Part(j), alpha);
 		for (int j = 0; j < leaves; j++)
 			if (Part(j) is >= .5f and < 1)
-				Bent(j, Part(j));
+				Sheet(j, Part(j), alpha);
+		Sb.Begin(SpriteSortMode.Deferred, null, null, null, null, null, Main.UIScaleMatrix);
 		for (; rustled < leaves && t >= rustled * Gap; rustled++)
 			SoundEngine.PlaySound(SoundID.Grass with { Volume = leaves > 1 ? .22f : .34f, Pitch = .35f + rustled * .05f, PitchVariance = .2f, MaxInstances = 6 });
 		Mouse = mouse;
 
-		void Flat(int side, int j, float a)
+		// a hand is quick at the beginning and lays the page down gently
+		float Part(int j)
 		{
-			if (a <= 0)
-				return;
-			Alpha = alpha * a;
-			Img(Tex("Leaf" + (j * 2 + side) % 6), side == 0 ? Spine - LeafW : Spine, LeafY, LeafW, LeafH, Color.White, null, side == 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
+			float q = MathF.Pow(MathHelper.Clamp((t - j * Gap) / Fly, 0, 1), .82f);
+			return q * q * (3 - 2 * q);
 		}
 	}
 
-	/// <summary>A leaf in the air. It is cut into narrow strips, each of them has its own slope, so the paper bends.</summary>
-	private static void Bent(int j, float p)
+	private static readonly VertexPositionColorTexture[] mesh = new VertexPositionColorTexture[2 * (Bends + 1)];
+	private const int Bends = 40;
+
+	/// <summary>One sheet in the air. Its free edge goes first and the rest follows, so the paper is bent; near the eye it is a little larger.</summary>
+	/// <param name="p">0: lies where it was, 1: has landed on the other side.</param>
+	private static void Sheet(int j, float p, float alpha)
 	{
-		p = p * p * (3 - 2 * p);
-		const int N = 26;
-		float a = MathHelper.Pi * p, bend = MathF.Sin(a) * 1.15f, x = 0, z = 0, step = LeafW / N;
+		var d = Main.graphics.GraphicsDevice;
+		paper ??= new BasicEffect(d) { VertexColorEnabled = true, TextureEnabled = true, World = Matrix.Identity, View = Matrix.Identity };
+		var port = d.Viewport;
+		paper.Projection = Matrix.CreateOrthographicOffCenter(0, port.Width, port.Height, 0, 0, 1);
+		(d.BlendState, d.DepthStencilState, d.RasterizerState) = (BlendState.AlphaBlend, DepthStencilState.None, RasterizerState.CullNone);
+		float ui = Main.UIScale, a = MathHelper.Pi * p, up = MathF.Sin(a), step = LeafW / Bends;
+		const float eye = 3300, middle = LeafY + LeafH * .55f;
+		Span<float> xs = stackalloc float[Bends + 1], zs = stackalloc float[Bends + 1], slope = stackalloc float[Bends + 1];
+		for (int i = 0; i <= Bends; i++)
+		{
+			slope[i] = a + up * 1.05f * (i / (float)Bends - .52f);
+			if (i == 0)
+				continue;
+			float mid = (slope[i] + slope[i - 1]) / 2;
+			xs[i] = xs[i - 1] + MathF.Cos(mid) * step;
+			zs[i] = zs[i - 1] + MathF.Sin(mid) * step;
+		}
+		Vector2 At(float x, float z, float y)
+		{
+			float near = 1 + z / eye;
+			return P(Spine + turnDir * x * near, middle + (y - middle) * near) * ui;
+		}
+
+		// its shadow: on the page below it and, thinner, on the other side of the spine
 		var pix = Tex("Pixel");
-		// its shadow on the page below
-		float reach = MathF.Cos(a) * LeafW;
-		if (turnDir < 0)
-			reach = -reach;
-		for (int i = 0; i < 10; i++)
+		float reach = xs[Bends], soft = 26 + 60 * up;
+		void Dark(float x0, float x1, float a0, float a1)
 		{
-			float w = Math.Abs(reach) / 10 + 3, sx = Spine + reach * i / 10;
-			Img(pix, reach < 0 ? sx - w : sx, LeafY + 4, w, LeafH - 6, new Color(60, 34, 22) * (.13f * MathF.Sin(a)));
+			d.Textures[0] = pix;
+			Color c0 = new Color(34, 18, 14) * (a0 * alpha), c1 = new Color(34, 18, 14) * (a1 * alpha);
+			c0.A = (byte)(255 * a0 * alpha);
+			c1.A = (byte)(255 * a1 * alpha);
+			x0 = MathHelper.Clamp(x0, -LeafW, LeafW);
+			x1 = MathHelper.Clamp(x1, -LeafW, LeafW);
+			Quad(pix, P(Spine + turnDir * x0, LeafY) * ui, P(Spine + turnDir * x1, LeafY + LeafH) * ui, c0, c1);
 		}
-		for (int i = 0; i < N; i++)
+		float s = MathF.Sign(reach) is var g && g == 0 ? 1 : g;
+		Dark(0, reach, .26f * up, .20f * up);
+		Dark(reach, reach + s * soft, .20f * up, 0);
+		Dark(0, -s * 70, .16f * up, 0);
+
+		// strips that look at the reader with the same side are drawn together, from the spine outwards
+		for (int from = 0; from < Bends;)
 		{
-			float u = (i + .5f) / N, slope = a + bend * (u - .55f);
-			float nx = x + MathF.Cos(slope) * step, nz = z + MathF.Sin(slope) * step;
-			float x0 = turnDir > 0 ? x : -x, x1 = turnDir > 0 ? nx : -nx;
-			bool back = x1 < x0;
-			var t = Tex("Leaf" + (j * 2 + (back ? 0 : 1)) % 6);
-			float left = Math.Min(x0, x1), width = Math.Max(.6f, Math.Abs(x1 - x0) + .7f), lift = (z + nz) / 2;
-			// strips of the sheet run from the spine outwards on both sides
-			var src = new Rectangle((int)(t.Width * (float)i / N), 0, Math.Max(1, t.Width / N), t.Height);
-			float light = .80f + .20f * Math.Abs(MathF.Cos(slope));
-			if (back)
-				light *= .97f;
-			Img(t, Spine + left, LeafY - lift * .075f, width, LeafH + lift * .035f, new Color(light, light * .985f, light * .96f), src, back ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
-			x = nx;
-			z = nz;
+			bool back = xs[from + 1] < xs[from];
+			int to = from + 1;
+			while (to < Bends && xs[to + 1] < xs[to] == back)
+				to++;
+			// only the first sheet still shows the page that was read
+			var face = back || j > 0 ? fresh2 : old;
+			float side = back ? -turnDir : turnDir;
+			for (int i = from; i <= to; i++)
+			{
+				float u = i / (float)Bends * LeafW, tilt = Math.Abs(MathF.Sin(slope[i])), light = 1 - (back ? .20f : .27f) * tilt;
+				Vector2 t0 = P(Spine + side * u, LeafY) * ui, t1 = P(Spine + side * u, LeafY + LeafH) * ui, v0 = At(xs[i], zs[i], LeafY), v1 = At(xs[i], zs[i], LeafY + LeafH);
+				var c = new Color(light, light * .99f, light * .965f) * alpha;
+				mesh[2 * (i - from)] = new(new Vector3(v0, 0), c, new Vector2(t0.X / face.Width, t0.Y / face.Height));
+				mesh[2 * (i - from) + 1] = new(new Vector3(v1, 0), c, new Vector2(t1.X / face.Width, t1.Y / face.Height));
+			}
+			Draw(face, SamplerState.LinearClamp, 2 * (to - from));
+			from = to;
 		}
-		// thin edge of the paper
-		float ex = Spine + (turnDir > 0 ? x : -x);
-		Img(pix, ex - .8f, LeafY - z * .075f, 1.6f, LeafH + z * .035f, new Color(120, 86, 60) * .55f);
+		// the thin edge of the paper
+		Vector2 e0 = At(xs[Bends], zs[Bends], LeafY), e1 = At(xs[Bends], zs[Bends], LeafY + LeafH);
+		var edge = new Color(120, 92, 66) * (alpha * up * .8f);
+		Quad(pix, e0 - new Vector2(1, 0), e1 + new Vector2(1, 0), edge, edge);
+
+		void Quad(Texture2D t, Vector2 a0, Vector2 b1, Color c0, Color c1)
+		{
+			mesh[0] = new(new Vector3(a0.X, a0.Y, 0), c0, Vector2.Zero);
+			mesh[1] = new(new Vector3(a0.X, b1.Y, 0), c0, Vector2.UnitY);
+			mesh[2] = new(new Vector3(b1.X, a0.Y, 0), c1, Vector2.UnitX);
+			mesh[3] = new(new Vector3(b1.X, b1.Y, 0), c1, Vector2.One);
+			Draw(t, SamplerState.PointClamp, 2);
+		}
+		void Draw(Texture2D t, SamplerState how, int count)
+		{
+			paper.Texture = t;
+			foreach (var pass in paper.CurrentTechnique.Passes)
+			{
+				pass.Apply();
+				d.SamplerStates[0] = how;
+				d.DrawUserPrimitives(PrimitiveType.TriangleStrip, mesh, 0, count);
+			}
+		}
 	}
 }

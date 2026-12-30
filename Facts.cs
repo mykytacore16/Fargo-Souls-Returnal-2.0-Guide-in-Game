@@ -26,7 +26,10 @@ internal class Fact : Block
 	private readonly List<string> text;
 	private const float S = .82f, L = 18.8f;
 	/// <summary>A creature has to be seen well, an item is clear at a smaller size.</summary>
-	private float Box => npc > 0 ? 48 : 38;
+	private const float Box = 48;
+	/// <summary>A long weapon lies above the words, there it has room to be large.</summary>
+	private readonly float wide;
+	private const float High = 40;
 	public override IEnumerable<int> Things => new[] { item, -npc };
 	public override IEnumerable<string> Topics => Array.Empty<string>();
 	public Fact(Bit q, int seed, float w)
@@ -35,14 +38,23 @@ internal class Fact : Block
 		W = w;
 		item = q.Item;
 		npc = q.Npc;
-		text = Fit(q.Text, W - Box - 8, S);
+		wide = npc == 0 && Book.Wide(item, Box) > Box ? Math.Min(W * .7f, 124) : 0;
+		float side = wide > 0 ? 0 : Box + 8;
+		text = Fit(q.Text, W - side, S);
 		// one long word may be wider than the place, the neighbours have to know it
-		W = Math.Max(W, Box + 10 + text.Max(l => Book.Width(l, S)));
-		H = Math.Max(Box + 2, text.Count * L) + 4;
+		W = Math.Max(W, side + 2 + text.Max(l => Book.Width(l, S)));
+		H = (wide > 0 ? High + 5 + text.Count * L : Math.Max(Box + 2, text.Count * L)) + 4;
 		Tilt = Lean(seed, .016f);
 	}
 	public override void Draw(float x, float y)
 	{
+		if (wide > 0)
+		{
+			Book.Thing(item, x + seed % 3 * 8, y, wide, High);
+			for (int i = 0; i < text.Count; i++)
+				Book.Text(text[i], x + (i * 5 + seed) % 3, y + High + 5 + i * L, S, Book.Ink);
+			return;
+		}
 		if (item > 0)
 			Book.Thing(item, x, y, Box, Box);
 		else if (npc > 0)

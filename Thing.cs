@@ -218,24 +218,26 @@ internal class Row : Block
 {
 	private readonly int type, seed;
 	private readonly List<string> name, kind;
-	private const float Box = 48;
+	private const float High = 48;
+	private readonly float Box;
 	public override IEnumerable<int> Things => new[] { type };
 	public Row(int type, int seed, float w)
 	{
 		this.type = type;
 		this.seed = seed;
 		W = w;
+		Box = Book.Wide(type, High, w > 230 ? 1.75f : 1.35f);
 		name = Fit(Lang.GetItemNameValue(type), w - Box - 10, .94f);
 		string k = Info.Kind(type);
 		kind = Fit(string.IsNullOrEmpty(k) ? null : k, w - Box - 10, .80f);
-		H = Math.Max(Box, name.Count * 21.5f + kind.Count * 18.4f) + 6;
+		H = Math.Max(High, name.Count * 21.5f + kind.Count * 18.4f) + 6;
 		Tilt = Lean(seed, .018f);
 	}
 	public override void Draw(float x, float y)
 	{
 		bool on = Book.In(x + Box + 10, y, W - Box - 10, name.Count * 21.5f);
-		Book.Blot(x - 4, y - 3, Box + 8, Box + 8, seed, .24f);
-		Book.Thing(type, x, y, Box, Box);
+		Book.Blot(x - 4, y - 3, Box + 8, High + 8, seed, .24f);
+		Book.Thing(type, x, y, Box, High);
 		for (int i = 0; i < name.Count; i++)
 		{
 			Book.Text(name[i], x + Box + 10, y + i * 21.5f, .94f, on ? Book.Red : Book.Accent);

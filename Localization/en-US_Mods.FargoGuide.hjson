@@ -1,25 +1,6 @@
 Keybinds.ToggleBook.DisplayName: Open the guide book
 
 Configs: {
-	ArrowLine: {
-		Tooltip: ""
-
-		Long: {
-			Label: With a long line
-			Tooltip: ""
-		}
-
-		Short: {
-			Label: With a short line
-			Tooltip: ""
-		}
-
-		Head: {
-			Label: Without a line
-			Tooltip: ""
-		}
-	}
-
 	Figure: {
 		Tooltip: ""
 
@@ -41,11 +22,6 @@ Configs: {
 
 	GuideConfig: {
 		DisplayName: Book settings
-
-		PageArrow: {
-			Label: Arrow at the foot of the page
-			Tooltip: ""
-		}
 
 		GearFigure: {
 			Label: Who shows the gear

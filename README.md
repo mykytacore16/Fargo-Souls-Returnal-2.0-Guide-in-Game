@@ -23,7 +23,7 @@
 
 ## Как открыть
 
-Клавиша **N** или кнопка с сердечком в инвентаре. Клавишу меняют в настройках управления, кнопку перетаскивают правой кнопкой мыши.
+Клавиша **N** или кнопка-книжка с человечком в инвентаре. Клавишу меняют в настройках управления, кнопку перетаскивают правой кнопкой мыши.
 
 ## Что внутри
 
@@ -60,7 +60,7 @@ A complete guide to Fargo's Souls Returnal inside the game, in the form of a han
 
 **Install:** download the installer with the link at the top and open it. It downloads the mod, puts it into the `Mods` folder and enables it. Run it again to update. Or download [FargoGuide.tmod](https://github.com/mykytacore16/Fargo-Souls-Returnal-2.0-Guide-in-Game/releases/latest/download/FargoGuide.tmod) and put it into `Documents\My Games\Terraria\tModLoader\Mods` yourself. The mod **Fargo's Souls** from the Steam Workshop is required. Boss Checklist, Recipe Browser and Magic Storage are optional. Client side only: friends and servers do not need it.
 
-**Open it:** press **N** or click the button with the heart in the inventory.
+**Open it:** press **N** or click the little book in the inventory.
 
 **Inside:**
 

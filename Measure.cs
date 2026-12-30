@@ -55,6 +55,17 @@ internal static class Measure
 		return x1 < x0 ? new Rectangle(0, 0, w, h) : new Rectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 	}
 
+	/// <summary>The same, asked while a page is laid out: known things are not read from the disk for that.</summary>
+	public static Rectangle Shape(int type)
+	{
+		if (item.TryGetValue(type, out var r))
+			return r;
+		if (Main.itemAnimations[type] == null && items.TryGetValue(Key(type), out var k))
+			return k.r;
+		var t = Ready(TextureAssets.Item[type]);
+		return Item(type, t, Main.itemAnimations[type]?.GetFrame(t) ?? t.Frame());
+	}
+
 	/// <summary>Visible part of the picture of an item.</summary>
 	public static Rectangle Item(int type, Texture2D t, Rectangle src)
 	{

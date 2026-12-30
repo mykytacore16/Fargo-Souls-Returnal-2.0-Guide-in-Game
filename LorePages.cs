@@ -45,7 +45,7 @@ internal class LoreData
 		get
 		{
 			lock (gate)
-				return all ??= JsonSerializer.Deserialize<LoreData>(ModContent.GetInstance<FargoGuide>().GetFileBytes("Assets/lore.json"), new JsonSerializerOptions { IncludeFields = true });
+				return all ??= JsonSerializer.Deserialize<LoreData>(Studio.Read(ModContent.GetInstance<FargoGuide>(), "Assets/lore.json"), new JsonSerializerOptions { IncludeFields = true });
 		}
 	}
 

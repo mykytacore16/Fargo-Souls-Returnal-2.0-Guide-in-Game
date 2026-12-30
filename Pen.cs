@@ -149,8 +149,28 @@ internal static partial class Book
 		return Math.Min(box * .92f / (big * .55f + mean * .45f), box / big);
 	}
 
+	/// <summary>A dot of the picture is two by two of its points. With steps of a half every dot covers a whole number of dots of the screen, so all of them are equal.</summary>
+	private static float Even(float sc)
+	{
+		if (sc < 1)
+			return sc;
+		float near = MathF.Round(sc * 2) / 2;
+		return near <= sc * 1.13f ? near : MathF.Floor(sc * 2) / 2;
+	}
+
+	/// <summary>Helmet, mail and greaves belong together, so their dots are always of one size, as on the character: boots stay smaller than a mail.</summary>
+	private static bool Worn(Item i) => !i.accessory && (i.headSlot > 0 || i.bodySlot > 0 || i.legSlot > 0);
+	private static float Suit(Rectangle r, float box) => Math.Min(box * .94f / 32, box / Math.Max(r.Width, r.Height));
+	/// <summary>One size of the dots for the pieces of a set, also when one of them is unusually large.</summary>
+	public static float Suit(IEnumerable<int> parts, float box) => parts.Where(t => t > 0).Select(t => Suit(Measure.Shape(t), box)).DefaultIfEmpty(1).Min();
+
+	private static bool Long(Rectangle r) => r.Width > r.Height * 1.6f;
+	/// <summary>Width of the place for a thing: a rifle in a square would be a thin small line, so it gets a wider one.</summary>
+	/// <param name="most">How many times wider at most.</param>
+	public static float Wide(int type, float box, float most = 1.75f) => type > 0 && Measure.Shape(type) is var r && Long(r) ? box * Math.Clamp(MathF.Sqrt(r.Width / (float)r.Height), 1, most) : box;
+
 	/// <summary>The item itself without any frame: tooltip on hover, left click opens Recipe Browser, right click opens the card.</summary>
-	public static void Thing(IReadOnlyList<int> types, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false)
+	public static void Thing(IReadOnlyList<int> types, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0)
 	{
 		int type = types.Count == 1 ? types[0] : types[(int)(Main.GlobalTimeWrappedHourly / 1.3f) % types.Count];
 		if (type <= 0 || !ContentSamples.ItemsByType.TryGetValue(type, out var item))
@@ -159,8 +179,8 @@ internal static partial class Book
 		var src = Main.itemAnimations[type]?.GetFrame(t) ?? t.Frame();
 		var ink = Measure.Item(type, t, src);
 		// all things take up the same place on the page, however large their sprites are
-		float px = K * Main.UIScale, sc = Even(ink, Math.Min(w, h)) * px;
-		sc = (sc >= 1 ? MathF.Round(sc * 4) / 4 : sc) / px;
+		float px = K * Main.UIScale, sc = (same > 0 ? same : Worn(item) ? Suit(ink, Math.Min(w, h)) : Long(ink) && w > h * 1.2f ? Math.Min(w / ink.Width, h / ink.Height) : Even(ink, Math.Min(w, h))) * px;
+		sc = Even(sc) / px;
 		float tw = ink.Width * sc, th = ink.Height * sc, cx = x + w / 2, cy = sit ? y + h - th / 2 : y + h / 2;
 		bool on = In(x, y, w, h);
 		if (on || RecipeType == type)
@@ -187,7 +207,7 @@ internal static partial class Book
 			Point(type, note, types.Count);
 	}
 
-	public static void Thing(int type, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false) => Thing(new[] { type }, x, y, w, h, stack, note, tick, max, sit);
+	public static void Thing(int type, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0) => Thing(new[] { type }, x, y, w, h, stack, note, tick, max, sit, same);
 
 	/// <summary>Green tick: you have it. Golden tick: you had it. Hammer: everything for it is in your bags.</summary>
 	private static void Tick(IReadOnlyList<int> types, float x, float y)
@@ -438,7 +458,8 @@ internal static partial class Book
 		});
 	}
 
-	private static readonly Dictionary<string, (Texture2D t, Rectangle? r)> symbols = new();
+	/// <summary>Item: the icon is a thing that moves in the inventory, so it moves here too.</summary>
+	private static readonly Dictionary<string, (Texture2D t, Rectangle? r, int item)> symbols = new();
 
 	/// <summary>Finds the icon in advance.</summary>
 	private static void Symbol(string k)
@@ -452,28 +473,48 @@ internal static partial class Book
 	{
 		if (!symbols.TryGetValue(k, out var s))
 			symbols[k] = s = Original(k);
+		if (s.item > 0)
+			Alive(s.item, cx, cy, size, c);
 		// own icons are made to the size of a tab, so their dots stay whole
-		if (s.t != null)
+		else if (s.t != null)
 			Pixels(s.t, s.r, cx, cy, size, k.StartsWith("g_") ? size * .86f : size, 1.9f, c);
 	}
 
-	private static (Texture2D, Rectangle?) Original(string k)
+	/// <summary>A thing in its present step of the animation. It keeps its size and its place, only the sparks around it reach further.</summary>
+	private static void Alive(int item, float cx, float cy, float size, Color? c)
 	{
-		static (Texture2D, Rectangle?) It(int id)
+		var t = TextureAssets.Item[item].Value;
+		var src = Main.itemAnimations[item].GetFrame(t);
+		var ink = Measure.Item(item, t, src);
+		float px = K * Main.UIScale, sc = Math.Min(size / Math.Max(ink.Width, ink.Height), 1.9f) * px;
+		sc = (sc >= 1 ? MathF.Floor(sc * 4 + .02f) / 4 : sc) / px;
+		var at = P(cx, cy) - new Vector2(ink.X + ink.Width / 2f, ink.Y + ink.Height / 2f) * sc * K;
+		at = new Vector2(MathF.Round(at.X * Main.UIScale), MathF.Round(at.Y * Main.UIScale)) / Main.UIScale;
+		float a = Alpha;
+		sharp.Add(() =>
+		{
+			Sb.Draw(t, at + new Vector2(1.4f, 2f) * K, src, Color.Black * .22f * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
+			Sb.Draw(t, at, src, (c ?? Color.White) * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
+		});
+	}
+
+	private static (Texture2D, Rectangle?, int) Original(string k)
+	{
+		static (Texture2D, Rectangle?, int) It(int id)
 		{
 			if (id <= 0)
 				id = ItemID.Book;
 			Main.instance.LoadItem(id);
 			var t = TextureAssets.Item[id].Value;
-			return (t, Main.itemAnimations[id]?.GetFrame(t));
+			return (t, Main.itemAnimations[id]?.GetFrame(t), Main.itemAnimations[id] != null ? id : 0);
 		}
-		static (Texture2D, Rectangle?) Ex(int i)
+		static (Texture2D, Rectangle?, int) Ex(int i)
 		{
-			return (Main.Assets.Request<Texture2D>("Images/Extra_" + i, AssetRequestMode.ImmediateLoad).Value, null);
+			return (Main.Assets.Request<Texture2D>("Images/Extra_" + i, AssetRequestMode.ImmediateLoad).Value, null, 0);
 		}
-		static (Texture2D, Rectangle?) List(string name, int item)
+		static (Texture2D, Rectangle?, int) List(string name, int item)
 		{
-			return ModLoader.HasMod("BossChecklist") && ModContent.RequestIfExists<Texture2D>("BossChecklist/Resources/BossTextures/" + name, out var a, AssetRequestMode.ImmediateLoad) ? (a.Value, null) : It(item);
+			return ModLoader.HasMod("BossChecklist") && ModContent.RequestIfExists<Texture2D>("BossChecklist/Resources/BossTextures/" + name, out var a, AssetRequestMode.ImmediateLoad) ? (a.Value, null, 0) : It(item);
 		}
 		switch (k)
 		{
@@ -507,15 +548,15 @@ internal static partial class Book
 			case "ev_pumpkin": return Ex(12);
 			case "ev_frost": return Ex(8);
 			case "ev_ooa": return Ex(79);
-			case "ev_lunar": return (TextureAssets.NpcHeadBoss[28].Value, null);
+			case "ev_lunar": return (TextureAssets.NpcHeadBoss[28].Value, null, 0);
 		}
 		// own pixel icons of the handbook
 		if (k.StartsWith("g_") && ModContent.HasAsset("FargoGuide/Assets/Icon/" + k))
-			return (Tex("Icon/" + k), null);
+			return (Tex("Icon/" + k), null, 0);
 		var c = GuideData.Chapters.Find(q => q.k == k);
 		if (c?.item != null)
 			return It(GuideData.Item(c.item));
-		return c?.b.FirstOrDefault(b => !b.Mini) is { } boss && Head(boss.Type) is { } h ? (h, null) : It(ItemID.Book);
+		return c?.b.FirstOrDefault(b => !b.Mini) is { } boss && Head(boss.Type) is { } h ? (h, null, 0) : It(ItemID.Book);
 	}
 
 	/// <summary>The whole body as the bestiary shows it: a worm is drawn there with its tail. Null when the ordinary sprite is enough.</summary>

@@ -1,25 +1,6 @@
 Keybinds.ToggleBook.DisplayName: Открыть книгу-гайд
 
 Configs: {
-	ArrowLine: {
-		Tooltip: ""
-
-		Long: {
-			Label: С длинной линией
-			// Tooltip: ""
-		}
-
-		Short: {
-			Label: С короткой линией
-			// Tooltip: ""
-		}
-
-		Head: {
-			Label: Без линии
-			// Tooltip: ""
-		}
-	}
-
 	Figure: {
 		Tooltip: ""
 
@@ -41,11 +22,6 @@ Configs: {
 
 	GuideConfig: {
 		DisplayName: Настройки книги
-
-		PageArrow: {
-			Label: Стрелка внизу страницы
-			Tooltip: ""
-		}
 
 		GearFigure: {
 			Label: Кто показывает снаряжение

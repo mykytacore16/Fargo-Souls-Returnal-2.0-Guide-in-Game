@@ -415,13 +415,13 @@ internal class ItemNote : Block
 	private readonly List<string> name, effect, kind, way = new();
 	private readonly string rate;
 	private readonly List<(int[] t, int n, string note)> ing = new();
-	private readonly float mark, box, nameS, rowY, huntY, nameX, nameW, effX, effY, effW, es, el, isize, nl;
+	private readonly float lie, down, mark, box, nameS, rowY, huntY, nameX, nameW, effX, effY, effW, es, el, isize, nl;
 	/// <summary>Who has to be hunted and for which part exactly.</summary>
 	private readonly List<(int npc, int part, float rate, List<string> name)> hunt = new();
 	private const float HW = 132, HS = .74f;
 	private const float WS = .80f, WL = 18.6f;
 	/// <summary>Middle of the item, for arrows.</summary>
-	public Vector2 Center => new(right ? W - box / 2 : box / 2, box / 2);
+	public Vector2 Center => new(right ? W - lie / 2 : lie / 2, box / 2);
 	/// <summary>Short remark of the author at the edge of the note.</summary>
 	private readonly string remark;
 
@@ -437,18 +437,22 @@ internal class ItemNote : Block
 		box = (big ? 74 : 50) + r.Next(big ? 26 : 18);
 		if (!wide)
 			box = Math.Min(box, 66);
+		lie = Book.Wide(type, box);
+		// on a narrow note a long weapon lies above its name, there it can be as large as a sword
+		if (!wide && lie > box)
+			(lie, box, down) = (Math.Min(W * .68f, 136), 46, 52);
 		GuideData.ByType.TryGetValue(type, out var e);
 		eternity = ev || e is { ev: 1 };
 		string title = Lang.GetItemNameValue(type);
 		float want = (big ? 1.10f : .96f) + (float)r.NextDouble() * .12f;
-		nameW = W - box - 12;
-		nameX = right ? 0 : box + 12;
+		nameW = down > 0 ? W : W - lie - 12;
+		nameX = right || down > 0 ? 0 : lie + 12;
 		nameS = want * Math.Min(1, nameW / title.Split(' ').Max(q => Book.Width(q, want)));
 		nl = nameS * 23;
 		name = Fit(title, nameW, nameS);
 		es = .84f + (float)r.NextDouble() * .08f;
 		el = es * 23.4f;
-		float y = name.Count * nl + 7 + (eternity ? 20 : 0);
+		float y = down + name.Count * nl + 7 + (eternity ? 20 : 0);
 		beside = wide;
 		effX = beside ? nameX : 0;
 		effW = beside ? nameW : W;
@@ -503,24 +507,24 @@ internal class ItemNote : Block
 
 	public override void Draw(float x, float y)
 	{
-		float ix = right ? x + W - box : x;
+		float ix = right ? x + W - lie : x;
 		var pen = Color.Lerp(Book.Accent, Book.Ink, .3f);
 		if (look is 0 or 3 or 5)
-			Book.Blot(ix - 9, y - 6, box + 18, box + 14, seed, .32f);
+			Book.Blot(ix - 9, y - 6, lie + 18, box + 14, seed, .32f);
 		if (look is 1 or 5)
-			Book.Shade(ix + 6, y + box - 9, box - 14, 12, Book.Ink * .45f, seed);
+			Book.Shade(ix + 6, y + box - 9, lie - 14, 12, Book.Ink * .45f, seed);
 		if (look is 2 or 6)
-			Book.Ring(ix - 3, y - 2, box + 6, box + 6, pen * .7f, 1.5f, seed);
-		Book.Thing(type, ix, y, box, box);
-		float nx = x + nameX, nw = name.Max(q => Book.Width(q, nameS));
+			Book.Ring(ix - 3, y - 2, lie + 6, box + 6, pen * .7f, 1.5f, seed);
+		Book.Thing(type, ix, y, lie, box);
+		float ny = y + down, nx = x + nameX, nw = name.Max(q => Book.Width(q, nameS));
 		var nc = eternity ? Book.Teal : Book.Ink;
 		for (int i = 0; i < name.Count; i++)
-			Book.Text(name[i], nx + (right ? nameW - Book.Width(name[i], nameS) : 0) + (i * 5 + seed) % 4, y - 2 + i * nl, nameS, nc);
-		float ux = right ? nx + nameW - nw : nx, uy = y + name.Count * nl + 1;
+			Book.Text(name[i], nx + (right ? nameW - Book.Width(name[i], nameS) : 0) + (i * 5 + seed) % 4, ny - 2 + i * nl, nameS, nc);
+		float ux = right ? nx + nameW - nw : nx, uy = ny + name.Count * nl + 1;
 		if (look is 0 or 1 or 4 or 6)
 			Book.Under(ux, uy, nw, nc == Book.Ink ? pen : nc, 1.6f, seed);
 		else if (look == 7)
-			Book.Frame(ux - 5, y - 3, nw + 11, name.Count * nl + 3, pen, 1.4f, seed);
+			Book.Frame(ux - 5, ny - 3, nw + 11, name.Count * nl + 3, pen, 1.4f, seed);
 		else if (look == 3)
 			Book.Line(new[] { new Vector2(ux - 2, uy + 1), new Vector2(ux + nw * .4f, uy - 1), new Vector2(ux + nw + 3, uy + 2) }, pen, 1.5f, seed);
 		if (eternity)

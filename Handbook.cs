@@ -88,7 +88,7 @@ internal class Tool : Block
 	private readonly bool right;
 	private readonly List<string> name, text;
 	private const float NS = .96f, TS = .86f;
-	private readonly float box, nl = NS * 22.5f, tl = TS * 23;
+	private readonly float box, lie, nl = NS * 22.5f, tl = TS * 23;
 	public override IEnumerable<int> Things => t.Append(-npc);
 	public Tool(Lesson q, int seed, float w)
 	{
@@ -98,23 +98,24 @@ internal class Tool : Block
 		npc = Resident.Type(q.n);
 		right = seed % 3 == 1;
 		box = 50 + seed % 4 * 4;
+		lie = npc > 0 || t.Length == 0 ? box : Book.Wide(t[0], box, w > 230 ? 1.75f : 1.3f);
 		string n = Lesson.In(q.name);
 		if (n.Length == 0)
 			n = string.Join(FargoGuide.T("OrJoin"), t.Take(2).Select(Lang.GetItemNameValue));
-		name = Fit(n, W - box - 10, NS);
-		text = Fit(Lesson.In(q.t), W - box - 10, TS);
+		name = Fit(n, W - lie - 10, NS);
+		text = Fit(Lesson.In(q.t), W - lie - 10, TS);
 		H = Math.Max(box + 6, name.Count * nl + 5 + text.Count * tl) + 5;
 		Tilt = Lean(seed, .02f);
 	}
 	public override void Draw(float x, float y)
 	{
-		float ix = right ? x + W - box : x, tx = right ? x : x + box + 10;
+		float ix = right ? x + W - lie : x, tx = right ? x : x + lie + 10;
 		if (seed % 3 != 2)
-			Book.Blot(ix - 6, y - 4, box + 12, box + 10, seed, .32f);
+			Book.Blot(ix - 6, y - 4, lie + 12, box + 10, seed, .32f);
 		if (npc > 0)
 			Book.Mob(npc, ix, y, box, box + 6, max: 1.5f);
 		else
-			Book.Thing(t, ix, y, box, box, max: 2);
+			Book.Thing(t, ix, y, lie, box, max: 2);
 		Text(name, tx, y - 1, NS, nl, Book.Accent);
 		Book.Under(tx, y + name.Count * nl, name.Max(q => Book.Width(q, NS)), Book.Accent, 1.5f, seed);
 		for (int i = 0; i < text.Count; i++)

@@ -312,8 +312,8 @@ internal class Suit : Block
 	private readonly int me, seed;
 	private readonly List<(int type, List<string> name, List<string> text, float h)> rows = new();
 	private readonly List<string> sum;
-	private readonly float dollH, scale;
-	private const float Doll = 122, Box = 38, NS = .92f, NL = 21, TS = .80f, TL = 18.4f;
+	private readonly float dollH, scale, suit;
+	private const float Doll = 122, Box = 52, NS = .92f, NL = 21, TS = .80f, TL = 18.4f;
 	public override IEnumerable<int> Things => set.Where(t => t > 0);
 	public Suit(int[] set, int me, string sum, int seed, float w)
 	{
@@ -334,6 +334,7 @@ internal class Suit : Block
 			var text = Fit((i.defense > 0 ? FargoGuide.T("Defense", i.defense) + ". " : "") + (t == me ? "" : Told.About(t)), tw, TS);
 			rows.Add((t, name, text, Math.Max(Box + 2, name.Count * NL + text.Count * TL) + 7));
 		}
+		suit = Book.Suit(set, Box);
 		this.sum = Fit(sum, w - Doll - 10, .92f);
 		H = Math.Max(dollH + 18, rows.Sum(r => r.h) + (this.sum.Count > 0 ? this.sum.Count * 21 + 6 : 0));
 		Tilt = Lean(seed, .008f);
@@ -350,7 +351,7 @@ internal class Suit : Block
 		foreach (var (t, name, text, h) in rows)
 		{
 			bool on = t != me && Book.In(tx + Box + 8, ty, W - Doll - Box - 16, name.Count * NL);
-			Book.Thing(t, tx, ty, Box, Box, max: 1.7f);
+			Book.Thing(t, tx, ty, Box, Box, max: 1.7f, same: suit);
 			var c = on ? Book.Red : t == me ? Book.Ink : Book.Accent;
 			Text(name, tx + Box + 8, ty, NS, NL, c);
 			if (t != me)

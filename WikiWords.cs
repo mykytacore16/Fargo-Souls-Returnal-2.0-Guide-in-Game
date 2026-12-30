@@ -20,7 +20,7 @@ internal static class When
 		public Dictionary<string, float[][]> item = new(), shot = new();
 	}
 	private static File file;
-	private static File Data => file ??= System.Text.Json.JsonSerializer.Deserialize<File>(ModContent.GetInstance<FargoGuide>().GetFileBytes("Assets/when.json"), new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
+	private static File Data => file ??= System.Text.Json.JsonSerializer.Deserialize<File>(Studio.Read(ModContent.GetInstance<FargoGuide>(), "Assets/when.json"), new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
 
 	private static string Own(string key) => Data.words.TryGetValue(key, out var w) ? w[FargoGuide.Russian ? 0 : 1] : null;
 	/// <summary>What an effect does to an enemy, or null.</summary>

@@ -5,16 +5,9 @@ using Microsoft.Xna.Framework;
 
 namespace FargoGuide;
 
-/// <summary>An arrow with a long swing, one with a short tail, or the head alone.</summary>
-public enum ArrowLine { Long, Short, Head }
-
-/// <summary>Arrows of the book: those that turn the pages, those of the unfolding lists, and those that lead from a thing to a word. All are drawn by the pen.</summary>
+/// <summary>Arrows inside the pages, they lead from a thing to a word and are drawn by the pen. Those that turn the pages belong to the shell.</summary>
 internal static partial class Book
 {
-	/// <summary>For the tests: a kind of arrow in place of the chosen one.</summary>
-	internal static int ArrowLook = -1;
-	private static ArrowLine Kind => ArrowLook >= 0 ? (ArrowLine)ArrowLook : GuideConfig.Instance.PageArrow;
-
 	private static readonly Dictionary<string, Quill.Drawn> drawn = new();
 
 	private static Vector2 Bow(Vector2 a, Vector2 m, Vector2 b, float t) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * m + t * t * b;
@@ -49,57 +42,9 @@ internal static partial class Book
 		return new Quill.Drawn { A = box.X / box.Y, S = second == null ? new[] { S(first) } : new[] { S(first), S(second) } };
 	}
 
-	private static readonly Dictionary<ArrowLine, (Quill.Drawn d, Vector2 at, Vector2 size)> turners = new();
-
-	/// <summary>The arrow at the foot of the page. Its middle is at zero, it looks to the right.</summary>
-	private static (Quill.Drawn d, Vector2 at, Vector2 size) Turned(ArrowLine kind)
-	{
-		if (turners.TryGetValue(kind, out var t))
-			return t;
-		Vector2 at, size;
-		Quill.Drawn d;
-		if (kind == ArrowLine.Head)
-			d = Shaft(null, new Vector2(8, 0), Vector2.UnitX, 20, .74f, out at, out size);
-		else
-		{
-			var l = kind == ArrowLine.Long ? new Vector2[] { new(-26, 6), new(-4, -9), new(25, 0) } : new Vector2[] { new(-13, 3), new(0, -4), new(14, 0) };
-			d = Shaft(l, l[2], Vector2.Normalize(l[2] - l[1]), kind == ArrowLine.Long ? 16 : 15, .60f, out at, out size);
-		}
-		return turners[kind] = (d, at, size);
-	}
-
-	private static readonly float[] lifted = new float[2];
-
-	/// <summary>Arrow to the next or to the previous page.</summary>
-	private static bool Turner(bool next, string tip)
-	{
-		float cx = next ? 946 : 54, cy = 545;
-		bool on = In(cx - 32, cy - 24, 64, 48);
-		ref float l = ref lifted[next ? 1 : 0];
-		Glide(ref l, on ? 1 : 0, .25f);
-		var kind = Kind;
-		var (d, at, size) = Turned(kind);
-		float x = next ? at.X : -at.X - size.X, go = (next ? 1 : -1) * l * 4;
-		Sketched(new Pose("^turn" + (int)kind, size.X, size.Y, !next, 3, 0, kind == ArrowLine.Head ? 2.7f : 2.2f), cx + x + go, cy + at.Y, Color.Lerp(Nib, Red, l), d);
-		if (on)
-			HoverText = tip;
-		return on && Clicked();
-	}
-
 	/// <summary>Sign of an unfolding list. It turns down while the list opens.</summary>
 	/// <param name="open">0 closed, 1 open.</param>
-	private static void Folder(float open, float cx, float cy, Color c)
-	{
-		if (!turners.TryGetValue((ArrowLine)9, out var t))
-		{
-			var d = Shaft(null, new Vector2(5, 0), Vector2.UnitX, 12.5f, .74f, out var at, out var size);
-			turners[(ArrowLine)9] = t = (d, at, size);
-		}
-		var (th, pv) = (Th, Pivot);
-		(Th, Pivot) = (open * MathHelper.PiOver2, new Vector2(cx, cy));
-		Sketched(new Pose("^fold", t.size.X, t.size.Y, false, 5, 0, 2.3f), cx + t.at.X, cy + t.at.Y, c, t.d);
-		(Th, Pivot) = (th, pv);
-	}
+	private static void Folder(float open, float cx, float cy, Color c) => Piece(open > .5f ? "FoldOn" : "Fold", cx, cy, c);
 
 	private static readonly Dictionary<(int, int, int, int, int), (Quill.Drawn d, Vector2 at, Vector2 size)> ways = new();
 

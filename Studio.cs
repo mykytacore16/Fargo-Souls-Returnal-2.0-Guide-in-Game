@@ -95,16 +95,30 @@ internal static class Studio
 		j.Late = false;
 	}
 
+	/// <summary>A file of the mod through its own door. The usual way is for one reader at a time: another thread that comes in between gets an error, and a portrait would be missing.</summary>
+	internal static byte[] Read(Mod mod, string name)
+	{
+		using var s = mod.GetFileStream(name, true);
+		using var m = new System.IO.MemoryStream();
+		s.CopyTo(m);
+		return m.ToArray();
+	}
+
 	private static void Do(Job j)
 	{
-		try
-		{
-			(j.Px, j.W, j.H) = j.Work();
-		}
-		catch (Exception e)
-		{
-			ModContent.GetInstance<FargoGuide>()?.Logger.Warn("Drawing " + j.Key + ": " + e.Message);
-		}
+		// one failure is no reason to leave a hole in the page
+		for (int turn = 0; turn < 4; turn++)
+			try
+			{
+				(j.Px, j.W, j.H) = j.Work();
+				break;
+			}
+			catch (Exception e)
+			{
+				ModContent.GetInstance<FargoGuide>()?.Logger.Warn("Drawing " + j.Key + ", attempt " + (turn + 1) + ": " + e.Message);
+				if (!Now)
+					System.Threading.Thread.Sleep(15 * (turn + 1));
+			}
 		j.Work = null;
 	}
 
@@ -139,8 +153,16 @@ internal static class Studio
 		}
 	}
 
+	private static readonly Dictionary<string, int> missed = new();
 	private static void Hand(Job j)
 	{
+		if (j.Px == null && j.T == null && missed.TryGetValue(j.Key, out int n) is var known && (known ? n : 0) < 6)
+		{
+			// it may be ordered once more the next time the page needs it
+			missed[j.Key] = (known ? n : 0) + 1;
+			all.Remove(j.Key);
+			return;
+		}
 		if (j.Px == null || j.T != null)
 			return;
 		j.T = new Texture2D(Main.graphics.GraphicsDevice, j.W, j.H, false, SurfaceFormat.Color);
@@ -246,11 +268,11 @@ internal static partial class Book
 			return f;
 		var mod = ModContent.GetInstance<FargoGuide>();
 		if (!name.StartsWith("Back/"))
-			return readers[name] = () => Studio.Unpack(mod.GetFileBytes("Assets/" + name + ".img"));
+			return readers[name] = () => Studio.Unpack(Studio.Read(mod, "Assets/" + name + ".img"));
 		// a pale view is only light and dark, its colour comes from the chapter
 		return readers[name] = () =>
 		{
-			var (px, w, h) = Studio.Unpack(mod.GetFileBytes("Assets/" + name + ".img"));
+			var (px, w, h) = Studio.Unpack(Studio.Read(mod, "Assets/" + name + ".img"));
 			for (int i = 0; i < px.Length; i += 4)
 				px[i + 3] = px[i];
 			return (px, w, h);

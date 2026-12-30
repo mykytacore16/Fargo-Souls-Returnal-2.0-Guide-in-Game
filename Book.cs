@@ -60,6 +60,7 @@ internal static partial class Book
 		tex.Clear();
 		readers.Clear();
 		Studio.Clear();
+		DropLeaves();
 	}
 	public static Texture2D Tex(string n)
 	{
@@ -91,6 +92,7 @@ internal static partial class Book
 		Main.playerInventory = false;
 		ChecklistLink.Close();
 		openAnim = 0;
+		(turn, queue) = (1, 0);
 		asked = 0;
 		// the pages made in advance are still right if nobody was beaten since then
 		beaten = GuideData.Chapters.Count(Progress.Done);
@@ -189,8 +191,15 @@ internal static partial class Book
 
 	public static int Spreads => Math.Max(1, (pages.Count + 1) / 2);
 
+	/// <summary>Pages that were asked for while one was still in the air. They follow at once and faster, none is cut short.</summary>
+	private static int queue;
 	public static void Turn(int d)
 	{
+		if (turn < 1)
+		{
+			queue = Math.Clamp(queue + d, -3, 3);
+			return;
+		}
 		int s = Spread + d;
 		if (s >= 0 && s < Spreads)
 		{
@@ -254,7 +263,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "Panel", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Leaf0", "Leaf1", "Leaf2", "Leaf3", "Leaf4", "Leaf5", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabUp", "Frame", "Board", "Sheet", "Row", "Plate", "PlateOn", "Bead", "Lens", "Turn", "TurnOn", "Fold", "FoldOn", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -436,8 +445,15 @@ internal static partial class Book
 		Tick();
 		Studio.Pump();
 		openAnim = Math.Min(1, openAnim + .09f * beat);
-		// a brisk hand: one leaf takes a fifth of a second, a whole stack half a second
-		turn = Math.Min(1, turn + beat * 1.8f / Frames);
+		// the clock of the turn begins when its pictures are ready
+		if (ready2)
+			turn = Math.Min(1, turn + beat * (queue != 0 ? 2.3f : 1) / Frames);
+		if (turn >= 1 && queue != 0)
+		{
+			int d = Math.Sign(queue);
+			queue -= d;
+			Turn(d);
+		}
 		Ahead();
 		K = Rest * (.94f + .06f * MathF.Sin(openAnim * MathHelper.PiOver2));
 		O = new Vector2(Main.screenWidth - W * K, Main.screenHeight - H * K) / 2 + new Vector2(0, (1 - openAnim) * 26);
@@ -459,8 +475,12 @@ internal static partial class Book
 		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
 		Tabs();
 		ClassTabs();
-		Img(Tex("Ribbon"), 486, 596, 28, 78, Color.White);
-		Img(Tex("Book"), 0, 0, W, H, Color.White);
+		Flush();
+		Crisp(() =>
+		{
+			Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White);
+			Img(Tex("Book"), 0, 0, W, H, Color.White);
+		});
 
 		Leaves(a0);
 		Alpha = a0;
@@ -545,37 +565,6 @@ internal static partial class Book
 	}
 
 	private static string Title(int chapter, int card) => Lore.Is(card) ? Lore.Name(card) : card == Wild.Index ? FargoGuide.T("Creatures") : card >= Wild.Lands ? Wild.Name(card) : card < 0 ? Lang.GetNPCNameValue(-card) : card > 0 ? Lang.GetItemNameValue(card) : chapter < 0 ? FargoGuide.T("Contents") : GuideData.Chapters[chapter].Name;
-
-	private static void Footer()
-	{
-		bool next = Spread + 1 < Spreads || (Card == 0 && Neighbour(1) >= 0);
-		if (Spread > 0 || Chapter >= 0 || Card != 0)
-			if (Turner(false, FargoGuide.T(Card != 0 && Spread == 0 ? "Back" : "Prev")))
-				Turn(-1);
-		if (next && Turner(true, FargoGuide.T("Next")))
-			Turn(1);
-		if (Flat("Cross", 944, 22, 20, 20, FargoGuide.T("Close")))
-			SetOpen(false);
-		if (trail.Count > 0)
-		{
-			// the way back is always in sight
-			var (c, k, _) = trail.Peek();
-			string way = FargoGuide.T("BackTo", Title(c, k));
-			float z = Math.Min(.86f, .86f * 380 / Math.Max(1, Width(way, .86f))), w = Width(way, z);
-			bool on = In(78, 530, w + 8, 28);
-			Text(way, 82, 535, z, on ? Red : Accent);
-			Under(82, 554, w, on ? Red : Accent * .7f, on ? 2 : 1.3f, 5);
-			if (on)
-			{
-				HoverText = FargoGuide.T("Back");
-				if (Clicked())
-					Back();
-			}
-		}
-		string s = Title(Chapter, Card);
-		s += Spreads > 1 ? $"  ·  {Spread + 1} / {Spreads}" : "";
-		Text(s, 738 - Width(s, .86f) / 2, 535, .86f, Faded);
-	}
 
 	/// <summary>Colour of a chapter: the tab, the lettering, the arrows and the paint on its pages.</summary>
 	internal static Color Tint(string k) => k.StartsWith("s_") ? Own(k) : Paints(k);
@@ -697,23 +686,18 @@ internal static partial class Book
 
 	private static void Tab(int c, int side, float at, float slide, bool hover, bool cur, float size)
 	{
-		var col = c == -3 ? new Color(140, 176, 214) : c == -2 ? new Color(150, 190, 120) : c < 0 ? new Color(238, 224, 196) : Tint(GuideData.Chapters[c].k);
-		if (!hover && !cur)
-			col = Color.Lerp(col, new Color(90, 60, 60), .14f);
-		var t = Tex("Tab");
-		float w = TW * (side == 2 ? 1 : size), h = TH * size;
-		// centre of the tab and the direction it sticks out
-		float cx = side == 2 ? at + h / 2 : side == 0 ? 24 - w / 2 - slide : W - 24 + w / 2 + slide, cy = side == 2 ? H - 28 + w / 2 + slide * .7f : at + h / 2;
-		float rot = side == 2 ? MathHelper.PiOver2 : side == 0 ? MathHelper.Pi : 0;
-		void One(float dx, float dy, float grow, Color k) => Sb.Draw(t, P(cx + dx, cy + dy), null, k * Alpha, rot, t.Size() / 2, new Vector2((w + grow) * K / t.Width, (h + grow) * K / t.Height), side == 0 ? SpriteEffects.FlipVertically : SpriteEffects.None, 0);
-		One(2, 3, 0, Color.Black * .28f);
-		if (cur)
-			One(0, 0, 8, new Color(255, 244, 214));
-		One(0, 0, 0, col);
-		if (c >= 0 && !GuidePlayer.Local.Seen("open:" + GuideData.Chapters[c].k))
-			One(0, 0, 0, Color.White * (.30f + .25f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)));
-		float o = side == 0 ? -8 : 8;
-		Icon(c, side == 2 ? cx : cx + o, side == 2 ? cy + 8 : cy, (cur || hover ? 43 : 38) * (side == 2 ? size * .98f : size));
+		// all bookmarks are of the same leather, the open one is lighter and stands out
+		float h = TH * size, w = TW + slide, x = side == 0 ? 20 - w : W - 20;
+		var col = cur ? new Color(255, 250, 236) : hover ? new Color(255, 236, 206) : new Color(232, 224, 216);
+		bool news = c >= 0 && !GuidePlayer.Local.Seen("open:" + GuideData.Chapters[c].k);
+		Crisp(() =>
+		{
+			Nine("Tab", x + (side == 0 ? -2 : 2), at + 3, w, h, Color.Black * .30f, 10, side == 0);
+			Nine("Tab", x, at, w, h, col, 10, side == 0);
+			if (cur || news)
+				Nine("Frame", x + (side == 0 ? 0 : -8), at, w + 8, h, cur ? Color.White : Color.White * (.45f + .45f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)), 8);
+		});
+		Icon(c, side == 0 ? x + 4 + (w - 24) / 2 : x + 20 + (w - 24) / 2, at + h / 2, (cur || hover ? 41 : 37) * size);
 	}
 
 	/// <summary>Head icon of the chapter. It stays black until the boss is defeated.</summary>
@@ -756,9 +740,12 @@ internal static partial class Book
 			bool on = Classes[i] == Class, h = In(x, -42, w, 48);
 			Glide(ref classY[i], on ? -46 : h ? -42 : -36, .25f);
 			float y = classY[i];
-			var c = Color.Lerp(on ? new Color(255, 196, 214) : new Color(214, 190, 170), Color.White, h ? .35f : 0);
-			var t = Tex("Tab");
-			Sb.Draw(t, P(x + w / 2, y + 34), null, c * Alpha, -MathHelper.PiOver2, t.Size() / 2, new Vector2(68 * K / t.Width, w * K / t.Height), SpriteEffects.None, 0);
+			Crisp(() =>
+			{
+				Nine("TabUp", x, y, w, 68, on ? new Color(255, 250, 236) : h ? new Color(255, 236, 206) : new Color(232, 224, 216), 10);
+				if (on)
+					Nine("Frame", x, y, w, 76, Color.White, 8);
+			});
 			Drawn(Classes[i] ?? "all", x + w / 2, y + 24, on || h ? 42 : 37, Color.White);
 			if (!h)
 				continue;

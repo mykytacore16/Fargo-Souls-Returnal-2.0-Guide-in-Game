@@ -47,11 +47,11 @@ public class GuideConfig : ModConfig
 	[DefaultValue(true)]
 	public bool ShowButton { get; set; } = true;
 
-	[DefaultValue(110)]
+	[DefaultValue(90)]
 	[Range(60, 140)]
 	[Increment(5)]
 	[Slider]
-	public int BookSize { get; set; } = 110;
+	public int BookSize { get; set; } = 90;
 
 	/// <summary>A chapter about shortcuts and exploits. It spoils the game a little, so it is off.</summary>
 	[DefaultValue(false)]
@@ -60,10 +60,6 @@ public class GuideConfig : ModConfig
 	/// <summary>Who shows the gear before a fight.</summary>
 	[DefaultValue(Figure.Drawing)]
 	public Figure GearFigure { get; set; } = Figure.Drawing;
-
-	/// <summary>How the arrows of the book look.</summary>
-	[DefaultValue(ArrowLine.Long)]
-	public ArrowLine PageArrow { get; set; } = ArrowLine.Long;
 
 	/// <summary>Button position relative to the Boss Checklist button.</summary>
 	[DefaultValue(0)]
@@ -163,8 +159,11 @@ public class GuideSystem : ModSystem
 			Book.LoadInks(Mod);
 			Measure.Load(Mod);
 			Studio.Warm(Mod.Code);
+			Main.OnPreDraw += Book.Prepaint;
 		}
 	}
+
+	public override void Unload() => Main.OnPreDraw -= Book.Prepaint;
 
 	public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
 	{

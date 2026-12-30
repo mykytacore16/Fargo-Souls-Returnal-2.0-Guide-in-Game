@@ -90,7 +90,7 @@ internal static class Demos
 			return f.Tex;
 		try
 		{
-			using var s = new MemoryStream(mod.GetFileBytes(f.File));
+			using var s = new MemoryStream(Studio.Read(mod, f.File));
 			f.Tex = Texture2D.FromStream(Main.graphics.GraphicsDevice, s);
 		}
 		catch (Exception e)
