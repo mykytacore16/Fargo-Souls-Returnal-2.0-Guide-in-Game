@@ -263,7 +263,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabUp", "Frame", "Board", "Sheet", "Row", "Plate", "PlateOn", "Bead", "Lens", "Turn", "TurnOn", "Fold", "FoldOn", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Fold", "FoldOn", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -469,12 +469,13 @@ internal static partial class Book
 		lead = 0;
 		leadChapter = -1;
 		Search.Input();
-		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || plates.Count > 0 && In(BarX, H - 20, BarW, BarBottom - H + 24);
+		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || OverBar || In(908, -46, 58, 50);
 
 		Alpha = a0;
 		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
 		Tabs();
 		ClassTabs();
+		Closer();
 		Flush();
 		Crisp(() =>
 		{
@@ -492,7 +493,7 @@ internal static partial class Book
 			Main.LocalPlayer.mouseInterface = true;
 			PlayerInput.LockVanillaMouseScroll("FargoGuide/Book");
 			int wheel = PlayerInput.ScrollWheelDeltaForUI;
-			if (wheel != 0 && !MenuWheel(wheel))
+			if (wheel != 0 && !BarWheel(wheel) && !MenuWheel(wheel))
 				Turn(wheel < 0 ? 1 : -1);
 		}
 		if (!Main.drawingPlayerChat && !Main.editSign && !Main.editChest && !Search.Active)
@@ -687,18 +688,19 @@ internal static partial class Book
 
 	private static void Tab(int c, int side, float at, float slide, bool hover, bool cur, float size)
 	{
-		// all bookmarks are of the same leather, the open one is lighter and stands out
-		float h = TH * size, w = TW + slide, x = side == 0 ? 20 - w : W - 20;
-		var col = cur ? new Color(255, 250, 236) : hover ? new Color(255, 236, 206) : new Color(232, 224, 216);
+		// every tongue has the colour of its chapter
+		float h = TH * size, w = TW + slide, x = side == 0 ? 22 - w : W - 22;
+		var col = c == -3 ? new Color(150, 190, 232) : c == -2 ? new Color(168, 210, 134) : c < 0 ? new Color(240, 224, 192) : Color.Lerp(Tint(GuideData.Chapters[c].k), new Color(255, 236, 226), .22f);
+		if (!hover && !cur)
+			col = Color.Lerp(col, new Color(120, 84, 84), .12f);
 		bool news = c >= 0 && !GuidePlayer.Local.Seen("open:" + GuideData.Chapters[c].k);
 		Crisp(() =>
 		{
-			Nine("Tab", x + (side == 0 ? -2 : 2), at + 3, w, h, Color.Black * .30f, 10, side == 0);
-			Nine("Tab", x, at, w, h, col, 10, side == 0);
-			if (cur || news)
-				Nine("Frame", x + (side == 0 ? 0 : -8), at, w + 8, h, cur ? Color.White : Color.White * (.45f + .45f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)), 8);
+			Flap("Tab", x, at, w, h, col, cur, side == 0);
+			if (news)
+				Tongue("Tab", x, at, w, h, Color.White * (.25f + .22f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)), side == 0);
 		});
-		Icon(c, side == 0 ? x + 4 + (w - 24) / 2 : x + 20 + (w - 24) / 2, at + h / 2, (cur || hover ? 41 : 37) * size);
+		Icon(c, side == 0 ? x + 6 + (w - 26) / 2 : x + 20 + (w - 26) / 2, at + h / 2, (cur || hover ? 40 : 36) * size);
 	}
 
 	/// <summary>Head icon of the chapter. It stays black until the boss is defeated.</summary>
@@ -743,9 +745,7 @@ internal static partial class Book
 			float y = classY[i];
 			Crisp(() =>
 			{
-				Nine("TabUp", x, y, w, 68, on ? new Color(255, 250, 236) : h ? new Color(255, 236, 206) : new Color(232, 224, 216), 10);
-				if (on)
-					Nine("Frame", x, y, w, 76, Color.White, 8);
+				Flap("TabUp", x, y, w, 68, Color.Lerp(on ? new Color(255, 196, 214) : new Color(222, 200, 180), Color.White, h ? .35f : 0), on);
 			});
 			Drawn(Classes[i] ?? "all", x + w / 2, y + 24, on || h ? 42 : 37, Color.White);
 			if (!h)

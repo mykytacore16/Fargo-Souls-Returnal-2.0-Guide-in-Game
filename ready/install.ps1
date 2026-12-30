@@ -1,6 +1,6 @@
 ﻿# Puts the ready mod into the Mods folder of tModLoader. Runs when "УСТАНОВИТЬ МОД.bat" is opened and after every "Pull origin".
 # The mod is large, so it is not kept in the repository: it is taken from the latest release and compared with version.txt.
-param([switch]$FromPull, [switch]$Hidden, [switch]$Quiet, [string]$Mods = "$([Environment]::GetFolderPath('MyDocuments'))\My Games\Terraria\tModLoader\Mods")
+param([switch]$FromPull, [switch]$Hidden, [switch]$Quiet, [switch]$Wait, [string]$Mods = "$([Environment]::GetFolderPath('MyDocuments'))\My Games\Terraria\tModLoader\Mods")
 $ErrorActionPreference = 'Stop'
 if ($env:FARGOGUIDE_TEST_MODS) { $Mods = $env:FARGOGUIDE_TEST_MODS; $Quiet = $true } # for tests: another folder, no windows
 $title = 'Fargo Souls Returnal 2.0 Guide in Game'
@@ -12,6 +12,15 @@ if ($FromPull) {
 function Say([string]$text, [int]$buttons = 0, [int]$icon = 64) {
     if ($Quiet) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Host $text; return 2 }
     return (New-Object -ComObject WScript.Shell).Popup($text, 0, $title, $buttons + $icon + 0x40000)
+}
+# the mod is only for the client, so no server switches it on when you join: the installer does it
+function Enable {
+    $list = Join-Path $Mods 'enabled.json'
+    $on = if (Test-Path -LiteralPath $list) { Get-Content -LiteralPath $list -Raw -Encoding UTF8 } else { '[]' }
+    if ($on -match '"FargoGuide"' -or $on -notmatch '^\s*\[[\s\S]*\]\s*$') { return $false }
+    $names = @(ConvertFrom-Json $on | ForEach-Object { $_ }) + 'FargoGuide'
+    [IO.File]::WriteAllText($list, (ConvertTo-Json -InputObject $names))
+    return $true
 }
 function Hash([string]$path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
 try {
@@ -29,12 +38,17 @@ try {
     $info = @(Get-Content -LiteralPath "$PSScriptRoot\version.txt"); $want = $info[0].Trim(); $target = Join-Path $Mods 'FargoGuide.tmod'
     $first = -not (Test-Path -LiteralPath $target)
     if (-not $first -and (Hash $target) -eq $want) {
-        if (-not $Hidden) { [void](Say "Уже стоит последняя версия (сборка $($info[1])).") }
+        if (-not $Hidden) {
+            $said = "Уже стоит последняя версия (сборка $($info[1]))."
+            if (Enable) { $said += "`n`nОна была выключена, теперь включена. Если игра открыта, перезапусти её." }
+            [void](Say $said)
+        }
         exit 0
     }
     $new = "$target.new"
     $near = "$PSScriptRoot\FargoGuide.tmod"
-    if ((Test-Path -LiteralPath $near) -and (Hash $near) -eq $want) { Copy-Item -LiteralPath $near -Destination $new -Force }
+    if ((Test-Path -LiteralPath $new) -and (Hash $new) -eq $want) { } # it was downloaded while the game was open
+    elseif ((Test-Path -LiteralPath $near) -and (Hash $near) -eq $want) { Copy-Item -LiteralPath $near -Destination $new -Force }
     else {
         if (-not $Hidden) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Host 'Скачиваю книгу, около 50 МБ. Подожди минуту, окно закроется само.' }
         [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
@@ -42,22 +56,18 @@ try {
         try { $web.DownloadFile('https://github.com/mykytacore16/Fargo-Souls-Returnal-2.0-Guide-in-Game/releases/latest/download/FargoGuide.tmod', $new) } finally { $web.Dispose() }
     }
     if ((Hash $new) -ne $want) { Remove-Item -LiteralPath $new; throw 'Файл мода скачался не полностью или прямо сейчас обновляется. Повтори установку через несколько минут.' }
-    while ($true) {
-        try { Move-Item -LiteralPath $new -Destination $target -Force; break }
-        catch { if ((Say 'Пришло обновление мода, но tModLoader сейчас открыт. Закрой игру и нажми «Повторить».' 5 48) -ne 4) { Remove-Item -LiteralPath $new; exit 1 } }
+    try { Move-Item -LiteralPath $new -Destination $target -Force }
+    catch {
+        # the game holds the old file: the new one lies ready and takes its place by itself when the game is closed
+        if ($Wait) { exit 2 }
+        $again = "`$n = 0; do { Start-Sleep 5; & '$($PSCommandPath -replace "'", "''")' -Wait -Hidden -Quiet -Mods '$($Mods -replace "'", "''")' *> `$null; `$n++ } while (`$LASTEXITCODE -eq 2 -and `$n -lt 9000)"
+        Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($again)))
+        if (-not $Hidden) { [void](Say 'Гайд скачан, но tModLoader сейчас открыт. Ничего делать не нужно: мод поставится сам, как только ты закроешь игру.') }
+        exit 0
     }
     $note = "Мод установлен (сборка $($info[1])). Можно запускать tModLoader."
     if ($first) { $note += "`n`nКниге нужен мод Fargo's Souls из Мастерской Steam. В игре она открывается клавишей N." }
-    # the first time the mod is also switched on; later the player's own choice is kept
-    $list = Join-Path $Mods 'enabled.json'
-    $on = if (Test-Path -LiteralPath $list) { Get-Content -LiteralPath $list -Raw -Encoding UTF8 } else { '[]' }
-    if ($first -and $on -notmatch '"FargoGuide"' -and $on -match '^\s*\[[\s\S]*\]\s*$') {
-        $names = @(ConvertFrom-Json $on | ForEach-Object { $_ }) + 'FargoGuide'
-        [IO.File]::WriteAllText($list, (ConvertTo-Json -InputObject $names))
-        $on = '"FargoGuide"'
-        $note += "`n`nМод уже включён. Если игра была открыта, перезапусти её."
-    }
-    if ($on -notmatch '"FargoGuide"') { $note += "`n`nВключи мод в игре: «Мастерская» → «Управление модами»." }
+    if (Enable) { $note += "`n`nМод уже включён, в игре ничего нажимать не нужно." }
     if ($canPull -and -not $Hidden) { $note += "`n`nДальше обновления ставятся сами: в GitHub Desktop нажми «Fetch origin», потом «Pull origin»." }
     [void](Say $note)
 } catch { if ($new) { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue }; [void](Say "Не получилось установить мод.`n`n$($_.Exception.Message)" 0 16); exit 1 }

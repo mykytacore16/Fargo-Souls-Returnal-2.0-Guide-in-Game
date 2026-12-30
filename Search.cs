@@ -241,14 +241,13 @@ internal static class Search
 	{
 		Book.Crisp(() =>
 		{
-			Book.Nine("Board", X + 3, y + 4, FieldW, FieldH, Color.Black * .28f);
-			Book.Nine("Board", X, y, FieldW, FieldH, Color.Lerp(new Color(236, 228, 220), Color.White, lift));
-			Book.Nine("Sheet", X + 40, y + 6, FieldW - 48, FieldH - 12, Color.White, 6);
-			if (Active || over && !overCross)
-				Book.Nine("Frame", X, y, FieldW, FieldH, Color.White * (Active ? 1 : .6f), 8);
-			Book.Img(Book.Tex("Lens"), X + 10, y + 8, 22, 22, Color.White);
+			Book.Tongue("Pill", X + 2, y + 3, FieldW, FieldH, Color.Black * .28f);
+			if (Active)
+				Book.Tongue("Pill", X - 3, y - 3, FieldW + 6, FieldH + 6, new Color(255, 214, 92));
+			Book.Tongue("Pill", X, y, FieldW, FieldH, Color.Lerp(new Color(226, 204, 172), new Color(255, 242, 216), lift));
+			Book.Img(Book.Tex("Lens"), X + 14, y + 8, 22, 22, Color.White);
 			if (text.Length > 0)
-				Book.Img(Book.Tex("Cross"), X + FieldW - 29, y + FieldH / 2 - 8, 16, 16, Color.White * (overCross ? 1 : .75f));
+				Book.Img(Book.Tex("Cross"), X + FieldW - 33, y + FieldH / 2 - 8, 16, 16, Color.White * (overCross ? 1 : .75f));
 		});
 		float left = X + 50, room = FieldW - 50 - (text.Length > 0 ? 40 : 18), s = .92f;
 		string t = text;
