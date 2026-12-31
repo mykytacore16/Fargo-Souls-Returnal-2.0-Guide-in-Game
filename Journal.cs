@@ -467,7 +467,7 @@ internal static partial class Pages
 	{
 		Start(c.k);
 		if (Book.Open)
-			GuidePlayer.Local.Mark("open:" + c.k);
+			GuidePlayer.Local.Read(c.k);
 		string cls = Book.Class;
 		var main = c.b.FirstOrDefault(b => !b.Mini);
 		// the Dragon Snatcher is described once, in the chapter of this world's evil

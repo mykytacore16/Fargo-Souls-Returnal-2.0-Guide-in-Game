@@ -310,7 +310,7 @@ internal class Milestone : Block
 			Book.Thing(parts[i], x + box + 9 + i % per * (Bit + 4), py + i / per * (Bit + 3), Bit, Bit);
 		Book.Icon(c, x + box / 2, y + box / 2, box);
 		if (GuideData.Chapters[c].ev < 2 && Progress.Done(GuideData.Chapters[c]))
-			Book.Img(Book.Tex("Check"), x + box - 15, y + box - 15, 20, 16, Color.White);
+			Book.Over(() => Book.Medal("Done", x + box - 5, y + box - 6, Color.White));
 		float tx = x + box + 10, nw = Book.Width(name, s);
 		Book.Text(name, tx, y - 1, s, on ? Book.Red : Side ? Book.Accent : Book.Ink);
 		if (on)

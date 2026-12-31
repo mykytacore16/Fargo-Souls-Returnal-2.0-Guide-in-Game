@@ -209,6 +209,15 @@ internal static partial class Book
 
 	public static void Thing(int type, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0) => Thing(new[] { type }, x, y, w, h, stack, note, tick, max, sit, same);
 
+	/// <summary>A sign with its ring around a point, in whole dots of the screen.</summary>
+	internal static void Medal(string name, float cx, float cy, Color c)
+	{
+		var t = Tex(name);
+		float ui = Main.UIScale, s = Math.Max(1, MathF.Round(1.45f * K * ui)) / 2;
+		var at = P(cx, cy) * ui - t.Size() * s / 2;
+		Sb.Draw(t, new Vector2(MathF.Round(at.X), MathF.Round(at.Y)) / ui, null, c * Alpha, 0, Vector2.Zero, s / ui, SpriteEffects.None, 0);
+	}
+
 	/// <summary>Green tick: you have it. Golden tick: you had it. Hammer: everything for it is in your bags.</summary>
 	private static void Tick(IReadOnlyList<int> types, float x, float y)
 	{
@@ -224,7 +233,7 @@ internal static partial class Book
 			if (g == Got.Craftable)
 				Img(Tex("Hammer"), x - 2, y - 2, 23, 23, Color.White);
 			else
-				Img(Tex("Check"), x, y, 23, 18.4f, g == Got.Now ? Color.White : new Color(255, 214, 120));
+				Medal("Done", x + 11, y + 9, g == Got.Now ? Color.White : new Color(255, 206, 96));
 			(Alpha, Th, Pivot) = (a0, t0, p0);
 		});
 	}

@@ -97,7 +97,7 @@ internal static partial class Book
 		beaten = GuideData.Chapters.Count(Progress.Done);
 		Collected.Reset();
 		if (Card == 0 && Chapter >= 0)
-			GuidePlayer.Local.Mark("open:" + GuideData.Chapters[Chapter].k);
+			GuidePlayer.Local.Read(GuideData.Chapters[Chapter].k);
 		if (fresh)
 		{
 			fresh = false;
@@ -262,7 +262,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Fold", "Cover", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Cover", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -696,7 +696,7 @@ internal static partial class Book
 			{
 				Flap("TabUp", x, y, w, 68, Color.Lerp(on ? new Color(255, 196, 214) : new Color(222, 200, 180), Color.White, h ? .35f : 0), on);
 			});
-			Drawn(Classes[i] ?? "all", x + w / 2, y + 24, on || h ? 42 : 37, Color.White);
+			Drawn(Classes[i] ?? "all", x + w / 2, y + 24, on || h ? 35 : 32, Color.White);
 			if (!h)
 				continue;
 			HoverText = FargoGuide.T("Class" + (Classes[i] ?? "all"));
@@ -729,12 +729,12 @@ internal static partial class Book
 		O = new Vector2(Math.Clamp(Main.screenWidth + b.X, 0, Main.screenWidth - t.Width), Math.Clamp(Main.screenHeight + b.Y, 0, Main.screenHeight - t.Height));
 		Mouse = !PlayerInput.IgnoreMouseInterface;
 		bool h = In(-2, -2, t.Width + 4, t.Height + 4);
-		bool news = false;
-		for (int i = 0; i < GuideData.Chapters.Count; i++)
-			news |= Progress.Unlocked(i) && !GuidePlayer.Local.Seen("open:" + GuideData.Chapters[i].k);
+		bool news = Hints.Urgent;
 		if (h || dragging || news)
 			Img(Tex("ButtonGlow"), -2, -2, t.Width + 4, t.Height + 4, h || dragging ? Color.Goldenrod : Color.Lerp(new Color(255, 110, 160), Color.White, .5f + .5f * MathF.Sin(Main.GlobalTimeWrappedHourly * 4)));
 		Img(t, 0, 0, t.Width, t.Height, Color.White * (h ? 1 : .86f));
+		if (news)
+			Crisp(() => Medal("Hint", t.Width - 4, 5, Color.White));
 		if (h || dragging)
 		{
 			Main.LocalPlayer.mouseInterface = true;

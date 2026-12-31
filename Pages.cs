@@ -937,7 +937,13 @@ internal class ContentsLine : Block
 		for (float q = a; q < b; q += 9)
 			Book.Img(Book.Tex("Pixel"), q, y + 23, 3, 2, Book.Faded * .45f);
 		if (done && open)
-			Book.Img(Book.Tex("Check"), x + 406, y + 8, 24, 19, Color.White);
+			Book.Medal("Done", x + 418, y + 17, Color.White);
+		else if (open && Hints.Why(c) is { } why)
+		{
+			Book.Medal("Hint", x + 418, y + 17, Color.White);
+			if (h)
+				Book.HoverText = FargoGuide.T(why);
+		}
 		if (h && Book.Clicked())
 			Book.Go(c);
 	}

@@ -380,10 +380,11 @@ internal static class Progress
 		return Math.Min(top, GuideData.Bosses - 1);
 	}
 
-	public static bool Unlocked(int i)
+	public static bool Unlocked(int i) => GuideConfig.Instance.ShowAllChapters || Reached(i);
+
+	/// <summary>The player has come so far, whatever the settings show.</summary>
+	public static bool Reached(int i)
 	{
-		if (GuideConfig.Instance.ShowAllChapters)
-			return true;
 		if (i < GuideData.Bosses)
 			return i <= Top();
 		if (i >= GuideData.Souls)

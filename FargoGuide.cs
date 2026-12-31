@@ -76,12 +76,19 @@ public class GuidePlayer : ModPlayer
 {
 	internal HashSet<string> seen = new();
 	private int timer;
-	private int lastTop = -1;
 
 	internal static string Key(string k) => Main.worldID + ":" + k;
 	internal static GuidePlayer Local => Main.LocalPlayer.GetModPlayer<GuidePlayer>();
 	internal bool Seen(string k) => seen.Contains(Key(k));
 	internal void Mark(string k) => seen.Add(Key(k));
+	/// <summary>A chapter was opened. In Hardmode some of them have new advice, that is remembered apart.</summary>
+	internal void Read(string k)
+	{
+		Mark("open:" + k);
+		if (Main.hardMode)
+			Mark("hard:" + k);
+		Hints.Forget();
+	}
 
 	public override void Initialize() => seen = new HashSet<string>();
 	public override void SaveData(TagCompound tag) => tag["seen"] = new List<string>(seen);
@@ -92,7 +99,9 @@ public class GuidePlayer : ModPlayer
 		Book.Reset();
 		Collected.Reset();
 		ChecklistLink.Forget();
-		lastTop = -1;
+		Herald.Forget();
+		Hints.Settle(this);
+		Hints.Forget();
 		// what was beaten before the book appeared is simply shown, without an animation for each boss
 		if (!Seen("met"))
 		{
@@ -132,11 +141,7 @@ public class GuidePlayer : ModPlayer
 		if (++timer < 60)
 			return;
 		timer = 0;
-		int top = Progress.Top();
-		if (lastTop >= 0 && top > lastTop && !GuideConfig.Instance.ShowAllChapters)
-			for (int i = lastTop + 1; i <= top; i++)
-				Main.NewText(FargoGuide.T("NewChapter", GuideData.Chapters[i].Name), new Color(255, 150, 190));
-		lastTop = top;
+		Herald.Look();
 	}
 }
 

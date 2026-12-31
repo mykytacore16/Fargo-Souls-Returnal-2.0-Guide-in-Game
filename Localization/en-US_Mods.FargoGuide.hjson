@@ -71,8 +71,17 @@ UI: {
 	SubTitle: One chapter for every boss
 	Button: Guide
 	CoverName: Guide
+	HintBoss: The next boss. Read this before the fight.
+	HintEvent: You need this event and have not read about it yet.
+	HintBook: You have not read this yet. It helps you right now.
+	HintHard: Hardmode has begun, there is new advice here.
+	HintInside: A chapter inside is worth reading.
 	Contents: Contents
-	NewChapter: A new chapter opened in the Fargo book: {0}
+	NewChapter: New in the Guide: {0}.
+	NewMore: "{0} and {1} more"
+	NewHard: Hardmode has begun, the Guide has new advice.
+	NewAlso: New chapters: {0}.
+	NewKey: Press {0} to read.
 	HadBefore: You had it before
 	Stamp: ETERNITY
 	Damage: "{0} damage"

@@ -28,7 +28,7 @@ internal static partial class Book
 	/// <summary>How far the list sticks out of the book. On a narrow screen only the icons are left.</summary>
 	private static float MenuWidth => Math.Max(Slim, FullWidth);
 	/// <summary>Only the icons look out until the mouse comes.</summary>
-	private const float Slim = 36;
+	private const float Slim = 48;
 	/// <summary>0: only icons, 1: the whole list is out.</summary>
 	private static float unrolled;
 	private static bool Roomy => FullWidth > 120;
@@ -95,7 +95,9 @@ internal static partial class Book
 		listH = 0;
 		for (int g = 0; g < groups.Length; g++)
 		{
-			Header(g, y, w, lists[g].Count > 0);
+			float gone = g == unfolded ? scrollTo : 0;
+			bool Shown(int n) => g == unfolded && n * RowH >= gone - 1 && (n + 1) * RowH <= gone + room + 1;
+			Header(g, y, w, lists[g].Count > 0, Enumerable.Range(0, lists[g].Count).Any(n => !Shown(n) && Hints.Why(lists[g][n]) != null));
 			y += HeadH;
 			if (tall[g] <= 0)
 				continue;
@@ -143,28 +145,39 @@ internal static partial class Book
 		return true;
 	}
 
-	private const float IconAt = 12, NameAt = 33;
+	private const float IconAt = 16, NameAt = 38;
 	/// <summary>A name comes into sight as soon as its tongue is long enough for it.</summary>
 	private static float Fits(float w, float need) => Math.Clamp((w - need) / 14 + 1, 0, 1);
 
 	private static Color Band(int g) => g switch { 0 => new(186, 216, 140), 1 => new(240, 166, 198), 2 => new(142, 214, 206), 3 => new(196, 172, 240), _ => new(246, 204, 118) };
 
-	private static void Header(int g, float y, float w, bool any)
+	/// <summary>A green sign: this is worth reading and has not been read.</summary>
+	private static void Badge(float cx, float cy)
+	{
+		// it lies above the picture
+		Flush();
+		Crisp(() => Medal("Hint", cx, cy, Color.White));
+	}
+
+	/// <param name="inside">Something in this list is worth reading, but it cannot be seen now.</param>
+	private static void Header(int g, float y, float w, bool any, bool inside)
 	{
 		bool h = In(W - 4, y, w + 4, HeadH), on = unfolded == g;
 		var band = Color.Lerp(Band(g), h && any ? Color.White : new Color(90, 60, 60), any ? h ? .28f : 0 : .45f);
 		float mid = y + HeadC * U / 2;
 		Crisp(() => Flap("TabLong", W - 22, y, w + 22, HeadC * U, band, false));
-		Symbol("menu_" + groups[g], W + IconAt, mid, 30, any ? null : Color.Black * .55f);
+		Symbol("menu_" + groups[g], W + IconAt + 1, mid, 26, any ? null : Color.Black * .55f);
 		if (Roomy && unrolled > 0)
 		{
 			string s = FargoGuide.T("Menu_" + groups[g]);
-			float room = MenuWidth - 74, sc = Math.Min(.97f, .97f * room / Width(s, .97f));
+			float room = MenuWidth - 79, sc = Math.Min(.97f, .97f * room / Width(s, .97f));
 			Text(s, W + NameAt, mid - 10.4f * sc, sc, (any ? Ink : Ink * .6f) * Fits(w, NameAt + Width(s, sc) + 30));
 			// the arrow stands in the centre of the round end
 			Crisp(() => Folder(fold[g], W + w - HeadC * U / 2, mid, (any ? 1 : .5f) * Fits(w, NameAt + 30)));
 		}
 		Flush();
+		if (inside)
+			Badge(W + IconAt + 18, mid - 11);
 		if (!h)
 			return;
 		// the names are written on the tongues, a hint is needed only where they are not or where nothing happens
@@ -172,6 +185,8 @@ internal static partial class Book
 			HoverText = FargoGuide.T("Menu_" + groups[g]);
 		if (!any)
 			HoverText = FargoGuide.T("MenuLocked");
+		else if (inside)
+			HoverText = FargoGuide.T("HintInside");
 		if (!any || !Clicked())
 			return;
 		unfolded = on ? -1 : g;
@@ -183,30 +198,36 @@ internal static partial class Book
 	{
 		var ch = GuideData.Chapters[c];
 		bool cur = Card == 0 && c == Chapter, h = active && In(W - 4, Math.Max(y, from), w + 4, Math.Min(y + RowH, to) - Math.Max(y, from)) && !In(W + w - 16, from, 18, extra > 1 && unrolled > .5f ? to - from : 0);
-		bool done = ch.ev < 2 && Progress.Done(ch) && ch.k != "start" && ch.k != "hm", ev = ch.ev == 1, news = !GuidePlayer.Local.Seen("open:" + ch.k);
+		bool done = ch.ev < 2 && Progress.Done(ch) && ch.k != "start" && ch.k != "hm", ev = ch.ev == 1;
+		string why = Hints.Why(c);
 		// the tongue has the colour of its chapter, the one under the mouse and the open one are lighter
 		var col = Color.Lerp(Tint(ch.k), new Color(255, 250, 238), cur ? .66f : h ? .46f : .26f);
 		// events stand a little to the right under the boss that opens them
-		float ox = ev ? 15 * unrolled : 0, x = ev ? W - 8 + 14 * unrolled : W - 22, end = W + w - (extra > 1 ? MathHelper.Lerp(2, 8, unrolled) : 2 + unrolled) * U, wide = end - x, tall = ItemC * U, mid = y + tall / 2;
+		float ox = ev ? 3 + 12 * unrolled : 0, x = ev ? W - 5 + 11 * unrolled : W - 22, end = W + w - (extra > 1 ? MathHelper.Lerp(2, 8, unrolled) : 2 + unrolled) * U, wide = end - x, tall = ItemC * U, mid = y + tall / 2;
 		Crisp(() =>
 		{
 			Flap(ev ? "Pill" : "Tab", x, y, wide, tall, col, false);
-			if (news)
-				Tongue(ev ? "Pill" : "Tab", x, y, wide, tall, Color.White * (.22f + .18f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)));
 		});
-		Icon(c, W + IconAt - 1 + ox, mid, cur || h ? 28 : 26);
+		Icon(c, W + IconAt - 1 + ox, mid, cur || h ? 25 : 23);
 		if (Roomy && unrolled > 0)
 		{
-			float room = MenuWidth - 60 - ox - (done ? 22 : 0), big = ev ? .84f : .90f, s = Math.Min(big, big * room / Width(ch.Name, big));
+			float room = MenuWidth - 65 - ox - (done || why != null ? 24 : 0), big = ev ? .84f : .90f, s = Math.Min(big, big * room / Width(ch.Name, big));
 			// what nobody has to do is written paler
 			Text(ch.Name, W + NameAt + ox, mid - 10.4f * s, s, (cur ? Red : ev && RoadMap.Need(ch.k) == "free" ? Ink * .72f : Ink) * Fits(w, NameAt + ox + Width(ch.Name, s) + 18));
 			if (done && unrolled > .9f)
-				Crisp(() => Piece("Check", end - 9 * U, mid, Color.White));
+			{
+				Flush();
+				Crisp(() => Medal("Done", end - 16, mid, Color.White));
+			}
 		}
+		if (why != null)
+			Badge(MathHelper.Lerp(W + IconAt + ox + 16, end - 16, unrolled), mid - 9 * (1 - unrolled));
 		string need = ev ? RoadMap.Need(ch.k) : null;
 		if (!h)
 			return;
 		HoverText = !Roomy ? ch.Name : need != null ? FargoGuide.T("NeedTip_" + need) : null;
+		if (why != null)
+			HoverText = (HoverText == null ? "" : HoverText + "\n") + FargoGuide.T(why);
 		if (Clicked())
 			Go(c);
 	}
