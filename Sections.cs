@@ -183,19 +183,16 @@ internal static partial class Book
 		{
 			Crisp(() =>
 			{
-				// the open one hangs a little lower and is drawn last
-				for (int turn = 0; turn < 2; turn++)
-					for (int i = 0; i < flaps.Count; i++)
-					{
-						bool here = Here(i);
-						float x = x0 + flaps[i].x - bar;
-						if (here != (turn == 1) || x > x0 + BarW || x + flaps[i].w < x0)
-							continue;
-						Flap("TabDown", x, BarTop, flaps[i].w, low - BarTop + (here ? 2 * u : i == over ? u : 0), Color.Lerp(tint, new Color(255, 250, 238), here ? .62f : i == over ? .46f : .10f), here);
-					}
+				// all are equally long: the one that is read is only lighter
+				for (int i = 0; i < flaps.Count; i++)
+				{
+					float x = x0 + flaps[i].x - bar;
+					if (x <= x0 + BarW && x + flaps[i].w >= x0)
+						Flap("TabDown", x, BarTop, flaps[i].w, low - BarTop, Color.Lerp(tint, new Color(255, 250, 238), Here(i) ? .72f : i == over ? .42f : .10f), false);
+				}
 			});
 			for (int i = 0; i < flaps.Count; i++)
-				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, barS)) / 2, mid - 11 * barS + (Here(i) ? u : i == over ? u / 2 : 0), barS, Here(i) || i == over ? Red : Ink);
+				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, barS)) / 2, mid - 11 * barS, barS, Here(i) || i == over ? Red : Ink);
 		});
 		if (BarScrolls)
 		{
