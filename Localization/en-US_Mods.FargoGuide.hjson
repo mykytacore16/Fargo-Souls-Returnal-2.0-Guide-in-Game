@@ -142,7 +142,7 @@ UI: {
 	Since: Available from chapter: {0}
 	EternityOnly: Eternity Mode only
 	HowTo: How to use it
-	HowToText: Turn pages with the arrows or the mouse wheel. Lists of bosses, events and souls are on the right, preparation and creatures on the left, search and classes at the top. Click any item, creature or place and the book opens its page. Right click an item for its recipe in Recipe Browser, right click an empty place to go back.
+	HowToText: The arrows and the mouse wheel turn pages. Lists of bosses, events and souls are on the right, preparation and creatures on the left, search and classes at the top. The tab of a class opens its gear at once. Click any item, creature or place and the book opens its page. Right click an item for its recipe in Recipe Browser, right click an empty place to go back.
 	ShowAll: Open all chapters at once
 	OtherFigure: Click: another view
 	Classall: All classes

@@ -17,6 +17,10 @@ internal class Bit
 	public int Item => i == null ? 0 : GuideData.Item(i);
 	public int Npc => n.ValueKind == System.Text.Json.JsonValueKind.Number ? n.GetInt32() : n.ValueKind == System.Text.Json.JsonValueKind.String && ModContent.TryFind(n.GetString(), out ModNPC m) ? m.Type : 0;
 	public string Text => Lesson.In(t);
+	/// <summary>1: about the spoils or about what comes after the victory, it has no place on the pages that prepare for the fight.</summary>
+	public int a;
+	/// <summary>Nobody needs notes about the weapons of another class.</summary>
+	public bool Suits(string cls) => cls == null || Item <= 0 || Kinds.Of(Item) is not ("melee" or "ranged" or "magic" or "summon") || Kinds.Of(Item) == cls;
 }
 
 /// <summary>Fact in a free corner of the page.</summary>

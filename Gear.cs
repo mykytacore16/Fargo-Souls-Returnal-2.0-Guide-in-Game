@@ -137,6 +137,18 @@ internal static partial class Pages
 	private static readonly float[] cards = { 300, 326, 360, 430 }, picks = { 196, 208, 224, 250, 290 };
 
 	/// <summary>Everything worth wearing and holding before this fight. Fargo things go first, the rest is what the official wiki advises for this stage.</summary>
+	/// <summary>The page where the gear of the chosen class begins: what to wear, or else the first armor or weapons.</summary>
+	internal static int Outfit(List<Page> l)
+	{
+		int at = l.FindIndex(p => p.Blocks.Any(q => q.b is Wear));
+		if (at < 0)
+		{
+			var heads = new[] { "ArmorChoice", "EvWeapons" }.Select(q => FargoGuide.T(q)).ToHashSet();
+			at = l.FindIndex(p => p.Blocks.Any(q => q.b is Titled t && t.Section != null && heads.Contains(t.Section)));
+		}
+		return Math.Max(0, at);
+	}
+
 	private static void Gear(Chapter c, string cls)
 	{
 		Armor(c, cls);

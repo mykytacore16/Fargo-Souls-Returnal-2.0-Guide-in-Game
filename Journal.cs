@@ -51,7 +51,9 @@ internal static partial class Pages
 		// who is described in the chapter is not photographed once more
 		var foes = GuideData.Chapters.Find(c => c.k == k)?.foes;
 		mobs = Art.Of(k).m.Select(m => m.n).Where(n => Progress.ChapterOf(n) == null && foes?.Any(f => f.npc == n) != true).ToList();
-		facts = GuideData.Chapters.Find(c => c.k == k)?.facts?.ToList() ?? new();
+		facts = GuideData.Chapters.Find(c => c.k == k)?.facts?.Where(q => q.Suits(Book.Class)).ToList() ?? new();
+		spoils = 999;
+		when.Clear();
 		fill = true;
 		about = new();
 		scrawl = k;
@@ -377,6 +379,7 @@ internal static partial class Pages
 		if (head != null)
 		{
 			Head(head, w => new Chest(w), 104, 118, 130);
+			spoils = pages.Count - 1;
 			from = last + new Vector2(pages[^1].Blocks[^1].b.W, pages[^1].Blocks[^1].b.H) / 2;
 		}
 		Notes(notes, null, from);
@@ -492,6 +495,7 @@ internal static partial class Pages
 			}
 			Fight(c);
 			Gear(c, cls);
+			spoils = pages.Count - 1;
 			foreach (var b in c.b)
 				Mini(b, null);
 			Rest(c, new());

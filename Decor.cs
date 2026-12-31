@@ -116,6 +116,11 @@ internal static partial class Pages
 	private static HashSet<string> seen = new();
 	private static List<string> left = new();
 	private static List<Bit> facts = new();
+	/// <summary>The page where the spoils of the boss begin.</summary>
+	private static int spoils;
+	/// <summary>On which spread a drawing was used, and which one is being decorated.</summary>
+	private static readonly Dictionary<string, int> when = new();
+	private static int turnOf;
 	/// <summary>Drawings on the subject of the chapter.</summary>
 	private static List<string> theme0 = new();
 	private static List<int> mobs = new();
@@ -158,6 +163,7 @@ internal static partial class Pages
 		for (; waiting <= spread && waiting * 2 < pages.Count && most > 0; waiting++, most--)
 		{
 			int s = waiting * 2;
+			turnOf = waiting;
 			var both = Enumerable.Range(s, Math.Min(2, pages.Count - s)).Where(i => i > 0 || pages[0].Blocks.Count > 0).OrderByDescending(i => pages[i].Sheet.Map().Share).ToList();
 			var here = new HashSet<string>();
 			for (int i = 0; i < both.Count; i++)
@@ -204,7 +210,12 @@ internal static partial class Pages
 				if (b == null && facts.Count > 0)
 				{
 					float w = Math.Min(hw, hw > 260 ? 230 : 250);
-					int i = facts.FindIndex(q => new Fact(q, 0, w) is var f && f.H <= hh && f.W <= hw);
+					// what drops from the boss is told only where its spoils are, there it goes first
+					bool late = pages.IndexOf(page) >= spoils;
+					bool Room(Bit q) => new Fact(q, 0, w) is var f && f.H <= hh && f.W <= hw;
+					int i = late ? facts.FindIndex(q => q.a > 0 && Room(q)) : -1;
+					if (i < 0)
+						i = facts.FindIndex(q => q.a == 0 && Room(q));
 					if (i >= 0)
 					{
 						b = new Fact(facts[i], rng.Next(100), w);
@@ -247,6 +258,9 @@ internal static partial class Pages
 			if (Math.Min(hw, hh) < 168 || hw * hh < 43000 || !Draw(Math.Min(hw, hh) * R(.62f, .84f), 92))
 				break;
 		}
+		// no roomy page is left without anything drawn, whatever the dice said
+		if (drawn.Count == 0 && share > .32f && !Draw(R(130, 200), 60) && groups == 0)
+			groups = 1;
 		for (int i = 0; i < groups; i++)
 			Bunch();
 		Leftovers();
@@ -266,6 +280,7 @@ internal static partial class Pages
 					b.Topic = topic;
 					b.Pale = topic == null;
 					seen.Add(name);
+					when[name] = turnOf;
 					spread.Add(Nature.Family(name));
 					kin[Nature.Family(name)] = kin.GetValueOrDefault(Nature.Family(name)) + 1;
 					page.Blocks.Add((b, at.X, at.Y));
@@ -376,13 +391,14 @@ internal static partial class Pages
 
 	/// <summary>
 	/// A drawing for this page: of a real thing that is mentioned right here, a trout next to the trout,
-	/// then the boss itself, then things of the same kind, then the subject of the chapter. No drawing twice in one chapter.
+	/// then the boss itself, then things of the same kind, then the subject of the chapter. In a long chapter the subjects run out, then things of the class help, and after them drawings that were seen many pages ago.
 	/// </summary>
 	private static string Choose(HashSet<int> here, HashSet<string> spread, int skip)
 	{
 		bool Fits(string n, int most) => !seen.Contains(n) && Art.Has(n) && !spread.Contains(Nature.Family(n)) && kin.GetValueOrDefault(Nature.Family(n)) < most;
 		var real = Art.Real.Where(q => q.Value.Overlaps(here) && Fits(q.Key, 3)).Select(q => q.Key).ToList();
-		foreach (var list in new[] { real, left.Where(n => !seen.Contains(n)).ToList(), theme0.Where(n => Fits(n, 2)).ToList(), kinds ? topics.Where(n => Fits(n, 1)).ToList() : new() })
+		foreach (var list in new[] { real, left.Where(n => !seen.Contains(n)).ToList(), theme0.Where(n => Fits(n, 2)).ToList(), kinds ? topics.Where(n => Fits(n, 1)).ToList() : new(),
+			kinds && Book.Class != null ? Art.Topic(Book.Class).Where(n => Fits(n, 4)).ToList() : new(), kinds ? when.Where(q => turnOf - q.Value > 4 && !spread.Contains(Nature.Family(q.Key))).OrderBy(q => q.Value).Select(q => q.Key).ToList() : new() })
 		{
 			if (skip < list.Count)
 				return list == real ? list[rng.Next(list.Count)] : list[skip];

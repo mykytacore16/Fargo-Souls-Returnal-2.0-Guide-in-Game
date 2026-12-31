@@ -222,6 +222,57 @@ internal static partial class Book
 			Go(Neighbour(-1), -1, -1);
 	}
 
+	private static int rolled;
+	private static uint rolledAt;
+	/// <summary>One notch of the wheel is one page, and the wheel never leaves the chapter: other chapters are opened by the lists, the arrows and the keys.</summary>
+	private static void Roll(int wheel)
+	{
+		// a touchpad sends a notch in many small parts
+		if (rolled * wheel < 0 || Main.GameUpdateCount - rolledAt > 30)
+			rolled = 0;
+		rolledAt = Main.GameUpdateCount;
+		rolled += wheel;
+		if (Math.Abs(rolled) < 120)
+			return;
+		int d = rolled < 0 ? 1 : -1;
+		rolled = 0;
+		if (Spread + d < 0 || Spread + d >= Spreads)
+			return;
+		if (turn < 1)
+		{
+			queue = d;
+			return;
+		}
+		queue = 0;
+		Turn(d);
+	}
+
+	/// <summary>Another class: the book opens at once where the gear of this class begins, all classes are read from the first page.</summary>
+	private static void Choose(int i)
+	{
+		bool same = Classes[i] == Class;
+		if (Card != 0)
+		{
+			Class = Classes[i];
+			built = null;
+			return;
+		}
+		int to = same ? Kit(i) : -1;
+		if (to == Spread)
+			return;
+		Flip(same ? to > Spread ? 1 : -1 : i > Array.IndexOf(Classes, Class) ? 1 : -1, 2);
+		Class = Classes[i];
+		if (!same)
+		{
+			built = null;
+			Build();
+			to = Kit(i);
+		}
+		Spread = to;
+	}
+
+	private static int Kit(int i) => i == 0 ? 0 : Math.Clamp(Pages.Outfit(pages) / 2, 0, Spreads - 1);
+
 	/// <summary>Next or previous open chapter in the order of the menu, -1 if there is none.</summary>
 	private static int Neighbour(int d)
 	{
@@ -514,7 +565,7 @@ internal static partial class Book
 			PlayerInput.LockVanillaMouseScroll("FargoGuide/Book");
 			int wheel = PlayerInput.ScrollWheelDeltaForUI;
 			if (wheel != 0 && !BarWheel(wheel) && !MenuWheel(wheel))
-				Turn(wheel < 0 ? 1 : -1);
+				Roll(wheel);
 		}
 		if (!Main.drawingPlayerChat && !Main.editSign && !Main.editChest && !Search.Active)
 		{
@@ -685,14 +736,7 @@ internal static partial class Book
 			if (Clicked())
 			{
 				SoundEngine.PlaySound(SoundID.MenuTick);
-				// every class has its own way through the chapter, so it is read from the first page
-				if (Card == 0 && (!on || Spread > 0))
-				{
-					Flip(i > Array.IndexOf(Classes, Class) ? 1 : -1, 2);
-					Spread = 0;
-				}
-				Class = Classes[i];
-				built = null;
+				Choose(i);
 			}
 		}
 	}
