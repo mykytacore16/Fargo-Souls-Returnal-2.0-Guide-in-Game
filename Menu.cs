@@ -38,7 +38,7 @@ internal static partial class Book
 				unfolded = at;
 			else if (unfolded == -2)
 				unfolded = GroupOf(CurrentChapter());
-			if (openAnim < .2f)
+			if (opening < 1)
 				for (int g = 0; g < fold.Length; g++)
 					fold[g] = g == unfolded ? 1 : 0;
 		}
@@ -137,9 +137,9 @@ internal static partial class Book
 		{
 			string s = FargoGuide.T("Menu_" + groups[g]);
 			float room = w - 86, sc = Math.Min(.97f, .97f * room / Width(s, .97f));
-			Text(s, W + 44, mid - 11.2f * sc, sc, any ? Ink : Ink * .6f);
+			Text(s, W + 44, mid - 10.4f * sc, sc, any ? Ink : Ink * .6f);
 			// the arrow stands in the centre of the round end
-			Crisp(() => Folder(fold[g], W + w - HeadC * U / 2, mid, any ? Ink : Ink * .5f));
+			Crisp(() => Folder(fold[g], W + w - HeadC * U / 2, mid, any ? 1 : .5f));
 		}
 		Flush();
 		if (!h)
@@ -158,12 +158,12 @@ internal static partial class Book
 		bool cur = Card == 0 && c == Chapter, h = active && In(W - 4, Math.Max(y, from), w + 4, Math.Min(y + RowH, to) - Math.Max(y, from)) && !In(W + w - 16, from, 18, extra > 1 ? to - from : 0);
 		bool done = ch.ev < 2 && Progress.Done(ch) && ch.k != "start" && ch.k != "hm", ev = ch.ev == 1, news = !GuidePlayer.Local.Seen("open:" + ch.k);
 		// the tongue has the colour of its chapter, the one under the mouse and the open one are lighter
-		var col = Color.Lerp(Tint(ch.k), new Color(255, 250, 238), cur ? .56f : h ? .46f : .26f);
+		var col = Color.Lerp(Tint(ch.k), new Color(255, 250, 238), cur ? .66f : h ? .46f : .26f);
 		// events stand a little to the right under the boss that opens them
 		float ox = ev ? 15 : 0, x = ev ? W + 6 : W - 22, end = W + w - (extra > 1 ? 8 : 3) * U, wide = end - x, tall = ItemC * U, mid = y + tall / 2;
 		Crisp(() =>
 		{
-			Flap(ev ? "Pill" : "Tab", x, y, wide, tall, col, cur);
+			Flap(ev ? "Pill" : "Tab", x, y, wide, tall, col, false);
 			if (news)
 				Tongue(ev ? "Pill" : "Tab", x, y, wide, tall, Color.White * (.22f + .18f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)));
 		});
@@ -172,7 +172,7 @@ internal static partial class Book
 		{
 			float room = w - 72 - ox - (done ? 22 : 0), big = ev ? .84f : .90f, s = Math.Min(big, big * room / Width(ch.Name, big));
 			// what nobody has to do is written paler
-			Text(ch.Name, W + 44 + ox, mid - 11.2f * s, s, cur ? Red : ev && RoadMap.Need(ch.k) == "free" ? Ink * .72f : Ink);
+			Text(ch.Name, W + 44 + ox, mid - 10.4f * s, s, cur ? Red : ev && RoadMap.Need(ch.k) == "free" ? Ink * .72f : Ink);
 			if (done)
 				Crisp(() => Piece("Check", end - 9 * U, mid, Color.White));
 		}

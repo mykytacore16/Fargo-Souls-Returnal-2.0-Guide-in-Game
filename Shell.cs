@@ -140,7 +140,7 @@ internal static partial class Book
 	/// <summary>Arrow to the next or to the previous page.</summary>
 	private static bool Turner(bool next, string tip)
 	{
-		float cx = next ? 938 : 62, cy = 545;
+		float cx = next ? 941 : 59, cy = 544;
 		bool on = In(cx - 32, cy - 24, 64, 48);
 		ref float l = ref lifted[next ? 1 : 0];
 		Glide(ref l, on ? 1 : 0, .25f);
@@ -189,15 +189,15 @@ internal static partial class Book
 		Crisp(() =>
 		{
 			if (f.Prev)
-				Piece("Turn", 62, 545, Color.White, true);
+				Piece("Turn", 59, 544, Color.White, true);
 			if (f.Next)
-				Piece("Turn", 938, 545, Color.White);
+				Piece("Turn", 941, 544, Color.White);
 		});
 		if (f.Way != null)
 		{
 			float w = WayWidth(f.Way, out float z);
-			Text(f.Way, 88, 535, z, Accent);
-			Under(88, 554, w, Accent * .7f, 1.3f, 5);
+			Text(f.Way, 91, 535, z, Accent);
+			Under(91, 554, w, Accent * .7f, 1.3f, 5);
 		}
 		Text(f.Title, 738 - Width(f.Title, .86f) / 2, 535, .86f, Faded);
 	}
@@ -222,9 +222,9 @@ internal static partial class Book
 		{
 			// the way back is always in sight
 			float w = WayWidth(f.Way, out float z);
-			bool on = In(84, 530, w + 8, 28);
-			Text(f.Way, 88, 535, z, on ? Red : Accent);
-			Under(88, 554, w, on ? Red : Accent * .7f, on ? 2 : 1.3f, 5);
+			bool on = In(87, 530, w + 8, 28);
+			Text(f.Way, 91, 535, z, on ? Red : Accent);
+			Under(91, 554, w, on ? Red : Accent * .7f, on ? 2 : 1.3f, 5);
 			if (on)
 			{
 				HoverText = FargoGuide.T("Back");

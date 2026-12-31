@@ -259,7 +259,7 @@ internal static class Search
 				t = t[1..];
 		else if (t.Length > 0)
 			s = Math.Min(s, s * room / Math.Max(1, Book.Width(t, s)));
-		Book.Text(t, left, y + FieldH / 2 - 12 * s, s, text.Length > 0 ? Book.Ink : Book.Ink * .55f);
+		Book.Text(t, left, y + FieldH / 2 - 9.8f * s, s, text.Length > 0 ? Book.Ink : Book.Ink * .55f);
 		if (Active && blink++ % 50 < 28)
 		{
 			float at = left + (t.Length > 0 ? Book.Width(t, s) + 3 : 1);

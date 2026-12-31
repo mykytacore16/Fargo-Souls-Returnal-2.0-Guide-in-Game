@@ -36,9 +36,8 @@ internal static partial class Book
 	private static int Card;
 	private static List<Page> pages = new();
 	private static string built;
-	private static float turn = 1, openAnim;
+	private static float turn = 1;
 	private static int turnDir = 1;
-	private static float[] tabX = Array.Empty<float>();
 	private static bool dragging;
 	private static Vector2 dragFrom;
 	private static bool fresh = true;
@@ -91,7 +90,7 @@ internal static partial class Book
 			return;
 		Main.playerInventory = false;
 		ChecklistLink.Close();
-		openAnim = 0;
+		(opening, bound, placed, drawer, waited) = (0, false, false, 0, 0);
 		(turn, queue) = (1, 0);
 		asked = 0;
 		// the pages made in advance are still right if nobody was beaten since then
@@ -263,7 +262,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Fold", "FoldOn", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Fold", "Cover", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -444,7 +443,11 @@ internal static partial class Book
 		Build();
 		Tick();
 		Studio.Pump();
-		openAnim = Math.Min(1, openAnim + .09f * beat);
+		// whoever turns a page at once does not wait for the cover
+		if (turn < 1)
+			opening = 1;
+		if (opening < 1 && bound)
+			opening = Math.Min(1, opening + beat / Unfolding);
 		// the clock of the turn begins when its pictures are ready
 		if (ready2)
 			turn = Math.Min(1, turn + beat * (queue != 0 ? 2.3f : 1) / Frames);
@@ -455,12 +458,24 @@ internal static partial class Book
 			Turn(d);
 		}
 		Ahead();
-		K = Rest * (.94f + .06f * MathF.Sin(openAnim * MathHelper.PiOver2));
-		O = new Vector2(Main.screenWidth - W * K, Main.screenHeight - H * K) / 2 + new Vector2(0, (1 - openAnim) * 26);
-		O = new((int)O.X, (int)O.Y);
-		float a0 = openAnim;
+		K = Rest;
+		O = home = new((int)((Main.screenWidth - W * K) / 2), (int)((Main.screenHeight - H * K) / 2));
+		bool whole = opening >= 1, flat = whole || opening >= Covering;
+		if (!whole && !bound)
+		{
+			// the pictures of the closed book are painted before the next frame
+			placed = true;
+			Main.LocalPlayer.mouseInterface = true;
+			// if they cannot be painted the book simply lies there open
+			if (++waited > 12)
+				opening = 1;
+			return;
+		}
+		// the closed book lies in the middle, while it opens its spine gets there
+		if (!flat)
+			O += new Vector2(-W / 4 * (1 - Turned), 26 * MathF.Pow(1 - Math.Clamp(opening / .14f, 0, 1), 2)) * K;
 
-		Mouse = !PlayerInput.IgnoreMouseInterface && !RecipeLink.MouseOver();
+		Mouse = !PlayerInput.IgnoreMouseInterface && !RecipeLink.MouseOver() && opening > .9f;
 		RecipeType = Main.GameUpdateCount % 10 == 0 ? RecipeLink.Showing() : RecipeType;
 		click = Mouse && Main.mouseLeft && Main.mouseLeftRelease;
 		rclick = Mouse && Main.mouseRight && Main.mouseRightRelease;
@@ -469,21 +484,44 @@ internal static partial class Book
 		lead = 0;
 		leadChapter = -1;
 		Search.Input();
-		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || OverBar || In(908, -46, 58, 50);
+		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || OverBar || OverDrawer || In(908, -46, 58, 50);
 
-		Alpha = a0;
-		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
-		Tabs();
-		ClassTabs();
-		Closer();
-		Flush();
-		Crisp(() =>
+		// its shadow grows with it
+		float open = whole ? 1 : Turned, half = 500 * (1 - Math.Clamp(open * 2 - 1, 0, 1));
+		Alpha = whole ? 1 : Math.Clamp(opening / .10f, 0, 1);
+		Img(Tex("Shadow"), -70 + half, -40, W + 140 - half, H + 110, Color.White * .55f);
+		Alpha = 1;
+		if (flat)
 		{
-			Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White);
-		});
-		Bar();
-		Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
+			Away((1 - Slid(.60f, .36f)) * 110, 0, Drawer);
+			Away((1 - Slid(.58f, .36f)) * -(MenuWidth + 44), 0, Menu);
+			Away(0, (1 - Slid(.64f, .32f)) * 74, () =>
+			{
+				ClassTabs();
+				Closer();
+			});
+			Flush();
+			Away(0, (1 - Slid(.66f, .32f)) * -110, () =>
+			{
+				Crisp(() => Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White));
+				Bar();
+			});
+			if (!whole)
+			{
+				Away(0, (1 - Slid(.62f, .32f)) * 74, Search.Draw);
+				Main.LocalPlayer.mouseInterface = true;
+			}
+			Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
+		}
+		else
+		{
+			Unfold();
+			Main.LocalPlayer.mouseInterface = true;
+			PlayerInput.LockVanillaMouseScroll("FargoGuide/Book");
+			return;
+		}
 
+		const float a0 = 1;
 		Leaves(a0);
 		Alpha = a0;
 		Footer();
@@ -539,7 +577,8 @@ internal static partial class Book
 			Main.mouseLeftRelease = false;
 			Main.mouseRightRelease = false;
 		}
-		Search.Draw();
+		if (whole)
+			Search.Draw();
 	}
 
 	private static bool Flat(string texture, float x, float y, float w, float h, string tip, SpriteEffects fx = SpriteEffects.None)
@@ -612,96 +651,6 @@ internal static partial class Book
 		"ev_eclipse" => new(236, 150, 54), "ev_pumpkin" => new(238, 130, 44), "ev_frost" => new(126, 200, 236), "ev_martian" => new(134, 206, 116), "ev_lunar" => new(146, 124, 214),
 		_ => new(222, 120, 150),
 	};
-
-	private const float TH = 46, TW = 70;
-
-	/// <summary>
-	/// Bosses are in the unfolding lists at the right edge, the contents and the handbook at the left one.
-	/// </summary>
-	private static void Tabs()
-	{
-		var l = GuideData.Chapters;
-		if (tabX.Length != l.Count + 1)
-			tabX = new float[l.Count + 1];
-		Creatures();
-		World();
-		TabAt(-1, 0, 30, In(-TW, 30, TW, TH), Card == 0 && Chapter < 0, 1);
-		for (int i = GuideData.Handbook; i < GuideData.Souls; i++)
-		{
-			if (!Progress.Unlocked(i))
-				continue;
-			float at = TabTop(i - GuideData.Handbook);
-			TabAt(i, 0, at, In(-TW, at, TW, TH * TabSize), Card == 0 && Chapter == i, TabSize);
-		}
-		Menu();
-	}
-
-	private static float beastX;
-	/// <summary>Tab of the encyclopedia of creatures, the last one at the left side.</summary>
-	private static void Creatures()
-	{
-		float at = TabTop(GuideData.Souls - GuideData.Handbook - (Tricks ? 0 : 1));
-		bool cur = Card < 0 || Card >= Wild.Lands && !Lore.Is(Card), hover = In(-TW, at, TW, TH * TabSize);
-		Glide(ref beastX, cur ? 22 : hover ? 13 : 0, .28f);
-		Tab(-2, 0, at, beastX, hover, cur, TabSize);
-		if (!hover)
-			return;
-		HoverText = FargoGuide.T("Creatures");
-		if (Clicked())
-			ShowCard(Wild.Index);
-	}
-
-	private static float loreX;
-	/// <summary>Tab of the articles about how the world works, under the creatures.</summary>
-	private static void World()
-	{
-		float at = TabTop(GuideData.Souls - GuideData.Handbook + (Tricks ? 1 : 0));
-		bool cur = Lore.Is(Card), hover = In(-TW, at, TW, TH * TabSize);
-		Glide(ref loreX, cur ? 22 : hover ? 13 : 0, .28f);
-		Tab(-3, 0, at, loreX, hover, cur, TabSize);
-		if (!hover)
-			return;
-		HoverText = FargoGuide.T("Lore");
-		if (Clicked())
-			ShowCard(Lore.Index);
-	}
-
-	private static bool Tricks => GuideConfig.Instance.ShowTricks || GuideConfig.Instance.ShowAllChapters;
-	/// <summary>Height of a tab at the left side: they stand closer when there is one more of them.</summary>
-	private static float TabTop(int i) => 88 + i * TabStep;
-	private static float TabStep => Math.Min(54, 424f / Math.Max(1, GuideData.Souls - GuideData.Handbook + (Tricks ? 1 : 0)));
-	/// <summary>Many tabs are smaller, so that none covers the next one.</summary>
-	private static float TabSize => Math.Min(1, (TabStep - 2) / TH);
-
-	/// <param name="side">0 left, 1 right, 2 bottom.</param>
-	private static void TabAt(int c, int side, float at, bool hover, bool cur, float size)
-	{
-		ref float tx = ref tabX[c + 1];
-		Glide(ref tx, cur ? 22 : hover ? 13 : 0, .28f);
-		Tab(c, side, at, tx, hover, cur, size);
-		if (!hover)
-			return;
-		HoverText = c < 0 ? FargoGuide.T("Contents") : GuideData.Chapters[c].Name + (Progress.Done(GuideData.Chapters[c]) ? "" : "\n" + FargoGuide.T(c >= GuideData.Bosses ? "NotBeatenEvent" : "NotBeaten"));
-		if (Clicked())
-			Go(c);
-	}
-
-	private static void Tab(int c, int side, float at, float slide, bool hover, bool cur, float size)
-	{
-		// every tongue has the colour of its chapter
-		float h = TH * size, w = TW + slide, x = side == 0 ? 22 - w : W - 22;
-		var col = c == -3 ? new Color(150, 190, 232) : c == -2 ? new Color(168, 210, 134) : c < 0 ? new Color(240, 224, 192) : Color.Lerp(Tint(GuideData.Chapters[c].k), new Color(255, 236, 226), .22f);
-		if (!hover && !cur)
-			col = Color.Lerp(col, new Color(120, 84, 84), .12f);
-		bool news = c >= 0 && !GuidePlayer.Local.Seen("open:" + GuideData.Chapters[c].k);
-		Crisp(() =>
-		{
-			Flap("Tab", x, at, w, h, col, cur, side == 0);
-			if (news)
-				Tongue("Tab", x, at, w, h, Color.White * (.25f + .22f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)), side == 0);
-		});
-		Icon(c, side == 0 ? x + 6 + (w - 26) / 2 : x + 20 + (w - 26) / 2, at + h / 2, (cur || hover ? 40 : 36) * size);
-	}
 
 	/// <summary>Head icon of the chapter. It stays black until the boss is defeated.</summary>
 	public static void Icon(int c, float cx, float cy, float size)

@@ -70,6 +70,7 @@ UI: {
 	Title: Guide
 	SubTitle: One chapter for every boss
 	Button: Guide
+	CoverName: Guide
 	Contents: Contents
 	NewChapter: A new chapter opened in the Fargo book: {0}
 	HadBefore: You had it before

@@ -70,6 +70,7 @@ UI: {
 	Title: Гайд
 	SubTitle: По главе на каждого босса
 	Button: Гайд
+	CoverName: Гайд
 	Contents: Оглавление
 	NewChapter: В книге Fargo открылась новая глава: {0}
 	HadBefore: Уже было у вас

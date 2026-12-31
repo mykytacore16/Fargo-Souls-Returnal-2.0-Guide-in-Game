@@ -44,17 +44,19 @@ internal static partial class Book
 
 	internal static void DropLeaves()
 	{
-		var (a, b, c) = (old, fresh2, paper);
-		(old, fresh2, paper) = (null, null, null);
+		var (a, b, c, f) = (old, fresh2, paper, front);
+		(old, fresh2, paper, front) = (null, null, null, null);
+		bound = false;
 		painted = ready2 = false;
-		if (a != null || c != null)
-			Main.QueueMainThreadAction(() => { a?.Dispose(); b?.Dispose(); c?.Dispose(); });
+		if (a != null || b != null || c != null || f != null)
+			Main.QueueMainThreadAction(() => { a?.Dispose(); b?.Dispose(); c?.Dispose(); f?.Dispose(); });
 	}
 
 	/// <summary>Before anything else of the frame is drawn, the only moment when other pictures may be painted without harm to the screen.</summary>
 	internal static void Prepaint(GameTime _)
 	{
-		if (!Open || turn >= 1 || before.Count == 0 || Main.gameMenu)
+		bool cover = Open && opening < Covering && placed && turn >= 1;
+		if (!Open || !cover && (turn >= 1 || before.Count == 0) || Main.gameMenu)
 			return;
 		var d = Main.graphics.GraphicsDevice;
 		int w = d.PresentationParameters.BackBufferWidth, h = d.PresentationParameters.BackBufferHeight;
@@ -66,12 +68,31 @@ internal static partial class Book
 			painted = false;
 			return new RenderTarget2D(d, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
 		}
-		old = Canvas(old);
+		if (cover)
+			front = Canvas(front);
+		else
+			old = Canvas(old);
 		fresh2 = Canvas(fresh2);
 		var (sb, mouse, alpha, k, o) = (Sb, Mouse, Alpha, K, O);
 		(Sb, Mouse, Alpha, raster) = (Main.spriteBatch, false, 1, null);
+		if (cover)
+			(K, O) = (Rest, home);
 		try
 		{
+			if (cover)
+			{
+				if (!bound)
+				{
+					d.SetRenderTarget(front);
+					d.Clear(Color.Transparent);
+					Sb.Begin(SpriteSortMode.Deferred, null, null, null, null, null, Main.UIScaleMatrix);
+					Front();
+					Sb.End();
+				}
+				Spread2(fresh2, pages, Spread, FootNow());
+				bound = true;
+				return;
+			}
 			if (!painted)
 				Spread2(old, before, beforeSpread, beforeFoot);
 			painted = true;

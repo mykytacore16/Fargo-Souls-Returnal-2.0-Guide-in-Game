@@ -192,7 +192,7 @@ internal static partial class Book
 				}
 			});
 			for (int i = 0; i < flaps.Count; i++)
-				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, barS)) / 2, mid - 11 * barS, barS, Here(i) || i == over ? Red : Ink);
+				Text(sections[i].Short, x0 + flaps[i].x - bar + (flaps[i].w - Width(sections[i].Short, barS)) / 2, mid - 9.6f * barS, barS, Here(i) || i == over ? Red : Ink);
 		});
 		if (BarScrolls)
 		{
@@ -214,7 +214,7 @@ internal static partial class Book
 				Crisp(() =>
 				{
 					Corner("Bend", edge, BarEnd, e == 0);
-					Piece(on ? "TurnOn" : "Turn", centre + (e == 0 ? -1 : 1) * u * ends[e], mid + 1.5f * u, Color.White * Math.Clamp(Out(e) * 3 - 2, 0, 1), e == 0);
+					Piece(on ? "GoldOn" : "Gold", centre + (e == 0 ? -1 : 1) * u * ends[e], mid + 1.5f * u, Color.White * Math.Clamp(Out(e) * 3 - 2, 0, 1), e == 0);
 				});
 				if (on && Clicked())
 				{

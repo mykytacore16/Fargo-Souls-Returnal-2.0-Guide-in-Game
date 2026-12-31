@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using Terraria;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace FargoGuide;
 
@@ -42,9 +44,17 @@ internal static partial class Book
 		return new Quill.Drawn { A = box.X / box.Y, S = second == null ? new[] { S(first) } : new[] { S(first), S(second) } };
 	}
 
-	/// <summary>Sign of an unfolding list. It turns down while the list opens.</summary>
+	/// <summary>Sign of an unfolding list. It turns a quarter round while the list opens, dot by dot.</summary>
 	/// <param name="open">0 closed, 1 open.</param>
-	private static void Folder(float open, float cx, float cy, Color c) => Piece(open > .5f ? "FoldOn" : "Fold", cx, cy, c);
+	private static void Folder(float open, float cx, float cy, float alpha)
+	{
+		const int frames = 9;
+		var t = Tex("Fold");
+		int wide = t.Width / frames;
+		float ui = Main.UIScale, s = Dot / 2f;
+		var at = new Vector2(MathF.Round((O.X + cx * K) * ui - wide * s / 2), MathF.Round((O.Y + cy * K) * ui - t.Height * s / 2)) / ui;
+		Sb.Draw(t, at, new Rectangle((int)MathF.Round(open * (frames - 1)) * wide, 0, wide, t.Height), Color.White * (alpha * Alpha), 0, Vector2.Zero, s / ui, SpriteEffects.None, 0);
+	}
 
 	private static readonly Dictionary<(int, int, int, int, int), (Quill.Drawn d, Vector2 at, Vector2 size)> ways = new();
 
