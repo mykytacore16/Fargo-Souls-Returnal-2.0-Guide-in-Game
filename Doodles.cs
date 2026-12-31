@@ -122,6 +122,7 @@ internal class Doodle : Block
 		// the handbook
 		["g_arena"] = "campfire banner_long sword_stuck lantern shield_round star_five torch heart_ink ladder horn trophy mace laurel sunflower",
 		["g_buffs"] = "potion_round mug bread potion_tall cauldron mortar cheese clover carrot potion_flask apple heart_ink candle_new leaf_willow mush_fly",
+		["g_craft"] = "anvil hammer tinkerer_table vise clamp gem_cut ring amulet crystal_one planetary_gear screws orb",
 		["g_gear"] = "sword_broad helmet shield_kite boots ring breastplate bow amulet staff axe arrows orb horseshoe dagger",
 		["g_build"] = "hammer_nail bricks saw ladder dividers pebbles hut screw key_ring wrench bucket stone_moss chair pickaxe",
 		["g_home"] = "house window chair key_heart flowerpot candle_new mug chest bell books watch lantern bread hut",

@@ -22,6 +22,9 @@ internal static class Collected
 	private static bool fresh;
 	private static FieldInfo owned;
 	private static bool noMutant, noStorage;
+	private static readonly Dictionary<int, int> stored = new();
+	/// <summary>How many lie in Magic Storage, as it was looked at last.</summary>
+	public static int Stored(int type) => stored.GetValueOrDefault(type);
 
 	public static void Reset() => fresh = false;
 
@@ -69,7 +72,12 @@ internal static class Collected
 		foreach (var c in Main.chest)
 			if (c?.item != null)
 				Add(c.item, true);
-		Add(Storage());
+		stored.Clear();
+		var kept = Storage();
+		foreach (var i in kept)
+			if (i is { IsAir: false })
+				stored[i.type] = stored.GetValueOrDefault(i.type) + i.stack;
+		Add(kept);
 		foreach (int t in EverOwned())
 			before.Add(t);
 		// a thing made of other things: its parts were made too

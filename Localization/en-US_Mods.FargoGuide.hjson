@@ -151,6 +151,31 @@ UI: {
 	BranchNow: Whom of them you can fight now
 	BranchLater: Nobody yet: go on along the main way.
 	BranchHow: The place of a boss comes from Boss Checklist. Who opens whom is read from recipes and descriptions, so it may be wrong.
+	CraftReady: Ready to craft
+	CraftNear: Almost there
+	CraftFresh: New at your stage
+	CraftRest: Not made yet
+	CraftMade: Already made
+	CraftLater: What opens next
+	CraftCount: Made: {0} of {1}. You have the parts for {2}.
+	CraftNone: Made: {0} of {1}. There are not enough parts for any of the others yet.
+	CraftDrops: "{0}, dropped by: {1}, {2}"
+	CraftSold: "{0}, sold by: {1}"
+	CraftBoss: "{0}, dropped by: {1}"
+	CraftTree: Enchantments are made at the Enchanted Tree. It also copies a finished one, so you need not spend your only one on the next recipe.
+	CraftAt: Made at: {0}
+	CraftNext: Later goes into: {0}
+	CraftCopy: A copy at the tree:
+	CraftAnyMech: any mechanical boss
+	CraftAllMech: all three mechanical bosses
+	CraftLaterText: Next step: {0}. New things: {1}
+	ArenaNeed: What you need
+	ArenaEarly: too early
+	ArenaPickTip: Choose another arena
+	ArenaS0: Beginning
+	ArenaS1: Before Hardmode
+	ArenaS2: Hardmode
+	ArenaS3: After Plantera
 	BranchHere: Bosses of other mods
 	SkipText: The Soul of Eternity does not need this boss. If you do not want to fight him, go on.
 	SkipDo: Skip him and see what is next

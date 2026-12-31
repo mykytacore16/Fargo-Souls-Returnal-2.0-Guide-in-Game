@@ -33,6 +33,7 @@ internal static partial class Book
 		if (Clicked())
 			Go(-1, 1, 1);
 	}
+	internal static void Whisper(string text) => HoverText = text;
 	/// <summary>Something was decided on the page, it has to be written anew.</summary>
 	internal static void Fresh() => built = null;
 }

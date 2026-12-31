@@ -99,7 +99,7 @@ internal static partial class Pages
 	}
 
 	/// <summary>Whose pale views stand behind the writing. Souls have four sets of their own.</summary>
-	private static string View(string k) => k.StartsWith("s_") ? "soul" + k.Aggregate(0, (h, c) => h + c) % 4 : k switch { "g_shop" => "contents", "g_money" => "ev_pirate", "g_fight" => "g_arena", _ => k };
+	private static string View(string k) => k.StartsWith("s_") ? "soul" + k.Aggregate(0, (h, c) => h + c) % 4 : k switch { "g_shop" => "contents", "g_craft" => "g_gear", "g_money" => "ev_pirate", "g_fight" => "g_arena", _ => k };
 
 	private static float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
@@ -488,7 +488,7 @@ internal static partial class Pages
 		if (c.ev == 1)
 			return Event(c);
 		if (c.ev == 2)
-			return Lessons(c);
+			return c.k == "g_craft" ? Crafts(c) : Lessons(c);
 		if (c.ev == 3)
 			return Soul(c);
 		Portrait("Boss/" + c.k, c.Name, c.Sub, c.Hint);

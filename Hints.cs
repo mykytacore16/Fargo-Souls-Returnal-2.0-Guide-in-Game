@@ -55,9 +55,9 @@ internal static class Hints
 {
 	private const int Most = 3;
 	/// <summary>The handbook in the order in which a new player needs it.</summary>
-	private static readonly string[] books = { "g_gear", "g_arena", "g_buffs", "g_home", "g_build", "g_farm", "g_shop", "g_fight", "g_money" };
+	private static readonly string[] books = { "g_gear", "g_craft", "g_arena", "g_buffs", "g_home", "g_build", "g_farm", "g_shop", "g_fight", "g_money" };
 	/// <summary>These have other advice for Hardmode, so they are worth a second look.</summary>
-	private static readonly string[] twice = { "g_gear", "g_arena", "g_buffs", "g_farm", "g_shop", "g_fight", "g_money" };
+	private static readonly string[] twice = { "g_gear", "g_craft", "g_arena", "g_buffs", "g_farm", "g_shop", "g_fight", "g_money" };
 
 	private static readonly Dictionary<int, string> now = new();
 	private static uint counted;

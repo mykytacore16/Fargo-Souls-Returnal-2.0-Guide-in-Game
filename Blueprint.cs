@@ -19,6 +19,8 @@ internal class Scheme
 	public string[] rows;
 	public Dictionary<string, string> key = new();
 	public string back;
+	/// <summary>Name of the photograph: the same building made of real blocks and taken by the game itself.</summary>
+	public string photo;
 	public JsonElement room;
 	public List<Piece> things = new(), mobs = new();
 	public float[] hero;
@@ -34,7 +36,7 @@ internal class Scheme
 		Piece Over(Piece q) => new() { it = q.it, npc = q.npc, x = n - q.x - q.w, y = q.y, w = q.w, h = q.h, flip = 1 - q.flip };
 		return new Scheme
 		{
-			rows = rows.Select(r => new string(r.Reverse().ToArray())).ToArray(), key = key, back = back,
+			rows = rows.Select(r => new string(r.Reverse().ToArray())).ToArray(), key = key, back = back, photo = photo == null ? null : photo[0] == '~' ? photo[1..] : "~" + photo,
 			things = things.Select(Over).ToList(), mobs = mobs.Select(Over).ToList(), hero = hero == null ? null : new[] { n - 2 - hero[0], hero[1] },
 			wires = wires.Select(q => new Wire { c = q.c, p = q.p.Select(Turn).ToArray() }).ToList(), sizes = sizes.Select(q => new Size { a = Turn(q.b), b = Turn(q.a), t = q.t }).ToList(), marks = marks.Select(Turn).ToArray()
 		};
@@ -81,11 +83,15 @@ internal class Blueprint : Block
 		// room above and at the sides for the numbers of the sizes
 		float Need(float lo, float hi) => s.sizes.Where(q => Math.Abs(q.a[0] - q.b[0]) < .5f && q.a[0] >= lo && q.a[0] <= hi).Select(q => Book.Width(Lesson.In(q.t), .80f) + 18).DefaultIfEmpty(0).Max();
 		float left = Need(-1, .9f), right = Need(cols - 1.9f, cols + 1);
+		if (s.photo != null)
+			left = right = 0;
 		// a size near the right side has its words behind it, they need paper too
-		foreach (var q in s.sizes.Where(q => Math.Abs(q.a[0] - q.b[0]) < .5f && q.a[0] > .9f && q.a[0] < cols - 1.9f))
+		foreach (var q in s.sizes.Where(q => s.photo == null && Math.Abs(q.a[0] - q.b[0]) < .5f && q.a[0] > .9f && q.a[0] < cols - 1.9f))
 			right = Math.Max(right, Book.Width(Lesson.In(q.t), .80f) + 14 - (cols - q.a[0]) * 8);
 		float room = w - left - right;
-		c = cols * sixth <= room && rows * sixth < 250 ? sixth : Book.Snap(Math.Min(room / cols, Math.Min(330f / rows, unit)), true);
+		bool taken = s.photo != null;
+		// a photograph may have any size, it is never made larger than the game shows it
+		c = taken ? Math.Min(room / cols, Math.Min(330f / rows, unit)) : cols * sixth <= room && rows * sixth < 250 ? sixth : Book.Snap(Math.Min(room / cols, Math.Min(330f / rows, unit)), true);
 		oy = s.sizes.Any(q => q.a[1] < 1.5f && Math.Abs(q.a[1] - q.b[1]) < .5f) ? 20 : 2;
 		notes = l.Select(q => Lesson.In(q)).Select(q => Fit(q, (w - 14) / 2 - 26, NS)).ToList();
 		// a few short remarks stand under each other, more of them in two columns
@@ -112,9 +118,9 @@ internal class Blueprint : Block
 				}
 			}
 			H = Math.Max(a, b) + 2;
-			if (H <= most || c < 6)
+			if (H <= most || c < (taken ? 4.4f : 6))
 				break;
-			c = Book.Snap(c - .6f, true);
+			c = taken ? c - .25f : Book.Snap(c - .6f, true);
 		}
 		ox = left + Math.Max(0, (room - cols * c) / 2);
 		plan = c;
@@ -128,15 +134,15 @@ internal class Blueprint : Block
 		return l[0].ValueKind == JsonValueKind.Array ? l.Select(r => r.EnumerateArray().Select(v => v.GetInt32()).ToArray()).ToList() : new() { l.Select(v => v.GetInt32()).ToArray() };
 	}
 
-	private static (int tile, int wall, char liquid) Read(string k) => k switch
+	private static (int tile, int wall, char liquid) Read(string k) => k?.Split(',')[0] switch
 	{
 		null => (-1, 0, ' '),
-		"platform" => (TileID.Platforms, 0, ' '),
+		{ } p when p.StartsWith("platform") => (TileID.Platforms, 0, ' '),
 		"water" => (-1, 0, 'w'),
 		"lava" => (-1, 0, 'l'),
 		"honey" => (-1, 0, 'h'),
-		_ when k.StartsWith("wall:") => (-1, int.Parse(k[5..]), ' '),
-		_ => (int.Parse(k[5..]), 0, ' ')
+		{ } w when w.StartsWith("wall:") => (-1, int.Parse(w[5..]), ' '),
+		{ } t => (int.Parse(t[5..]), 0, ' ')
 	};
 	private static bool Solid(int tile) => tile >= 0 && tile != TileID.Platforms;
 
@@ -166,8 +172,14 @@ internal class Blueprint : Block
 
 	public override void Draw(float x, float y)
 	{
-		c = Book.Snap(plan + .05f, true);
+		c = s.photo != null ? plan : Book.Snap(plan + .05f, true);
 		float X = Book.Snap(x + ox + cols * (plan - c) / 2), Y = Book.Snap(y + oy);
+		if (s.photo != null)
+		{
+			Picture(X, Y);
+			Written(x, y, X, Y);
+			return;
+		}
 		bool Full(int i, int j) => i < 0 || j < 0 || i >= cols || j >= rows ? false : Solid(cell[i, j].tile);
 		var pix = Book.Tex("Pixel");
 		for (int j = 0; j < rows; j++)
@@ -206,6 +218,11 @@ internal class Blueprint : Block
 				Book.Over(() => Book.Frame(qx - 2, qy - 2, qw + 4, qh + 4, Book.Red, 1.6f, type));
 				Book.Lead(type, Lang.GetItemNameValue(type));
 			}
+		Written(x, y, X, Y);
+	}
+
+	private void Written(float x, float y, float X, float Y)
+	{
 		foreach (var q in s.mobs)
 			Book.Mob(q.npc, X + q.x * c, Y + q.y * c, q.w * c, q.h * c, max: 2);
 		if (s.hero != null)
@@ -219,12 +236,39 @@ internal class Blueprint : Block
 		}
 	}
 
-	private static void Number(int n, float cx, float cy)
+	/// <summary>The photograph in a white frame, every thing on it still leads to its page.</summary>
+	private void Picture(float X, float Y)
 	{
-		Book.Img(Book.Tex("Pixel"), cx - 8, cy - 8, 16, 16, new Color(255, 248, 226));
-		Book.Frame(cx - 8.5f, cy - 8.5f, 17, 17, Book.Red, 1.4f, n + 2);
+		float w = cols * c, h = rows * c;
+		var pix = Book.Tex("Pixel");
+		Book.Img(pix, X - 3, Y - 1, w + 9, h + 9, Color.Black * .16f);
+		Book.Img(pix, X - 4, Y - 4, w + 8, h + 8, new Color(126, 104, 82));
+		Book.Img(pix, X - 3, Y - 3, w + 6, h + 6, new Color(252, 248, 238));
+		Book.Img(pix, X, Y, w, h, new Color(196, 208, 214));
+		Book.Snapshot(s.photo.TrimStart('~'), X, Y, w, h, s.photo[0] == '~');
+		foreach (var q in s.things)
+			if (GuideData.Item(q.it) is > 0 and var type)
+			{
+				float qx = X + q.x * c, qy = Y + q.y * c, qw = q.w * c, qh = q.h * c;
+				// what cannot be built stands on the photograph as a small picture
+				if (ContentSamples.ItemsByType[type].createTile < 0)
+				{
+					Book.Thing(type, qx, qy, qw, qh, tick: false, max: 3, sit: true);
+					continue;
+				}
+				if (!Book.In(qx, qy, qw, qh))
+					continue;
+				Book.Over(() => Book.Frame(qx - 2, qy - 2, qw + 4, qh + 4, Book.Red, 1.6f, type));
+				Book.Lead(type, Lang.GetItemNameValue(type));
+			}
+	}
+
+	private static void Number(int n, float cx, float cy, float z = 1)
+	{
+		Book.Img(Book.Tex("Pixel"), cx - 8 * z, cy - 8 * z, 16 * z, 16 * z, new Color(255, 248, 226));
+		Book.Frame(cx - 8.5f * z, cy - 8.5f * z, 17 * z, 17 * z, Book.Red, 1.4f, n + 2);
 		string t = (n + 1).ToString();
-		Book.Text(t, cx - Book.Width(t, .74f) / 2, cy - 9.5f, .74f, Book.Red);
+		Book.Text(t, cx - Book.Width(t, .74f * z) / 2, cy - 9.5f * z, .74f * z, Book.Red);
 	}
 
 	/// <summary>Wires, sizes and numbers lie over the building.</summary>
@@ -240,20 +284,34 @@ internal class Blueprint : Block
 				Book.Line(new[] { At(q.p[i - 1]), At(q.p[i]) }, k, 2.1f, i, .1f);
 			}
 		}
+		var said = new List<Rectangle>();
+		// all arrows first, no arrow may cross a number
+		var words = new List<(string t, float x, float y, float w)>();
 		foreach (var q in s.sizes)
 		{
 			Vector2 a = At(q.a), b = At(q.b), m = (a + b) / 2;
 			bool flat = Math.Abs(b.Y - a.Y) < Math.Abs(b.X - a.X);
-			if (flat && q.a[1] < 1.5f)
+			if (s.photo != null)
+				(a.X, b.X, m.X) = flat ? (a.X, b.X, m.X) : (Math.Clamp(a.X, X + 8, X + cols * c - 8), Math.Clamp(b.X, X + 8, X + cols * c - 8), Math.Clamp(m.X, X + 8, X + cols * c - 8));
+			else if (flat && q.a[1] < 1.5f)
 				(a.Y, b.Y, m.Y) = (Y - 7, Y - 7, Y - 7);
 			else if (!flat && q.a[0] < 1)
 				(a.X, b.X, m.X) = (X - 8, X - 8, X - 8);
 			else if (!flat && q.a[0] > cols - 2)
 				(a.X, b.X, m.X) = (X + cols * c + 8, X + cols * c + 8, X + cols * c + 8);
+			// on a photograph the ink needs a light edge, or it is lost among the trees
+			if (s.photo != null)
+			{
+				Book.Arrow(m.X, m.Y, a.X, a.Y, 0, new Color(255, 248, 226), 4.6f, 1);
+				Book.Arrow(m.X, m.Y, b.X, b.Y, 0, new Color(255, 248, 226), 4.6f, 2);
+			}
 			Book.Arrow(m.X, m.Y, a.X, a.Y, 0, Book.Red, 1.6f, 1);
 			Book.Arrow(m.X, m.Y, b.X, b.Y, 0, Book.Red, 1.6f, 2);
 			string t = Lesson.In(q.t);
-			float w = Book.Width(t, .80f), tx = flat ? m.X - w / 2 : q.a[0] < 1 ? m.X - w - 7 : m.X + 7, ty = flat ? m.Y - 10 : m.Y - 10;
+			float w = Book.Width(t, .80f), tx = flat ? m.X - w / 2 : q.a[0] < 1 && s.photo == null ? m.X - w - 7 : m.X + 7, ty = flat ? m.Y - 10 : m.Y - 10;
+			// the words stay on the photograph
+			if (s.photo != null && !flat && tx + w > X + cols * c - 5)
+				tx = m.X - w - 9;
 			// a number that stands here already keeps its place
 			foreach (var k in s.marks.Select(At))
 				if (k.X > tx - 14 && k.X < tx + w + 14 && k.Y > ty - 8 && k.Y < ty + 28)
@@ -263,11 +321,20 @@ internal class Blueprint : Block
 					else
 						ty = k.Y < m.Y ? k.Y + 11 : k.Y - 30;
 				}
-			Book.Img(Book.Tex("Pixel"), tx - 4, ty + 1, w + 8, 18, new Color(255, 248, 226) * .94f);
-			Book.Text(t, tx, ty, .80f, Book.Red);
+			// two sizes never lie on each other
+			Rectangle Spot() => new((int)tx - 6, (int)ty, (int)w + 12, 20);
+			for (int n = 0; n < 4 && said.Any(k => k.Intersects(Spot())); n++)
+				ty += 23;
+			said.Add(Spot());
+			words.Add((t, tx, ty, w));
+		}
+		foreach (var (t, x, y, w) in words)
+		{
+			Book.Img(Book.Tex("Pixel"), x - 4, y + 1, w + 8, 18, new Color(255, 248, 226) * .94f);
+			Book.Text(t, x, y, .80f, Book.Red);
 		}
 		for (int i = 0; i < s.marks.Length; i++)
-			Number(i, At(s.marks[i]).X, At(s.marks[i]).Y);
+			Number(i, At(s.marks[i]).X, At(s.marks[i]).Y, s.photo != null ? .86f : 1);
 	}
 }
 

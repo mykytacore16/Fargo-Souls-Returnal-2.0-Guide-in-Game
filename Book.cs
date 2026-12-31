@@ -290,7 +290,7 @@ internal static partial class Book
 		var tint = Tint(Card != 0 ? Pages.Mood(Card) : Chapter >= 0 ? GuideData.Chapters[Chapter].k : "");
 		Paint = tint;
 		Accent = Color.Lerp(tint, new Color(52, 22, 26), .52f);
-		string key = $"{beaten}|{Chapter}|{Card}|{Class}|{Progress.Top()}|{GuideConfig.Instance.ShowAllChapters}{GuideConfig.Instance.ShowTricks}|{Terraria.Localization.Language.ActiveCulture.Name}|{Progress.Eternity}|{Main.GameMode}|{Rest:0.000}|{Main.UIScale:0.000}|{(Chapter >= 0 ? GuideData.Chapters[Chapter].b.Count(Progress.Down) : 0)}";
+		string key = $"{beaten}|{Chapter}|{Card}|{Class}|{Progress.Top()}|{GuideConfig.Instance.ShowAllChapters}{GuideConfig.Instance.ShowTricks}|{Terraria.Localization.Language.ActiveCulture.Name}|{Progress.Eternity}|{Main.GameMode}|{(Card == 0 && Chapter >= 0 && GuideData.Chapters[Chapter].k == "g_craft" ? Smithy.Stamp() : 0)}|{(Card == 0 && Chapter >= 0 && GuideData.Chapters[Chapter].k == "g_arena" ? ArenaKind.Key : "")}|{Rest:0.000}|{Main.UIScale:0.000}|{(Chapter >= 0 ? GuideData.Chapters[Chapter].b.Count(Progress.Down) : 0)}";
 		if (key == built)
 			return;
 		built = key;
@@ -433,7 +433,7 @@ internal static partial class Book
 			void Add(Item[] l) { foreach (var i in l) if (i != null && !i.IsAir) owned[i.type] = owned.GetValueOrDefault(i.type) + i.stack; }
 			Add(pl.inventory); Add(pl.armor); Add(pl.bank.item); Add(pl.bank2.item); Add(pl.bank3.item); Add(pl.bank4.item);
 		}
-		return owned.GetValueOrDefault(type);
+		return owned.GetValueOrDefault(type) + Collected.Stored(type);
 	}
 
 	public static bool CanCraft(int type)

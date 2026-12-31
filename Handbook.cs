@@ -17,8 +17,9 @@ internal class Lesson
 	public string[] t, name;
 	/// <summary>Things: any of them will do, they take turns.</summary>
 	public List<string> it;
-	public string plan;
 	public Scheme scheme;
+	/// <summary>Kinds of arenas to choose from.</summary>
+	public List<ArenaKind> arenas;
 	/// <summary>Bosses and their money.</summary>
 	public List<Purse> income;
 	/// <summary>A townsperson instead of a thing.</summary>
@@ -165,242 +166,6 @@ internal class Kit : Block
 	}
 }
 
-/// <summary>Plan of a building: real blocks and things of the game, sizes and notes in ink.</summary>
-internal class Plan : Block
-{
-	private readonly string kind;
-	private readonly List<string[]> l;
-	/// <summary>Side of one block on the page: every pixel of the tile is a whole number of screen pixels.</summary>
-	private float C => 16 * Book.Whole(kind == "house" ? 1.5f : 1);
-	private float X, Y;
-
-	public Plan(string kind, List<string[]> l, float w)
-	{
-		this.kind = kind;
-		this.l = l ?? new();
-		W = w;
-		H = kind switch { "arena" => 300, "sky" => 330, "bridge" => 232, "house" => 262, "pond" => 232, "shaft" => 330, "farm" => 300, "garden" => 190, "hoik" => 210, _ => 200 };
-	}
-
-	private string L(int i) => i < l.Count ? Lesson.In(l[i]) : "";
-
-	private void Row(int tile, int fx, int fy, float x, float y, int n)
-	{
-		for (int i = 0; i < n; i++)
-			Book.Cell(tile, fx, fy, X + x + i * C, Y + y, C);
-	}
-	/// <summary>Row of wooden platforms.</summary>
-	private void Deck(float x, float y, int n) => Row(TileID.Platforms, 0, 0, x, y, n);
-	private void Fill(int tile, float x, float y, int n, int h)
-	{
-		for (int j = 0; j < h; j++)
-			Row(tile, 18, 18, x, y + j * C, n);
-	}
-	private void Thing(int item, float x, float y, float s, bool sit = true, float max = 1.4f) => Book.Thing(item, X + x, Y + y, s, s, sit: sit, max: max);
-
-	/// <summary>Size: a line with an arrow at both ends and the number beside it.</summary>
-	private void Size(float x0, float y0, float x1, float y1, string s, float dx = 0, float dy = 0) => Book.Over(() => Measure(x0, y0, x1, y1, s, dx, dy));
-	private void Measure(float x0, float y0, float x1, float y1, string s, float dx, float dy)
-	{
-		Vector2 a = new(X + x0, Y + y0), b = new(X + x1, Y + y1), m = (a + b) / 2;
-		var c = Book.Red;
-		Book.Arrow(m.X, m.Y, a.X, a.Y, 0, c, 1.6f, 1);
-		Book.Arrow(m.X, m.Y, b.X, b.Y, 0, c, 1.6f, 2);
-		float w = Book.Width(s, .86f);
-		bool flat = Math.Abs(b.Y - a.Y) < 4;
-		Book.Text(s, flat ? m.X - w / 2 + dx : m.X + 8 + dx, flat ? m.Y - 21 + dy : m.Y - 10 + dy, .86f, c);
-	}
-
-	/// <summary>A few words with an arrow to the place.</summary>
-	private void Say(int i, float x, float y, float w, float tx, float ty, float bend = .25f) => Book.Over(() => Remark(i, x, y, w, tx, ty, bend));
-	private void Remark(int i, float x, float y, float w, float tx, float ty, float bend)
-	{
-		string s = L(i);
-		if (s.Length == 0)
-			return;
-		var t = Fit(s, w, .82f);
-		for (int k = 0; k < t.Count; k++)
-			Book.Text(t[k], X + x + k % 2 * 2, Y + y + k * 18.6f, .82f, Book.Ink);
-		float tw = t.Max(q => Book.Width(q, .82f)), h = t.Count * 18.6f;
-		// from the nearest side of the words
-		var from = new Vector2(Math.Clamp(tx, x, x + tw), Math.Clamp(ty, y, y + h));
-		if (from.X > x + 3 && from.X < x + tw - 3)
-			from.Y = ty < y ? y - 2 : y + h + 1;
-		else
-			from.X += tx < x ? -4 : 4;
-		Book.Arrow(X + from.X, Y + from.Y, X + tx, Y + ty, bend, Book.Accent, 1.7f, i + 3);
-	}
-
-	public override void Draw(float x, float y)
-	{
-		(X, Y) = (x, y);
-		int n = (int)(W / C);
-		switch (kind)
-		{
-			case "arena":
-			{
-				float[] rows = { 74, 146, 218 };
-				foreach (float r in rows)
-					Deck(0, r, n);
-				Fill(TileID.Dirt, 0, 282, n, 1);
-				for (int i = 0; i < 4; i++)
-					Thing(ItemID.Torch, 30 + i * 118, 218 - 24, 24);
-				Thing(ItemID.Campfire, 176, 218 - 32, 34);
-				Thing(ItemID.HeartLantern, 154, 146 + C, 30, false);
-				Thing(ItemID.StarinaBottle, 290, 146 + C, 28, false);
-				Thing(ItemID.Sunflower, 372, 282 - 40, 40);
-				Book.Hero(X + 214, Y + 146, 1.4f * .85f);
-				Book.Symbol("eye", X + 392, Y + 30, 58);
-				Size(4, 62, W - 6, 62, L(0));
-				Size(66, 90, 66, 144, L(1));
-				Say(2, 236, 250, 124, 198, 214, -.2f);
-				Say(3, 54, 166, 92, 157, 176);
-				Say(4, 322, 164, 100, 312, 172);
-				Say(5, 6, 250, 150, 40, 226, -.2f);
-				break;
-			}
-			case "sky":
-			{
-				for (int i = 0; i < 4; i++)
-					Deck(i % 2 * C * 2, 70 + i * 68, n - 4);
-				Thing(ItemID.Campfire, 190, 206 - 32, 34);
-				Thing(ItemID.HeartLantern, 120, 206 + C, 30, false);
-				Thing(ItemID.HoneyBucket, 300, 274 - 30, 28);
-				Thing(ItemID.CatBast, 60, 206 - 36, 36);
-				Book.Hero(X + 250, Y + 138, 1.4f * .85f);
-				Book.Symbol("duke", X + 386, Y + 34, 62);
-				Size(4, 52, W - 60, 52, L(0));
-				Size(330, 86, 330, 136, L(1));
-				Say(2, 262, 156, 150, 226, 190, -.2f);
-				Say(3, 4, 88, 120, 78, 170);
-				Say(4, 336, 226, 92, 326, 258);
-				Say(5, 6, 292, 330, 60, 276, .2f);
-				break;
-			}
-			case "bridge":
-			{
-				Deck(0, 110, n);
-				Row(TileID.Ash, 18, 18, 0, 216, n);
-				for (int i = 0; i < n; i++)
-					Book.Img(Book.Tex("Pixel"), X + i * C, Y + 198 + 2 * MathF.Sin(i * 1.3f), C + 1, 18, new Color(224, 84, 34) * .75f);
-				Book.Symbol("wof", X + 34, Y + 64, 72);
-				Book.Hero(X + 264, Y + 110, 1.4f * .85f);
-				Thing(ItemID.Campfire, 372, 110 - 32, 34);
-				Thing(ItemID.HeartLantern, 300, 110 + C, 28, false);
-				Book.Arrow(X + 286, Y + 90, X + 362, Y + 90, .12f, Book.Green, 2, 4);
-				Size(4, 34, W - 6, 34, L(0));
-				Say(1, 86, 44, 150, 70, 70);
-				Say(2, 40, 136, 216, 120, 116, -.2f);
-				Say(3, 340, 130, 92, 326, 126);
-				break;
-			}
-			case "house":
-			{
-				// a room with a floor, a door, a table, a chair and a light: the smallest that a townsperson accepts
-				int w = 11, h = 8;
-				float ox = 84, oy = 36;
-				for (int j = 0; j < h - 1; j++)
-					for (int i = 1; i < w - 1; i++)
-						Book.Cell(-WallID.Wood, 36, 36, X + ox + i * C, Y + oy + j * C, C);
-				Fill(TileID.WoodBlock, ox, oy, w, 1);
-				Fill(TileID.WoodBlock, ox, oy + (h - 1) * C, w, 1);
-				Fill(TileID.WoodBlock, ox, oy + C, 1, h - 2);
-				Fill(TileID.WoodBlock, ox + (w - 1) * C, oy + C, 1, h - 5);
-				float fl = oy + (h - 1) * C;
-				Thing(ItemID.WoodenDoor, ox + (w - 1) * C - 12, fl - 58, 58, max: 2);
-				Thing(ItemID.WoodenTable, ox + 2.2f * C, fl - 46, 56, max: 2);
-				Thing(ItemID.WoodenChair, ox + 5.2f * C, fl - 44, 36, max: 2);
-				Thing(ItemID.Torch, ox + 1.4f * C, oy + 2 * C, 30, max: 2);
-				Book.Mob(NPCID.Guide, X + ox + 7.4f * C, Y + fl - 66, 36, 66);
-				Size(ox, oy - 12, ox + w * C, oy - 12, L(0));
-				Size(ox - 14, oy, ox - 14, oy + h * C, L(1), -78, 34);
-				Say(2, 318, 30, 114, ox + 2.8f * C, oy + 2.6f * C, -.12f);
-				Say(3, 318, 104, 114, ox + (w - 1) * C + 16, fl - 30);
-				Say(4, 74, 214, 330, ox + 5 * C, fl + 2, -.15f);
-				break;
-			}
-			case "pond":
-			{
-				float top = 100;
-				Fill(TileID.Dirt, 0, top, 4, 8);
-				Fill(TileID.Dirt, (n - 4) * C, top, 4, 8);
-				Fill(TileID.Dirt, 4 * C, top + 7 * C, n - 8, 1);
-				Book.Img(Book.Tex("Pixel"), X + 4 * C, Y + top + 6, (n - 8) * C, 7 * C - 6, new Color(58, 122, 206) * .55f);
-				Book.Hero(X + 30, Y + top, 1.4f * .85f);
-				Thing(ItemID.WoodFishingPole, 38, top - 44, 34);
-				Book.Line(new[] { new Vector2(X + 70, Y + top - 38), new Vector2(X + 128, Y + top - 20), new Vector2(X + 150, Y + top + 20) }, Book.Ink, 1.2f, 3);
-				Thing(ItemID.Bass, 262, top + 30, 34, false);
-				Thing(ItemID.SpecularFish, 316, top + 58, 30, false);
-				Size(4 * C, top - 8, (n - 4) * C, top - 8, L(0));
-				Size(9 * C + 40, top + 10, 9 * C + 40, top + 7 * C - 2, L(1));
-				Say(2, 150, 0, 276, 290, top + 12, .12f);
-				break;
-			}
-			case "shaft":
-			{
-				float sx = 92;
-				int h = (int)(300 / C);
-				Fill(TileID.Dirt, sx - 4 * C, 24, 4, h / 2);
-				Fill(TileID.Stone, sx - 4 * C, 24 + h / 2 * C, 4, h - h / 2);
-				Fill(TileID.Dirt, sx + 4 * C, 24, 4, h / 2);
-				Fill(TileID.Stone, sx + 4 * C, 24 + h / 2 * C, 4, h - h / 2);
-				for (int i = 0; i < 4; i++)
-					Thing(ItemID.Torch, sx + 2, 50 + i * 74, 20);
-				Book.Hero(X + sx + 2 * C + 2, Y + 176, 1.4f * .85f);
-				Book.Arrow(X + sx + 2 * C + 22, Y + 150, X + sx + 2 * C + 22, Y + 236, .1f, Book.Accent, 2, 2);
-				Size(sx, 14, sx + 4 * C, 14, L(0), 60, 12);
-				Say(1, 214, 40, 214, sx + 8 * C + 4, 70);
-				Say(2, 214, 128, 214, sx + 4 * C - 6, 150);
-				Say(3, 214, 224, 214, sx + 8 * C + 4, 260);
-				break;
-			}
-			case "hoik":
-			{
-				float fl = 128;
-				Row(TileID.WoodBlock, 18, 18, 0, fl, n);
-				Thing(ItemID.DD2ElderCrystal, 34, fl - 62, 60);
-				Book.Ring(X + W - 74, Y + fl - 74, 58, 72, new Color(150, 60, 200), 2.4f, 3, 1.6f);
-				Book.Ring(X + W - 62, Y + fl - 60, 34, 46, new Color(190, 110, 230), 2, 4, 1.4f);
-				// three platforms cut into slopes at foot height
-				for (int i = 0; i < 3; i++)
-				{
-					float px = 196 + i * C, py = fl - C;
-					Book.Line(new[] { new Vector2(X + px, Y + py), new Vector2(X + px + C, Y + py), new Vector2(X + px, Y + py + C), new Vector2(X + px, Y + py) }, Book.Ink, 2, i, .2f);
-				}
-				Book.Mob(NPCID.DD2GoblinT1, X + 258, Y + fl - 46, 46, 46);
-				Book.Arrow(X + 212, Y + fl - 44, X + 268, Y + fl - 62, -.3f, Book.Red, 2.2f, 2);
-				Say(0, 150, fl + 26, 120, 212, fl + 2, -.2f);
-				Say(1, 6, fl + 26, 90, 60, fl + 4, .2f);
-				Say(2, W - 84, fl + 26, 84, W - 46, fl + 4, -.2f);
-				Say(3, 118, 0, 210, 222, fl - C - 6, .15f);
-				break;
-			}
-			case "farm":
-			{
-				float top = 52;
-				Row(TileID.Stone, 18, 18, 0, top, n);
-				Row(TileID.Stone, 18, 18, 0, top + 15 * C, n);
-				Fill(TileID.Stone, 0, top + C, 1, 14);
-				Fill(TileID.Stone, (n - 1) * C, top + C, 1, 14);
-				float box = top + 9 * C;
-				Row(TileID.Stone, 18, 18, 11 * C, box - C, 9);
-				Row(TileID.Stone, 18, 18, 11 * C, box + 3 * C, 9);
-				Book.Hero(X + 15.5f * C, Y + box + 3 * C, 1.4f * .85f);
-				Thing(ItemID.SpikyBall, 4 * C, top + 15 * C - 24, 24);
-				Thing(ItemID.SpikyBall, 7 * C, top + 15 * C - 24, 24);
-				Thing(ItemID.SpikyBall, 25 * C, top + 15 * C - 24, 24);
-				Book.Mob(NPCID.CaveBat, X + 5 * C, Y + top + 4 * C, 34, 30);
-				Book.Mob(NPCID.Skeleton, X + 24 * C, Y + top + 15 * C - 44, 34, 44);
-				Size(C, top - 8, (n - 1) * C, top - 8, L(0));
-				Say(1, 190, top + 2 * C, 200, 15 * C, box - C - 2, .2f);
-				Say(2, 34, top + 8.2f * C, 98, 5.6f * C, top + 15 * C - 26);
-				Say(3, 284, top + 7.4f * C, 126, 25.6f * C, top + 15 * C - 46);
-				break;
-			}
-		}
-	}
-}
-
 internal static partial class Pages
 {
 	/// <summary>Pages of the handbook: how to prepare, not whom to fight.</summary>
@@ -447,7 +212,17 @@ internal static partial class Pages
 				Place(Street, 424f);
 				continue;
 			}
-			bool drawn = q.plan != null || q.scheme != null || q.income != null;
+			if (q.arenas != null)
+			{
+				Close();
+				var a = ArenaKind.Now(q.arenas);
+				note += 3;
+				HeadText(Lesson.In(q.h), w => new ArenaPicker(q.arenas, w), new[] { 430f });
+				Place(w => new Blueprint(a.scheme, a.l, w, 446), 432f);
+				Head("ArenaNeed", true, w => new ArenaNeed(a.need, w), new[] { 424f });
+				continue;
+			}
+			bool drawn = q.scheme != null || q.income != null;
 			if (q.page == 1)
 				New(0);
 			// a new heading or a plan closes the group of notes before it
@@ -460,7 +235,7 @@ internal static partial class Pages
 				b.LessonNo = own;
 				return b;
 			}
-			Block Told(float w) => q.scheme != null ? new Blueprint(q.scheme, q.l ?? new(), w, q.h != null ? 418 : 470) : q.income != null ? new Income(q.income, w) : q.plan != null ? new Plan(q.plan, q.l, w) : q.town != null ? new Town(q, seed) : q.all == 1 && q.it?.Count > 1 ? new Kit(q, seed, w) : q.it != null || q.n.ValueKind != System.Text.Json.JsonValueKind.Undefined ? new Tool(q, seed, w) : q.note == 1 ? new Note(Lesson.In(q.t), w) : new TextBlock(Lesson.In(q.t), .92f, Book.Ink, w);
+			Block Told(float w) => q.scheme != null ? new Blueprint(q.scheme, q.l ?? new(), w, q.h != null ? 418 : 470) : q.income != null ? new Income(q.income, w) : q.town != null ? new Town(q, seed) : q.all == 1 && q.it?.Count > 1 ? new Kit(q, seed, w) : q.it != null || q.n.ValueKind != System.Text.Json.JsonValueKind.Undefined ? new Tool(q, seed, w) : q.note == 1 ? new Note(Lesson.In(q.t), w) : new TextBlock(Lesson.In(q.t), .92f, Book.Ink, w);
 			var widths = drawn ? new[] { 432f } : q.town != null ? new[] { 200f } : q.it != null || q.n.ValueKind != System.Text.Json.JsonValueKind.Undefined ? new[] { 204f, 214, 250, 300, 430 } : new[] { 206f, 250, 300, 360, 430 };
 			if (q.h != null)
 				HeadText(Lesson.In(q.h), Make, widths);

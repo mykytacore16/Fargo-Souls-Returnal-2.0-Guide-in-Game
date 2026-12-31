@@ -482,7 +482,9 @@ internal static partial class Book
 	{
 		if (!symbols.TryGetValue(k, out var s))
 			symbols[k] = s = Original(k);
-		if (s.item > 0)
+		if (k == "menu_hard")
+			Souls(cx, cy, size, c);
+		else if (s.item > 0)
 			Alive(s.item, cx, cy, size, c);
 		// own icons are made to the size of a tab, so their dots stay whole
 		else if (s.t != null)
@@ -517,6 +519,45 @@ internal static partial class Book
 		s = MathF.Max(1, MathF.Round(s * dot * 4)) / 4 / dot + .0005f;
 		(w, h) = (b.ink.Width * s, b.ink.Height * s);
 		return b.ink;
+	}
+
+	/// <summary>The souls of light and night run after each other like yin and yang, each one glitters as it does in the game. One round takes five seconds.</summary>
+	private static void Souls(float cx, float cy, float size, Color? c)
+	{
+		const float half = 11, way = 9;
+		float ui = Main.UIScale, sc = Math.Max(2, MathF.Floor(size * K * ui * 1.15f / (2 * (half + way)) * 4 + .02f)) / 4, a = Alpha, turn = Main.GlobalTimeWrappedHourly / 5 % 1 * MathHelper.TwoPi;
+		var o = P(cx, cy) * ui;
+		var pix = Tex("Pixel");
+		sharp.Add(() =>
+		{
+			Vector2 On(float r, float angle) => o + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * r * sc;
+			void Tail(float angle, Color near, Color far)
+			{
+				// it lies on the outer edge of the circle and gets thinner away from its soul
+				for (int i = 7; i >= 0; i--)
+				{
+					float w = MathF.Max(1, MathF.Round((4.4f - i * .36f) * sc));
+					var at = On(way + 4, angle - .85f - .19f * i) - new Vector2(w / 2);
+					at = new Vector2(MathF.Round(at.X), MathF.Round(at.Y)) / ui;
+					Sb.Draw(pix, at, null, (c ?? Color.Lerp(near, far, i / 7f)) * a, 0, Vector2.Zero, new Vector2(w / pix.Width, w / pix.Height) / ui, SpriteEffects.None, 0);
+				}
+			}
+			void Soul(int item, float angle)
+			{
+				var t = TextureAssets.Item[item].Value;
+				var src = Main.itemAnimations[item]?.GetFrame(t) ?? t.Bounds;
+				var ink = Measure.Item(item, t, src);
+				var at = On(way, angle) - new Vector2(ink.X + ink.Width / 2f, ink.Y + ink.Height / 2f) * sc;
+				at = new Vector2(MathF.Round(at.X), MathF.Round(at.Y)) / ui;
+				if (c == null)
+					Sb.Draw(t, at + new Vector2(1.4f, 2f) * K, src, Color.Black * .22f * a, 0, Vector2.Zero, sc / ui, SpriteEffects.None, 0);
+				Sb.Draw(t, at, src, (c ?? Color.White) * a, 0, Vector2.Zero, sc / ui, SpriteEffects.None, 0);
+			}
+			Tail(turn + MathHelper.Pi, new Color(123, 29, 220), new Color(63, 0, 123));
+			Tail(turn, new Color(220, 29, 183), new Color(123, 0, 78));
+			Soul(ItemID.SoulofNight, turn + MathHelper.Pi);
+			Soul(ItemID.SoulofLight, turn);
+		});
 	}
 
 	/// <summary>A thing in its present step of the animation. It keeps its size and its place, only the sparks around it reach further.</summary>
@@ -568,12 +609,15 @@ internal static partial class Book
 			case "summon": return It(ItemID.SummonerEmblem);
 			case "start": return It(ItemID.Acorn);
 			case "menu_pre": return It(ItemID.GuideVoodooDoll);
-			case "menu_hard": return It(ItemID.CrystalShard);
+			case "menu_hard":
+				It(ItemID.SoulofNight);
+				return It(ItemID.SoulofLight);
 			case "menu_final": return It(ItemID.LunarBar);
 			case "menu_souls": return It(GuideData.Item("FargowiltasSouls/UniverseSoul"));
 			case "menu_forces": return It(GuideData.Item("FargowiltasSouls/TerraForce"));
 			case "hm": return It(ItemID.Pwnhammer);
 			case "g_shop": return It(ItemID.DiscountCard);
+			case "g_craft": return It(ItemID.TinkerersWorkshop);
 			case "g_money": return It(ItemID.PiggyBank);
 			case "g_fight": return It(ItemID.AngelWings);
 			case "champ": return It(GuideData.Item("FargowiltasSouls/SigilOfChampions"));

@@ -284,6 +284,49 @@ internal static partial class Book
 		if (Studio.Get(name, Reader(name), out float a) is { } t)
 			Img(t, x, y, w, h, c * a, null, fx);
 	}
+	/// <summary>A photograph made to the size it has on the screen: every pixel is the mean of those it covers, so small things stay clear.</summary>
+	public static void Snapshot(string name, float x, float y, float w, float h, bool flip)
+	{
+		int pw = (int)MathF.Round(w * Dots), ph = (int)MathF.Round(h * Dots);
+		if (pw < 2 || ph < 2)
+			return;
+		var read = Reader("Plan/" + name);
+		if (Studio.Get($"plan|{name}|{pw}|{ph}", () => Fitted(read(), pw, ph), out float a) is not { } t)
+			return;
+		var at = P(x, y);
+		if (Math.Abs(K - Rest) < .001f)
+			at = new Vector2(MathF.Round(at.X * Main.UIScale), MathF.Round(at.Y * Main.UIScale)) / Main.UIScale;
+		Sb.Draw(t, at, null, Color.White * (Alpha * a), 0, Vector2.Zero, K / Dots, flip ? SpriteEffects.FlipHorizontally : 0, 0);
+	}
+
+	private static (byte[], int, int) Fitted((byte[] px, int w, int h) q, int w, int h)
+	{
+		if (q.w == w && q.h == h)
+			return q;
+		var res = new byte[w * h * 4];
+		float kx = q.w / (float)w, ky = q.h / (float)h;
+		for (int y = 0; y < h; y++)
+		{
+			float y0 = y * ky, y1 = Math.Min(q.h, y0 + Math.Max(1, ky));
+			for (int x = 0; x < w; x++)
+			{
+				float x0 = x * kx, x1 = Math.Min(q.w, x0 + Math.Max(1, kx)), r = 0, g = 0, b = 0, all = 0;
+				for (int j = (int)y0; j < y1; j++)
+				{
+					float wy = Math.Min(j + 1, y1) - Math.Max(j, y0);
+					for (int i = (int)x0; i < x1; i++)
+					{
+						float k = wy * (Math.Min(i + 1, x1) - Math.Max(i, x0));
+						int o = (j * q.w + i) * 4;
+						(r, g, b, all) = (r + q.px[o] * k, g + q.px[o + 1] * k, b + q.px[o + 2] * k, all + k);
+					}
+				}
+				int d = (y * w + x) * 4;
+				(res[d], res[d + 1], res[d + 2], res[d + 3]) = ((byte)(r / all + .5f), (byte)(g / all + .5f), (byte)(b / all + .5f), 255);
+			}
+		}
+		return (res, w, h);
+	}
 	public static void SoftSoon(string name) => Studio.Soon(name, Reader(name));
 
 	/// <summary>One drawing of one place in the book: which one, how large and by which movement of the hand.</summary>
