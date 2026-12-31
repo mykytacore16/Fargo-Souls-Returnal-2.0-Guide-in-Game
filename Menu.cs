@@ -15,6 +15,8 @@ internal static partial class Book
 	private static readonly string[] groups = { "pre", "hard", "final", "souls", "forces" };
 	private static readonly float[] fold = new float[5];
 	private static int unfolded = -2, menuFor = -2;
+	/// <summary>Another chapter was opened: its row has to be in sight.</summary>
+	private static bool sought;
 	private const float MenuTop = 16, MenuBottom = 600;
 	/// <summary>Everything is counted in square dots of the shell. A header is 18 high and its end is a half circle; around it lie 7 of leather on all sides, so the corner of the flap has the same centre.</summary>
 	private const int HeadC = 18, ItemC = 16, Between = 2, Round = 7;
@@ -24,7 +26,15 @@ internal static partial class Book
 	private static float scroll, scrollTo, listY, listH, extra;
 
 	/// <summary>How far the list sticks out of the book. On a narrow screen only the icons are left.</summary>
-	private static float MenuWidth => Math.Clamp((Main.screenWidth - O.X) / K - W - 26, 46, 200);
+	private static float MenuWidth => Math.Max(Slim, FullWidth);
+	/// <summary>Only the icons look out until the mouse comes.</summary>
+	private const float Slim = 36;
+	/// <summary>0: only icons, 1: the whole list is out.</summary>
+	private static float unrolled;
+	private static bool Roomy => FullWidth > 120;
+	private static bool OverMenu => In(W - 14, panelTop, panelRight - W + 20, panelBottom - panelTop);
+	private static float panelRight;
+	private static float FullWidth => Math.Clamp((Main.screenWidth - O.X) / K - W - 26, Slim, 190);
 
 	private static int GroupOf(int chapter) => Array.FindIndex(GuideData.Menu, l => l.Contains(chapter));
 
@@ -33,6 +43,7 @@ internal static partial class Book
 		if (menuFor != Chapter)
 		{
 			menuFor = Chapter;
+			sought = true;
 			// the list with the open chapter is always unfolded
 			if (GroupOf(Chapter) is var at and >= 0)
 				unfolded = at;
@@ -44,7 +55,12 @@ internal static partial class Book
 		}
 		var lists = GuideData.Menu.Select(l => l.Where(Progress.Unlocked).ToList()).ToArray();
 		// only whole rows are seen, none is cut in the middle
-		float room = MathF.Floor((MenuBottom - MenuTop - groups.Length * HeadH - (Round * 2 - Between) * U) / RowH) * RowH, w = Lay(W + MenuWidth, O.X) - W;
+		float room = MathF.Floor((MenuBottom - MenuTop - groups.Length * HeadH - (Round * 2 - Between) * U) / RowH) * RowH;
+		Glide(ref unrolled, Roomy && opening >= 1 && OverMenu ? 1 : 0, .22f);
+		if (unrolled < .004f) unrolled = 0;
+		if (unrolled > .996f) unrolled = 1;
+		float w = Lay(W + MathHelper.Lerp(Slim, MenuWidth, unrolled), O.X) - W;
+		panelRight = W + w + Round * U;
 		if (unfolded != scrolled)
 		{
 			// a list opens at the chapter that is being read
@@ -53,6 +69,9 @@ internal static partial class Book
 			scroll = scrollTo = at < 0 ? 0 : MathF.Round((at * RowH - room / 2 + RowH / 2) / RowH) * RowH;
 		}
 		extra = unfolded >= 0 ? Math.Max(0, lists[unfolded].Count * RowH - room) : 0;
+		if (sought && unfolded >= 0 && lists[unfolded].IndexOf(Chapter) is var line and >= 0 && (line * RowH < scrollTo - 1 || (line + 1) * RowH > scrollTo + room + 1))
+			scrollTo = MathF.Round((line * RowH - room / 2 + RowH / 2) / RowH) * RowH;
+		sought = false;
 		scrollTo = Math.Clamp(scrollTo, 0, extra);
 		Glide(ref scroll, MathF.Round(Math.Clamp(scrollTo, 0, extra) / RowH) * RowH, .25f);
 		var tall = new float[groups.Length];
@@ -93,7 +112,7 @@ internal static partial class Book
 			});
 			y += tall[g];
 		}
-		if (extra > 1 && fold[Math.Max(0, unfolded)] > .9f)
+		if (extra > 1 && unrolled > .5f && fold[Math.Max(0, unfolded)] > .9f)
 			Slider(w);
 	}
 
@@ -118,11 +137,15 @@ internal static partial class Book
 	/// <summary>The wheel over the list moves the list and not the pages.</summary>
 	private static bool MenuWheel(int wheel)
 	{
-		if (!In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop))
+		if (!OverMenu)
 			return false;
 		scrollTo = Math.Clamp(scrollTo - Math.Sign(wheel) * RowH * 2, 0, extra);
 		return true;
 	}
+
+	private const float IconAt = 12, NameAt = 33;
+	/// <summary>A name comes into sight as soon as its tongue is long enough for it.</summary>
+	private static float Fits(float w, float need) => Math.Clamp((w - need) / 14 + 1, 0, 1);
 
 	private static Color Band(int g) => g switch { 0 => new(186, 216, 140), 1 => new(240, 166, 198), 2 => new(142, 214, 206), 3 => new(196, 172, 240), _ => new(246, 204, 118) };
 
@@ -132,19 +155,23 @@ internal static partial class Book
 		var band = Color.Lerp(Band(g), h && any ? Color.White : new Color(90, 60, 60), any ? h ? .28f : 0 : .45f);
 		float mid = y + HeadC * U / 2;
 		Crisp(() => Flap("TabLong", W - 22, y, w + 22, HeadC * U, band, false));
-		Symbol("menu_" + groups[g], W + 24, mid, 30, any ? null : Color.Black * .55f);
-		if (w > 150)
+		Symbol("menu_" + groups[g], W + IconAt, mid, 30, any ? null : Color.Black * .55f);
+		if (Roomy && unrolled > 0)
 		{
 			string s = FargoGuide.T("Menu_" + groups[g]);
-			float room = w - 86, sc = Math.Min(.97f, .97f * room / Width(s, .97f));
-			Text(s, W + 44, mid - 10.4f * sc, sc, any ? Ink : Ink * .6f);
+			float room = MenuWidth - 74, sc = Math.Min(.97f, .97f * room / Width(s, .97f));
+			Text(s, W + NameAt, mid - 10.4f * sc, sc, (any ? Ink : Ink * .6f) * Fits(w, NameAt + Width(s, sc) + 30));
 			// the arrow stands in the centre of the round end
-			Crisp(() => Folder(fold[g], W + w - HeadC * U / 2, mid, any ? 1 : .5f));
+			Crisp(() => Folder(fold[g], W + w - HeadC * U / 2, mid, (any ? 1 : .5f) * Fits(w, NameAt + 30)));
 		}
 		Flush();
 		if (!h)
 			return;
-		HoverText = FargoGuide.T("Menu_" + groups[g]) + "\n" + FargoGuide.T(any ? on ? "MenuFold" : "MenuUnfold" : "MenuLocked");
+		// the names are written on the tongues, a hint is needed only where they are not or where nothing happens
+		if (!Roomy)
+			HoverText = FargoGuide.T("Menu_" + groups[g]);
+		if (!any)
+			HoverText = FargoGuide.T("MenuLocked");
 		if (!any || !Clicked())
 			return;
 		unfolded = on ? -1 : g;
@@ -155,31 +182,31 @@ internal static partial class Book
 	private static void Row(int c, float y, float w, bool active, float from, float to)
 	{
 		var ch = GuideData.Chapters[c];
-		bool cur = Card == 0 && c == Chapter, h = active && In(W - 4, Math.Max(y, from), w + 4, Math.Min(y + RowH, to) - Math.Max(y, from)) && !In(W + w - 16, from, 18, extra > 1 ? to - from : 0);
+		bool cur = Card == 0 && c == Chapter, h = active && In(W - 4, Math.Max(y, from), w + 4, Math.Min(y + RowH, to) - Math.Max(y, from)) && !In(W + w - 16, from, 18, extra > 1 && unrolled > .5f ? to - from : 0);
 		bool done = ch.ev < 2 && Progress.Done(ch) && ch.k != "start" && ch.k != "hm", ev = ch.ev == 1, news = !GuidePlayer.Local.Seen("open:" + ch.k);
 		// the tongue has the colour of its chapter, the one under the mouse and the open one are lighter
 		var col = Color.Lerp(Tint(ch.k), new Color(255, 250, 238), cur ? .66f : h ? .46f : .26f);
 		// events stand a little to the right under the boss that opens them
-		float ox = ev ? 15 : 0, x = ev ? W + 6 : W - 22, end = W + w - (extra > 1 ? 8 : 3) * U, wide = end - x, tall = ItemC * U, mid = y + tall / 2;
+		float ox = ev ? 15 * unrolled : 0, x = ev ? W - 8 + 14 * unrolled : W - 22, end = W + w - (extra > 1 ? MathHelper.Lerp(2, 8, unrolled) : 2 + unrolled) * U, wide = end - x, tall = ItemC * U, mid = y + tall / 2;
 		Crisp(() =>
 		{
 			Flap(ev ? "Pill" : "Tab", x, y, wide, tall, col, false);
 			if (news)
 				Tongue(ev ? "Pill" : "Tab", x, y, wide, tall, Color.White * (.22f + .18f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5)));
 		});
-		Icon(c, W + 24 + ox, mid, cur || h ? 28 : 26);
-		if (w > 150)
+		Icon(c, W + IconAt - 1 + ox, mid, cur || h ? 28 : 26);
+		if (Roomy && unrolled > 0)
 		{
-			float room = w - 72 - ox - (done ? 22 : 0), big = ev ? .84f : .90f, s = Math.Min(big, big * room / Width(ch.Name, big));
+			float room = MenuWidth - 60 - ox - (done ? 22 : 0), big = ev ? .84f : .90f, s = Math.Min(big, big * room / Width(ch.Name, big));
 			// what nobody has to do is written paler
-			Text(ch.Name, W + 44 + ox, mid - 10.4f * s, s, cur ? Red : ev && RoadMap.Need(ch.k) == "free" ? Ink * .72f : Ink);
-			if (done)
+			Text(ch.Name, W + NameAt + ox, mid - 10.4f * s, s, (cur ? Red : ev && RoadMap.Need(ch.k) == "free" ? Ink * .72f : Ink) * Fits(w, NameAt + ox + Width(ch.Name, s) + 18));
+			if (done && unrolled > .9f)
 				Crisp(() => Piece("Check", end - 9 * U, mid, Color.White));
 		}
 		string need = ev ? RoadMap.Need(ch.k) : null;
 		if (!h)
 			return;
-		HoverText = ch.Name + (Progress.Done(ch) ? "" : "\n" + FargoGuide.T(ev ? "NotBeatenEvent" : "NotBeaten")) + (need != null ? "\n" + FargoGuide.T("NeedTip_" + need) : "");
+		HoverText = !Roomy ? ch.Name : need != null ? FargoGuide.T("NeedTip_" + need) : null;
 		if (Clicked())
 			Go(c);
 	}

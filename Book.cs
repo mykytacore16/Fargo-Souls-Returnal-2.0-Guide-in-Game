@@ -90,7 +90,7 @@ internal static partial class Book
 			return;
 		Main.playerInventory = false;
 		ChecklistLink.Close();
-		(opening, bound, placed, drawer, waited) = (0, false, false, 0, 0);
+		(opening, bound, placed, waited, drawer, unrolled) = (0, false, false, 0, 0, 0);
 		(turn, queue) = (1, 0);
 		asked = 0;
 		// the pages made in advance are still right if nobody was beaten since then
@@ -484,7 +484,7 @@ internal static partial class Book
 		lead = 0;
 		leadChapter = -1;
 		Search.Input();
-		bool over = In(-60, -44, W + 60, H + 94) || In(W - 4, MenuTop, MenuWidth + 26, MenuBottom - MenuTop) || OverBar || OverDrawer || In(908, -46, 58, 50);
+		bool over = In(-60, -44, W + 60, H + 94) || OverMenu || OverBar || OverDrawer || In(908, -46, 58, 50);
 
 		// its shadow grows with it
 		float open = whole ? 1 : Turned, half = 500 * (1 - Math.Clamp(open * 2 - 1, 0, 1));
@@ -494,7 +494,7 @@ internal static partial class Book
 		if (flat)
 		{
 			Away((1 - Slid(.60f, .36f)) * 110, 0, Drawer);
-			Away((1 - Slid(.58f, .36f)) * -(MenuWidth + 44), 0, Menu);
+			Away((1 - Slid(.58f, .36f)) * -(Slim + 60), 0, Menu);
 			Away(0, (1 - Slid(.64f, .32f)) * 74, () =>
 			{
 				ClassTabs();

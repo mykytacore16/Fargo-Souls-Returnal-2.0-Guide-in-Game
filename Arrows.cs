@@ -53,7 +53,7 @@ internal static partial class Book
 		int wide = t.Width / frames;
 		float ui = Main.UIScale, s = Dot / 2f;
 		var at = new Vector2(MathF.Round((O.X + cx * K) * ui - wide * s / 2), MathF.Round((O.Y + cy * K) * ui - t.Height * s / 2)) / ui;
-		Sb.Draw(t, at, new Rectangle((int)MathF.Round(open * (frames - 1)) * wide, 0, wide, t.Height), Color.White * (alpha * Alpha), 0, Vector2.Zero, s / ui, SpriteEffects.None, 0);
+		Sb.Draw(t, at, new Rectangle((int)MathF.Round(Math.Min(1, open * 1.3f) * (frames - 1)) * wide, 0, wide, t.Height), Color.White * (alpha * Alpha), 0, Vector2.Zero, s / ui, SpriteEffects.None, 0);
 	}
 
 	private static readonly Dictionary<(int, int, int, int, int), (Quill.Drawn d, Vector2 at, Vector2 size)> ways = new();

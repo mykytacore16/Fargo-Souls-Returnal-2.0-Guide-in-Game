@@ -477,7 +477,37 @@ internal static partial class Book
 			Alive(s.item, cx, cy, size, c);
 		// own icons are made to the size of a tab, so their dots stay whole
 		else if (s.t != null)
-			Pixels(s.t, s.r, cx, cy, size, k.StartsWith("g_") ? size * .86f : size, 1.9f, c);
+		{
+			if (k.StartsWith("g_"))
+				Pixels(s.t, s.r, cx, cy, size, size * .86f, 1.9f, c);
+			else
+				Pixels(s.t, Body(k, s.t, s.r ?? s.t.Bounds, size, out float w, out float h), cx, cy, w, h, 1.9f, c);
+		}
+	}
+
+	private static readonly Dictionary<string, (Rectangle ink, int dots)> iconInk = new();
+	/// <summary>Heads with wide horns or an empty edge must not look smaller than the others: every icon covers about the same area, it may only be a little wider or higher.</summary>
+	private static Rectangle Body(string k, Texture2D t, Rectangle src, float size, out float w, out float h)
+	{
+		if (!iconInk.TryGetValue(k, out var b))
+		{
+			var px = new Color[src.Width * src.Height];
+			t.GetData(0, src, px, 0, px.Length);
+			int x0 = src.Width, y0 = src.Height, x1 = -1, y1 = -1, n = 0;
+			for (int i = 0; i < px.Length; i++)
+				if (px[i].A > 60)
+				{
+					int x = i % src.Width, y = i / src.Width;
+					(x0, y0, x1, y1, n) = (Math.Min(x0, x), Math.Min(y0, y), Math.Max(x1, x), Math.Max(y1, y), n + 1);
+				}
+			iconInk[k] = b = n == 0 ? (src, src.Width * src.Height) : (new Rectangle(src.X + x0, src.Y + y0, x1 - x0 + 1, y1 - y0 + 1), n);
+		}
+		float s = Math.Min(size * .90f / MathF.Sqrt(b.dots), Math.Min(size * 1.34f / b.ink.Width, size * 1.14f / b.ink.Height));
+		// the nearest step, not the next smaller one
+		float dot = K * Main.UIScale;
+		s = MathF.Max(1, MathF.Round(s * dot * 4)) / 4 / dot + .0005f;
+		(w, h) = (b.ink.Width * s, b.ink.Height * s);
+		return b.ink;
 	}
 
 	/// <summary>A thing in its present step of the animation. It keeps its size and its place, only the sparks around it reach further.</summary>
