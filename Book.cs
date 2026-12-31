@@ -112,13 +112,8 @@ internal static partial class Book
 		}
 	}
 
-	/// <summary>The first unfinished chapter after the last finished one.</summary>
-	public static int CurrentChapter()
-	{
-		var l = GuideData.Chapters;
-		int last = l.FindLastIndex(c => c.ev == 0 && c.k != "hm" && Progress.Done(c));
-		return Math.Clamp(last + 1, 0, Progress.Top());
-	}
+	/// <summary>The chapter that is worth reading now.</summary>
+	public static int CurrentChapter() => Math.Clamp(Progress.Next(), 0, Progress.Top());
 
 	public static void Go(int chapter, int spread = 0, int dir = 0)
 	{

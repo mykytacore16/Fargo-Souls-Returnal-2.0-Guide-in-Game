@@ -1049,20 +1049,20 @@
   {
    "k": "twins",
    "need": "must",
-   "ru": "Первый из трёх. Пока не побеждены все трое, Плантеру не вызвать.",
-   "en": "The first of three. Plantera cannot be called until all three are beaten."
+   "ru": "Один из трёх, порядок любой. Пока не побеждены все трое, Плантера ждёт.",
+   "en": "One of three, in any order. Plantera waits until all three are beaten."
   },
   {
    "k": "destroyer",
    "need": "must",
-   "ru": "Второй из трёх. С него Эссенция могущества и святые слитки.",
-   "en": "The second of three. It drops Souls of Might and Hallowed Bars."
+   "ru": "Один из трёх, порядок любой. С него Эссенция могущества и святые слитки.",
+   "en": "One of three, in any order. It drops Souls of Might and Hallowed Bars."
   },
   {
    "k": "prime",
    "need": "must",
-   "ru": "Третий из трёх. Теперь можно копать хлорофит, и вырастают бутоны Плантеры.",
-   "en": "The third of three. Now you can mine chlorophyte, and Plantera's Bulbs grow."
+   "ru": "Один из трёх, порядок любой. Когда побеждены все трое, можно копать хлорофит, и вырастают бутоны Плантеры.",
+   "en": "One of three, in any order. When all three are beaten, you can mine chlorophyte, and Plantera's Bulbs grow."
   },
   {
    "k": "life",
@@ -1073,8 +1073,8 @@
   {
    "k": "plant",
    "need": "must",
-   "ru": "Ключ от храма, где спит Голем. В Темнице появляется эктоплазма.",
-   "en": "The key to the temple where Golem sleeps. Ectoplasm appears in the Dungeon."
+   "ru": "Идите к ней после всех трёх механических боссов. С неё Ключ от храма, где спит Голем, а в Темнице появляется эктоплазма.",
+   "en": "Go to her after all three mechanical bosses. She drops the key to the temple where Golem sleeps, and Ectoplasm appears in the Dungeon."
   },
   {
    "k": "ev_eclipse",

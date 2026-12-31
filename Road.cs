@@ -452,7 +452,11 @@ internal static partial class Pages
 		if (at < 0)
 			return;
 		var next = new List<RoadMap.Step>();
-		foreach (var s in RoadMap.Steps.Skip(at + 1))
+		// the others of the same tier that still live come first, and nothing follows the mechanical bosses until all three are beaten
+		var others = RoadMap.Steps.Where(s => s.k != k && Progress.Tier(k).Contains(s.k) && !Progress.Done(GuideData.Chapters.Find(c => c.k == s.k))).ToList();
+		bool hold = others.Any(s => s.need == "must");
+		next.AddRange(others.Where(s => hold || Array.IndexOf(RoadMap.Steps, s) < at));
+		foreach (var s in RoadMap.Steps.Skip(hold ? RoadMap.Steps.Length : at + 1))
 		{
 			if (s.k is "eater" or "brain" && (s.k == "brain") != WorldGen.crimson || !RoadMap.Seen(s))
 				continue;

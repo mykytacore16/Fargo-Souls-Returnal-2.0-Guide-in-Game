@@ -414,7 +414,7 @@ internal static partial class Pages
 	{
 		int At(string k) => GuideData.Chapters.Find(q => q.k == k).Index;
 		int i = c.Index;
-		int hm = At("hm"), ml = At("champ");
+		int hm = At("hm"), ml = At("ml");
 		var l = new List<int> { i >= ml ? ItemID.SuperHealingPotion : i >= hm ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, ItemID.IronskinPotion, ItemID.RegenerationPotion, ItemID.SwiftnessPotion };
 		if (i >= At("eater")) l.Add(ItemID.EndurancePotion);
 		if (i >= At("bee")) { l.Add(ItemID.WrathPotion); l.Add(ItemID.RagePotion); }
@@ -422,7 +422,8 @@ internal static partial class Pages
 		if (cls is null or "ranged") l.Add(ItemID.ArcheryPotion);
 		if (cls is null or "magic") { l.Add(ItemID.MagicPowerPotion); l.Add(ItemID.ManaRegenerationPotion); }
 		if (cls is null or "summon") l.Add(ItemID.SummoningPotion);
-		if (cls is "melee") l.Add(i >= hm ? ItemID.FlaskofIchor : ItemID.FlaskofFire);
+		// the station for flasks is sold by the Witch Doctor, he comes after the Queen Bee
+		if (cls is "melee" && i > At("bee")) l.Add(i < hm ? ItemID.FlaskofFire : WorldGen.crimson ? ItemID.FlaskofIchor : ItemID.FlaskofCursedFlames);
 		return l;
 	}
 

@@ -49,7 +49,11 @@ internal class WayMap : Block
 		}
 		// after the last boss that was beaten; what was left out before stays without a tick
 		int past = points.FindLastIndex(p => p.Done && p.C < GuideData.Bosses);
-		here = points.FindIndex(Math.Max(0, past), p => p.Need is "must" or "soul" && !p.Done);
+		// a boss that cannot be skipped is never passed by: Plantera waits for all three mechanical ones
+		int gate = points.FindIndex(p => p.C < GuideData.Bosses && p.Need == "must" && !p.Done);
+		if (past >= 0 && Progress.Tier(GuideData.Chapters[points[past].C].k) is { Length: > 0 } tier)
+			past = Math.Min(past, points.FindIndex(p => GuideData.Chapters[p.C].k == tier[0]));
+		here = gate >= 0 && past > gate ? gate : points.FindIndex(Math.Max(0, past), p => p.Need is "must" or "soul" && !p.Done);
 		walked = here < 0 ? whole : points[here].Along;
 		All = points.Count(p => p.Need != "goal");
 		Behind = points.Count(p => p.Done);

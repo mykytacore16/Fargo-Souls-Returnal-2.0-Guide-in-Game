@@ -23,7 +23,7 @@ internal static class Herald
 		var l = GuideData.Chapters;
 		if (l.Count == 0)
 			return;
-		var now = Enumerable.Range(0, GuideData.Handbook).Where(Progress.Reached).ToHashSet();
+		var now = Enumerable.Range(0, GuideData.Handbook).Where(c => Progress.Reached(c) && (c < GuideData.Bosses || Progress.Timely(c))).ToHashSet();
 		var (before, soft) = (reached, !hard);
 		(reached, hard) = (now, Main.hardMode);
 		if (before == null || quiet > 0)
@@ -87,7 +87,7 @@ internal static class Hints
 		int next = Book.CurrentChapter();
 		if (next >= 0 && !me.Seen("open:" + l[next].k))
 			Add(next, l[next].k is "start" or "hm" ? "HintBook" : "HintBoss");
-		int ev = Enumerable.Range(GuideData.Bosses, GuideData.Handbook - GuideData.Bosses).OrderBy(c => RoadMap.Need(l[c].k) == "must" ? 0 : 1).FirstOrDefault(c => Progress.Reached(c) && !Progress.Done(l[c]) && RoadMap.Need(l[c].k) is "must" or "soul" && !me.Seen("open:" + l[c].k), -1);
+		int ev = Enumerable.Range(GuideData.Bosses, GuideData.Handbook - GuideData.Bosses).OrderBy(c => RoadMap.Need(l[c].k) == "must" ? 0 : 1).FirstOrDefault(c => Progress.Reached(c) && !Progress.Done(l[c]) && Progress.Timely(c) && RoadMap.Need(l[c].k) is "must" or "soul" && !me.Seen("open:" + l[c].k), -1);
 		Add(ev, "HintEvent");
 		foreach (string k in books)
 		{

@@ -366,6 +366,43 @@ internal static class Progress
 		_ => c.b.Where(b => !b.Mini).All(Down),
 	};
 
+	/// <summary>Bosses of one tier: they are fought in any order, and all of them come before what follows.</summary>
+	private static readonly string[] mechs = { "twins", "destroyer", "prime" }, late = { "betsy", "empress", "duke" };
+	public static string[] Tier(string k) => mechs.Contains(k) ? mechs : late.Contains(k) ? late : Array.Empty<string>();
+
+	/// <summary>The evil of the other kind of world.</summary>
+	private static bool Foreign(string k) => k is "eater" or "brain" && k == "brain" != WorldGen.crimson;
+
+	/// <summary>
+	/// The chapter that comes next: the first unfinished one after the last victory, but never past a boss that cannot be skipped.
+	/// Whoever beats Skeletron Prime first is sent to the other two mechanical bosses and not to Plantera.
+	/// </summary>
+	public static int Next()
+	{
+		var l = GuideData.Chapters;
+		bool Waits(int i) => !Foreign(l[i].k) && !Done(l[i]);
+		var all = Enumerable.Range(0, GuideData.Bosses).ToList();
+		int last = all.LastOrDefault(i => l[i].k != "hm" && Done(l[i])), gate = all.FirstOrDefault(i => RoadMap.Need(l[i].k) == "must" && Waits(i), GuideData.Bosses - 1);
+		if (last >= gate)
+			return gate;
+		string k = l[last].k;
+		// what to gather at the start and in early Hardmode is read before the next boss
+		if (k == "start" && !GuidePlayer.Local.Seen("open:start"))
+			return last;
+		if (k == "wof" && !GuidePlayer.Local.Seen("open:hm"))
+			return last + 1;
+		int from = Tier(k) is { Length: > 0 } t ? l.FindIndex(c => c.k == t[0]) : last + 1;
+		return Enumerable.Range(from, gate - from + 1).FirstOrDefault(Waits, gate);
+	}
+
+	/// <summary>Is it already time for this event: the eclipse may come after one mechanical boss, but it is worth something only after Plantera.</summary>
+	public static bool Timely(int e)
+	{
+		string under = RoadMap.Of(GuideData.Chapters[e].k)?.under;
+		int at = under == null ? -1 : GuideData.Chapters.FindIndex(c => c.k == under), next = Next();
+		return at < next || at == next && RoadMap.Need(under) is "good" or "free" || Done(GuideData.Chapters[at]);
+	}
+
 	/// <summary>Index of the last chapter the player may read. Each victory opens the next one.</summary>
 	public static int Top()
 	{
@@ -373,9 +410,10 @@ internal static class Progress
 		int top = 1;
 		for (int i = 0; i < GuideData.Bosses; i++)
 			if (Done(l[i]) || (l[i].k == "champ" && l[i].b.Any(Down)))
-				top = Math.Max(top, i + 1);
-		// bosses of one tier can be fought in any order, so their chapters open together
-		while (top < GuideData.Bosses - 1 && l[top].k is "eater" or "hm" or "twins" or "destroyer" or "betsy" or "empress" or "duke" or "champ")
+				// what follows the mechanical bosses opens when all three are beaten
+				top = Math.Max(top, mechs.Contains(l[i].k) && !l.Where(c => mechs.Contains(c.k)).All(Done) ? l.FindIndex(c => c.k == mechs[^1]) : i + 1);
+		// bosses of one tier can be fought in any order, so their chapters open together; nobody has to wait for a boss that is only there if you like
+		while (top < GuideData.Bosses - 1 && (l[top].k is "eater" or "hm" or "twins" or "destroyer" or "betsy" or "empress" or "duke" || RoadMap.Need(l[top].k) is "good" or "free"))
 			top++;
 		return Math.Min(top, GuideData.Bosses - 1);
 	}
