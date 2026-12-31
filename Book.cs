@@ -90,7 +90,7 @@ internal static partial class Book
 			return;
 		Main.playerInventory = false;
 		ChecklistLink.Close();
-		(opening, bound, placed, waited, drawer, unrolled) = (0, false, false, 0, 0, 0);
+		(opening, drawer, unrolled) = (Covering, 0, 0);
 		(turn, queue) = (1, 0);
 		asked = 0;
 		// the pages made in advance are still right if nobody was beaten since then
@@ -104,23 +104,12 @@ internal static partial class Book
 			Chapter = CurrentChapter();
 			Spread = 0;
 		}
-		// the cover turns only once, when this character opens the book in this world for the first time: there lies the whole way
-		if (GuidePlayer.Local.Seen("unfolded"))
+		// the first time the whole book opens before the eyes, at the way that lies ahead
+		if (Curtain())
 		{
-			(opening, bound) = (Covering, true);
-			return;
+			(Chapter, Card, Spread, built) = (-1, 0, 0, null);
+			trail.Clear();
 		}
-		GuidePlayer.Local.Mark("unfolded");
-		(Chapter, Card, Spread, built) = (-1, 0, 0, null);
-		trail.Clear();
-	}
-
-	/// <summary>The cover turns once more for whoever asks.</summary>
-	internal static void Encore()
-	{
-		GuidePlayer.Local.Unmark("unfolded");
-		SetOpen(false, false);
-		SetOpen(true);
 	}
 
 	/// <summary>The first unfinished chapter after the last finished one.</summary>
@@ -279,7 +268,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Cover", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -463,7 +452,7 @@ internal static partial class Book
 		// whoever turns a page at once does not wait for the cover
 		if (turn < 1)
 			opening = 1;
-		if (opening < 1 && bound)
+		if (opening < 1 && !staged)
 			opening = Math.Min(1, opening + beat / Unfolding);
 		// the clock of the turn begins when its pictures are ready
 		if (ready2)
@@ -477,20 +466,9 @@ internal static partial class Book
 		Ahead();
 		K = Rest;
 		O = home = new((int)((Main.screenWidth - W * K) / 2), (int)((Main.screenHeight - H * K) / 2));
-		bool whole = opening >= 1, flat = whole || opening >= Covering;
-		if (!whole && !bound)
-		{
-			// the pictures of the closed book are painted before the next frame
-			placed = true;
-			Main.LocalPlayer.mouseInterface = true;
-			// if they cannot be painted the book simply lies there open
-			if (++waited > 12)
-				opening = 1;
+		if (Play())
 			return;
-		}
-		// the closed book lies in the middle, while it opens its spine gets there
-		if (!flat)
-			O += new Vector2(-W / 4 * (1 - Turned), 26 * MathF.Pow(1 - Math.Clamp(opening / .14f, 0, 1), 2)) * K;
+		bool whole = opening >= 1;
 
 		Mouse = !PlayerInput.IgnoreMouseInterface && !RecipeLink.MouseOver() && opening > .9f;
 		RecipeType = Main.GameUpdateCount % 10 == 0 ? RecipeLink.Showing() : RecipeType;
@@ -503,42 +481,29 @@ internal static partial class Book
 		Search.Input();
 		bool over = In(-60, -44, W + 60, H + 94) || OverMenu || OverBar || OverDrawer || In(908, -46, 58, 50);
 
-		// its shadow grows with it
-		float open = whole ? 1 : Turned, half = 500 * (1 - Math.Clamp(open * 2 - 1, 0, 1));
-		Alpha = whole ? 1 : Math.Clamp(opening / .10f, 0, 1);
-		Img(Tex("Shadow"), -70 + half, -40, W + 140 - half, H + 110, Color.White * .55f);
-		Alpha = 1;
-		if (flat)
+		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
+		Away((1 - Slid(.60f, .36f)) * 110, 0, Drawer);
+		Away((1 - Slid(.58f, .36f)) * -(Slim + 60), 0, Menu);
+		Away(0, (1 - Slid(.64f, .32f)) * 74, () =>
 		{
-			Away((1 - Slid(.60f, .36f)) * 110, 0, Drawer);
-			Away((1 - Slid(.58f, .36f)) * -(Slim + 60), 0, Menu);
-			Away(0, (1 - Slid(.64f, .32f)) * 74, () =>
-			{
-				ClassTabs();
-				Closer();
-			});
-			Flush();
-			Away(0, (1 - Slid(.66f, .32f)) * -110, () =>
-			{
-				Crisp(() => Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White));
-				Bar();
-			});
-			if (!whole)
-			{
-				Away(0, (1 - Slid(.62f, .32f)) * 74, Search.Draw);
-				Main.LocalPlayer.mouseInterface = true;
-			}
-			Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
-		}
-		else
+			ClassTabs();
+			Closer();
+		});
+		Flush();
+		Away(0, (1 - Slid(.66f, .32f)) * -110, () =>
 		{
-			Unfold();
+			Crisp(() => Img(Tex("Ribbon"), 486, 592, 28, 92, Color.White));
+			Bar();
+		});
+		if (!whole)
+		{
+			Away(0, (1 - Slid(.62f, .32f)) * 74, Search.Draw);
 			Main.LocalPlayer.mouseInterface = true;
-			PlayerInput.LockVanillaMouseScroll("FargoGuide/Book");
-			return;
 		}
+		Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
 
-		const float a0 = 1;
+		// after the reel the ink of the pages comes through slowly
+		float a0 = ink;
 		Leaves(a0);
 		Alpha = a0;
 		Footer();
