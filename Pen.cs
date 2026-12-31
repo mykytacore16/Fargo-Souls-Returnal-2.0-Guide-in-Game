@@ -745,10 +745,11 @@ internal static partial class Book
 	/// <summary>Width and height a long creature needs, as a proportion.</summary>
 	public const float LongAspect = 2.3f;
 
-	/// <summary>The whole body on a wave, every part turned along it.</summary>
+	/// <summary>The whole body on a wave, every part turned along it. The sheets look upwards: who has a back and a belly is mirrored on the way to the left, exactly as in the game, or it would lie on its back.</summary>
 	private static void Serpent(int npc, float x, float y, float w, float h, bool flip)
 	{
 		var (parts, step) = Long(npc).Value;
+		bool mirrored = npc is NPCID.WyvernHead or NPCID.CultistDragonHead or NPCID.BloodEelHead;
 		foreach (int p in parts)
 			Measure.Ready(TextureAssets.Npc[p]);
 		float length = step * (parts.Length - 1);
@@ -782,7 +783,7 @@ internal static partial class Book
 					var p = points[i] - middle;
 					if (flip)
 						(d.X, p.X) = (-d.X, -p.X);
-					Sb.Draw(t, at + p * s * K + (shade ? new Vector2(1.6f, 2.6f) * K : Vector2.Zero), src, (shade ? Color.Black * .2f : Color.White) * a, MathF.Atan2(d.Y, d.X) + MathHelper.PiOver2, src.Size() / 2, s * K, flip ? SpriteEffects.FlipHorizontally : 0, 0);
+					Sb.Draw(t, at + p * s * K + (shade ? new Vector2(1.6f, 2.6f) * K : Vector2.Zero), src, (shade ? Color.Black * .2f : Color.White) * a, MathF.Atan2(d.Y, d.X) + MathHelper.PiOver2, src.Size() / 2, s * K, mirrored && !flip ? SpriteEffects.FlipHorizontally : 0, 0);
 				}
 		});
 	}
