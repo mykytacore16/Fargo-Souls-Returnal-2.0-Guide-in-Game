@@ -883,7 +883,7 @@ UI: {
 	FargoBindsAny: You choose their keys in the skill menu, the button of the menu is in the inventory.
 	FargoCopyParts: The Enchanted Tree makes copies, of its parts as well. Price of one: {0}.
 	A2Same: The same place as {0}.
-	A2Instead: These will do too: {0}.
+	A2Instead: Until you have it, use: {0}.
 	A2More: These are good too
 	A2Normal: Filmed without Eternity Mode. Eternity adds more attacks.
 	A2AllWork: Everything works on it: fire, poison, ichor and curses.
