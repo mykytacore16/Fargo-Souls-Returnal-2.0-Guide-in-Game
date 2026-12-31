@@ -81,6 +81,7 @@ public class GuidePlayer : ModPlayer
 	internal static GuidePlayer Local => Main.LocalPlayer.GetModPlayer<GuidePlayer>();
 	internal bool Seen(string k) => seen.Contains(Key(k));
 	internal void Mark(string k) => seen.Add(Key(k));
+	internal void Unmark(string k) => seen.Remove(Key(k));
 	/// <summary>A chapter was opened. In Hardmode some of them have new advice, that is remembered apart.</summary>
 	internal void Read(string k)
 	{

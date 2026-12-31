@@ -1,6 +1,6 @@
 displayName = Fargo Souls Returnal 2.0 Guide in Game
 author = mykytacore16
-version = 5.9
+version = 6.0
 side = Client
 sortBefore = RecipeBrowser
 homepage = https://github.com/mykytacore16/Fargo-Souls-Returnal-2.0-Guide-in-Game

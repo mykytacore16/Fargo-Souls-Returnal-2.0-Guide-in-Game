@@ -71,6 +71,12 @@ UI: {
 	SubTitle: One chapter for every boss
 	Button: Guide
 	CoverName: Guide
+	Encore: Watch the book open once more
+	Way: Your way
+	WayUnknown: Still unknown. You will find out on the way.
+	WayHere: You are here
+	WayCount: "{0} of {1} done"
+	WayNext: Next:
 	HintBoss: The next boss. Read this before the fight.
 	HintEvent: You need this event and have not read about it yet.
 	HintBook: You have not read this yet. It helps you right now.

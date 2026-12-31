@@ -104,6 +104,23 @@ internal static partial class Book
 			Chapter = CurrentChapter();
 			Spread = 0;
 		}
+		// the cover turns only once, when this character opens the book in this world for the first time: there lies the whole way
+		if (GuidePlayer.Local.Seen("unfolded"))
+		{
+			(opening, bound) = (Covering, true);
+			return;
+		}
+		GuidePlayer.Local.Mark("unfolded");
+		(Chapter, Card, Spread, built) = (-1, 0, 0, null);
+		trail.Clear();
+	}
+
+	/// <summary>The cover turns once more for whoever asks.</summary>
+	internal static void Encore()
+	{
+		GuidePlayer.Local.Unmark("unfolded");
+		SetOpen(false, false);
+		SetOpen(true);
 	}
 
 	/// <summary>The first unfinished chapter after the last finished one.</summary>

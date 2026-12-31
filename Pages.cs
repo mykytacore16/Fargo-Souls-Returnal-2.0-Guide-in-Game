@@ -967,6 +967,24 @@ internal class Toggle : Block
 	}
 }
 
+/// <summary>A line of the pen that does something when it is clicked.</summary>
+internal class Command : Block
+{
+	private readonly string text;
+	private readonly Action run;
+	private readonly float s;
+	public Command(string text, Action run, float w) { this.text = text; this.run = run; W = w; H = 32; s = Math.Min(.94f, .94f * w / Book.Width(text, .94f)); }
+	public override void Draw(float x, float y)
+	{
+		float w = Book.Width(text, s);
+		bool h = Book.In(x - 2, y, w + 4, 28);
+		Book.Text(text, x, y + 2, s, h ? Book.Red : Book.Accent);
+		Book.Under(x, y + 25, w, (h ? Book.Red : Book.Accent) * .7f, h ? 1.9f : 1.2f, 4);
+		if (h && Book.Clicked())
+			run();
+	}
+}
+
 /// <summary>Large item.</summary>
 internal class CardArt : Block
 {

@@ -757,17 +757,27 @@ internal static partial class Pages
 	{
 		Start("contents");
 		var l = GuideData.Chapters;
+		// the very first thing in the book is the way that lies ahead
 		New(0);
-		var title = new Heading(FargoGuide.T("Title"), .70f, 5);
+		Put(new Heading(FargoGuide.T("Way"), .70f, 5), 20, 0);
+		sheet.Mark(0, 0, Page.Width, 52);
+		var left = new WayMap(0);
+		Put(left, 0, 0);
+		left.Occupy(sheet, 0, 0);
+		Put(new Further(global::FargoGuide.Lore.Road, -1, FargoGuide.T("Road"), FargoGuide.T("RoadSay"), 4, 300), 60, 436);
+		sheet.Mark(50, 430, 320, 54);
+		New(0);
+		var right = new WayMap(1);
+		Put(right, 0, 0);
+		right.Occupy(sheet, 0, 0);
+		Put(new WayCount(right, 330), 40, 434);
+		sheet.Mark(30, 430, 350, 54);
+
+		New(0);
+		var title = new Heading(FargoGuide.T("Contents"), .62f, 5);
 		Put(title, 20, 0);
 		sheet.Mark(0, 0, Page.Width, 50);
 		float y = 56;
-		if (RoadMap.Steps.Length > 0)
-		{
-			Put(new Further(global::FargoGuide.Lore.Road, -1, FargoGuide.T("Road"), FargoGuide.T("RoadSay"), 4, Page.Width - 20), 8, y);
-			sheet.Mark(0, y, Page.Width, 48);
-			y += 52;
-		}
 		void Line(int i)
 		{
 			if (y + 34 > Page.Height)
@@ -782,7 +792,7 @@ internal static partial class Pages
 		int shown = Math.Min(GuideData.Bosses, GuideConfig.Instance.ShowAllChapters ? GuideData.Bosses : Progress.Top() + 2);
 		for (int i = 0; i < shown; i++)
 			Line(i);
-		if (pages.Count == 1)
+		if (pages.Count == 3)
 		{
 			New(0);
 			y = 6;
@@ -828,6 +838,7 @@ internal static partial class Pages
 		Head("HowTo", w => new TextBlock(FargoGuide.T("HowToText"), .90f, Book.Ink, w), 300, 340, 390, 430);
 		Place(_ => new Toggle(FargoGuide.T("ShowAll"), () => GuideConfig.Instance.ShowAllChapters, () => { var q = GuideConfig.Instance; q.ShowAllChapters = !q.ShowAllChapters; q.SaveChanges(null, null, true, false); }), 436);
 		Place(_ => new Toggle(FargoGuide.T("ShowTricks"), () => GuideConfig.Instance.ShowTricks, () => { var q = GuideConfig.Instance; q.ShowTricks = !q.ShowTricks; q.SaveChanges(null, null, true, false); }), 436);
+		Place(w => new Command(FargoGuide.T("Encore"), Book.Encore, w), 340, 436);
 		return End();
 	}
 
