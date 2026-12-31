@@ -47,11 +47,11 @@ public class GuideConfig : ModConfig
 	[DefaultValue(true)]
 	public bool ShowButton { get; set; } = true;
 
-	[DefaultValue(100)]
+	[DefaultValue(120)]
 	[Range(60, 140)]
 	[Increment(5)]
 	[Slider]
-	public int BookSize { get; set; } = 100;
+	public int BookSize { get; set; } = 120;
 
 	/// <summary>A chapter about shortcuts and exploits. It spoils the game a little, so it is off.</summary>
 	[DefaultValue(false)]

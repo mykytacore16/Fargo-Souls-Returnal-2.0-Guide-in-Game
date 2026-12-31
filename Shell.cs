@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.GameContent;
 
 namespace FargoGuide;
 
@@ -107,6 +108,23 @@ internal static partial class Book
 	}
 
 	private static float Edge(float v, float origin) => MathF.Round((origin + v * K) * Main.UIScale) / Main.UIScale;
+
+	/// <summary>A plain strip of whole dots.</summary>
+	private static void Strip(float x, float y, float w, float h, Color c)
+	{
+		float ui = Main.UIScale;
+		Vector2 a = new(MathF.Round((O.X + x * K) * ui), MathF.Round((O.Y + y * K) * ui)), b = new(MathF.Round((O.X + (x + w) * K) * ui), MathF.Round((O.Y + (y + h) * K) * ui));
+		Sb.Draw(TextureAssets.MagicPixel.Value, a / ui, new Rectangle(0, 0, 1, 1), c * Alpha, 0, Vector2.Zero, (b - a) / ui, SpriteEffects.None, 0);
+	}
+
+	/// <summary>A picture of the shell that stands with its lower right corner in a point, mirrored with its lower left one.</summary>
+	private static void Corner(string name, float x, float y, bool mirror)
+	{
+		var t = Tex(name);
+		float ui = Main.UIScale, s = Dot / 2f;
+		var at = new Vector2(MathF.Round((O.X + x * K) * ui) - (mirror ? 0 : t.Width * s), MathF.Round((O.Y + y * K) * ui) - t.Height * s) / ui;
+		Sb.Draw(t, at, null, Color.White * Alpha, 0, Vector2.Zero, s / ui, mirror ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+	}
 
 	/// <summary>A small picture of the shell around a point, its left half is the exact mirror of the right one.</summary>
 	private static void Piece(string name, float cx, float cy, Color c, bool mirror = false)
