@@ -467,6 +467,15 @@ internal static partial class Pages
 		}
 	}
 
+	/// <summary>How this boss stands on the way: one of a pack, or one that may be left out.</summary>
+	private static void Rank(Chapter c)
+	{
+		if (Progress.Tier(c.k).Length > 0)
+			Place(w => new Pack(c.k, w), 330, 380, 424);
+		if (Skips.Allowed(c.k) && !Progress.Done(c))
+			Place(w => new SkipNote(c.k, w), 230, 270, 310, 360);
+	}
+
 	public static List<Page> Chapter(Chapter c)
 	{
 		Start(c.k);
@@ -485,6 +494,7 @@ internal static partial class Pages
 		Portrait("Boss/" + c.k, c.Name, c.Sub, c.Hint);
 		if (c.k == "champ")
 		{
+			Rank(c);
 			for (int i = 0; i < c.b.Count; i++)
 			{
 				var b = c.b[i];
@@ -509,6 +519,7 @@ internal static partial class Pages
 		if (main != null)
 		{
 			Head("Prepare", w => SummonOf(main, w), 236, 270, 310, 360, 420);
+			Rank(c);
 			if (Tip(main) is { } tip)
 				Place(w => new Note(FargoGuide.T("Tip") + ": " + tip, w), 220, 250, 290, 330, 390);
 			if (c.arena != null)
@@ -781,6 +792,7 @@ internal static partial class Pages
 		right.Occupy(sheet, 0, 0);
 		Put(new WayCount(right, 330), 40, 434);
 		sheet.Mark(30, 430, 350, 54);
+		OtherWays();
 
 		New(0);
 		var title = new Heading(FargoGuide.T("Contents"), .62f, 5);
@@ -847,7 +859,7 @@ internal static partial class Pages
 		Head("HowTo", w => new TextBlock(FargoGuide.T("HowToText"), .90f, Book.Ink, w), 300, 340, 390, 430);
 		Place(_ => new Toggle(FargoGuide.T("ShowAll"), () => GuideConfig.Instance.ShowAllChapters, () => { var q = GuideConfig.Instance; q.ShowAllChapters = !q.ShowAllChapters; q.SaveChanges(null, null, true, false); }), 436);
 		Place(_ => new Toggle(FargoGuide.T("ShowTricks"), () => GuideConfig.Instance.ShowTricks, () => { var q = GuideConfig.Instance; q.ShowTricks = !q.ShowTricks; q.SaveChanges(null, null, true, false); }), 436);
-		Place(w => new Command(FargoGuide.T("Encore"), Book.Encore, w), 340, 436);
+		Place(_ => new Toggle(FargoGuide.T("ShowOpening"), () => GuideConfig.Instance.ShowOpening, () => { var q = GuideConfig.Instance; q.ShowOpening = !q.ShowOpening; q.SaveChanges(null, null, true, false); }), 436);
 		return End();
 	}
 

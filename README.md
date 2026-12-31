@@ -29,6 +29,7 @@
 
 - **План прохождения до Души вечности.** Боссы и события по порядку. У каждого события написано, обязательно ли оно, что Fargo в нём переделал, чем бить и какие вещи из него нужны душам.
 - **Глава на каждого босса:** бой по шагам, что надеть, оружие для каждого класса отдельно против боссов и против толпы.
+- **Другие моды:** их боссы идут отдельными ветками рядом с главным путём, а оружие книга сама ставит к нужному этапу и честно пишет, что оно не проверено.
 - **Души, артефакты и зачарования:** что входит, где взять каждую часть, что уже есть у вас.
 - **Крылья и бой:** какие крылья на каком этапе, как хук возвращает полёт, сколько блоков между рядами арены.
 - **Фермы для каждого этапа с чертежами,** проверенные по коду режима «Вечность». У вещи с маленьким шансом стоит ссылка на нужную ферму.
@@ -52,7 +53,7 @@
 - Предметы, существа, виды мест и значки настоящие, из игры. Боссы и события нарисованы поверх картинок Terraria, Fargo's Souls (GPL-3.0) и Boss Checklist.
 - Рисунки пером: часть взята из старых книг и у Pearson Scott Foresman (общественное достояние), часть набросала локальная нейросеть по картинкам самих вещей. Все линии книга рисует своим пером.
 - Фигура на странице «Что надеть» собрана из контуров «Витрувианского человека» Леонардо да Винчи (общественное достояние).
-- Живые картинки «Как бьёт» и «Как работает»: уменьшенные гифки с [terraria.wiki.gg](https://terraria.wiki.gg) и [fargosmods.wiki.gg](https://fargosmods.wiki.gg), лицензия [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), под ней они и остаются.
+- Живые картинки боёв и построек: уменьшенные гифки с [terraria.wiki.gg](https://terraria.wiki.gg) и [fargosmods.wiki.gg](https://fargosmods.wiki.gg), лицензия [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), под ней они и остаются.
 - Тексты написаны заново по коду игры и модов и по этим двум вики. Мод бесплатный.
 
 ---
@@ -69,6 +70,7 @@ A complete guide to Fargo's Souls Returnal inside the game, in the form of a han
 
 - The road to the Soul of Eternity: bosses and events in order, which events are needed, what Fargo changed in them, which weapons help and which parts of the souls they give.
 - A chapter for every boss: the fight step by step, what to wear, weapons of every class marked separately against bosses and against crowds.
+- Other mods: their bosses are side branches of the main way, their weapons are placed at the right stage by themselves and marked as not checked.
 - Souls, forces and enchantments: every part, where to get it and what you already have.
 - Wings and fights: the best wings of every stage, how a hook refills your flight, how far apart the rows of an arena belong.
 - Farms for every stage with plans, checked against the code of Eternity mode.

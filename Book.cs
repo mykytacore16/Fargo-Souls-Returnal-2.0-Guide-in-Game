@@ -314,7 +314,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -548,10 +548,8 @@ internal static partial class Book
 		}
 		Crisp(() => Img(Tex("Book"), 0, 0, W, H, Color.White));
 
-		// after the reel the ink of the pages comes through slowly
-		float a0 = ink;
-		Leaves(a0);
-		Alpha = a0;
+		Leaves(1);
+		Alpha = 1;
 		Footer();
 
 		if (over && Mouse)
@@ -717,14 +715,15 @@ internal static partial class Book
 		for (int i = 0; i < 5; i++)
 		{
 			float x = 556 + i * 60, w = 52;
-			bool on = Classes[i] == Class, h = In(x, -42, w, 48);
-			Glide(ref classY[i], on ? -46 : h ? -42 : -36, .25f);
+			bool on = Classes[i] == Class, h = In(x, -52, w, 56);
+			Glide(ref classY[i], on ? -56 : h ? -52 : -47, .25f);
 			float y = classY[i];
 			Crisp(() =>
 			{
 				Flap("TabUp", x, y, w, 68, Color.Lerp(on ? new Color(255, 196, 214) : new Color(222, 200, 180), Color.White, h ? .35f : 0), on);
 			});
-			Drawn(Classes[i] ?? "all", x + w / 2, y + 24, on || h ? 35 : 32, Color.White);
+			// in the middle of what is seen above the book, so the room is the same above and below
+			Drawn(Classes[i] ?? "all", x + w / 2, y / 2 + 3.5f, on || h ? 34 : 32, Color.White);
 			if (!h)
 				continue;
 			HoverText = FargoGuide.T("Class" + (Classes[i] ?? "all"));

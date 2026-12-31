@@ -43,6 +43,11 @@ Configs: {
 			Tooltip: Sits next to Boss Checklist. Drag it with the right mouse button.
 		}
 
+		ShowOpening: {
+			Label: Opening animation
+			Tooltip: The cover and the sheets turn every time you open the book. A click skips it.
+		}
+
 		BookSize: {
 			Label: Book size, %
 			Tooltip: The book shrinks by itself on a small screen.
@@ -70,7 +75,8 @@ UI: {
 	Title: Guide
 	SubTitle: One chapter for every boss
 	Button: Guide
-	Encore: Watch the book open once more
+	ShowOpening: Opening animation
+	CoverName: Guide
 	Way: Your way
 	WayUnknown: Still unknown. You will find out on the way.
 	WayHere: You are here
@@ -120,6 +126,44 @@ UI: {
 	EventLoot: What to take from here
 	EventNeed: Needed for Fargo crafts
 	EventMore: More about the spoils
+	FromBeaten: From bosses you have beaten
+	OtherMods: From other mods
+	OtherModsText: Chosen automatically by numbers and description, not checked.
+	AllNew: All new weapons
+	AllNewText: Everything that became available after the last boss.
+	AllNewMods: New from other mods
+	AllLike: Alike, but weaker
+	AllLikeText: It fights the same way with lower numbers. Take it if you have nothing better.
+	LikeAs: Like {0}
+	AutoNone: Usefulness: no information
+	AutoMarks: Rated automatically, not checked
+	AutoDrop: Dropped by {0}
+	AutoSell: Sold by {0}
+	AutoBox: Found inside: {0}
+	AutoNoWay: The book does not know where to get it
+	BranchText: The Soul of Eternity does not need these bosses, this is the way of the mod itself. Those you cannot skip in it have a red ring. The main way runs on the left: the branch goes off from it and comes back at the next common boss. The item beside a name calls the boss. Beaten: {0} of {1}.
+	BranchAfter: Go after: {0}
+	BranchOpens: Opens: {0}
+	BranchMade: Things made of its loot: {0}
+	BranchMust: Needed in its own mod
+	BranchGood: Can be skipped, but the loot is useful
+	BranchFree: If you like
+	BranchNow: Whom of them you can fight now
+	BranchLater: Nobody yet: go on along the main way.
+	BranchHow: The place of a boss comes from Boss Checklist. Who opens whom is read from recipes and descriptions, so it may be wrong.
+	BranchHere: Bosses of other mods
+	SkipText: The Soul of Eternity does not need this boss. If you do not want to fight him, go on.
+	SkipDo: Skip him and see what is next
+	SkipDone: You skipped him, the book goes on without him.
+	SkipBack: Put him back on the way
+	SkipShort: skip
+	SkipBackShort: put back
+	PackMech: The three mechanical bosses are one pack: you need all of them, in any order. This one is the easiest.
+	PackLate: These three can be fought in any order.
+	PackAny: one pack, any order
+	PackLeft: " (mechanical bosses, {0} left)"
+	PackMechName: Mechanical bosses
+	PackLateName: Betsy, the Empress, Fishron
 	For: For: {0}
 	Events: Events
 	Miniboss: Miniboss

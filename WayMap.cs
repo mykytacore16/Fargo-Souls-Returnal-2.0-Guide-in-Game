@@ -121,6 +121,17 @@ internal class WayMap : Block
 			if (Mine(line[i]))
 				Book.Line(new[] { At(line[i]), At(line[i + 1]), At(line[Math.Min(line.Length - 1, i + 2)]) }.Take(2).ToArray(), Book.Faded * .75f, 2f, i, .3f);
 
+		// the mechanical bosses are one pack: a broad stroke of the marker lies under all three
+		var pack = points.Where(p => p.Known && Progress.Tier(GuideData.Chapters[p.C].k) is { Length: > 0 } t && t[0] == "twins" && Mine(p.At)).ToList();
+		if (pack.Count > 1)
+		{
+			var under = line.Skip((int)(pack[0].Along / Step) - 3).Take((int)((pack[^1].Along - pack[0].Along) / Step) + 7).Where(Mine).Select(At).ToArray();
+			for (int i = 0; i + 4 < under.Length; i += 3)
+				Book.Blot(under[i].X - 30, under[i].Y - 26, 60, 52, i, .16f);
+			var mid = under[under.Length / 2];
+			string any = FargoGuide.T("PackAny");
+			Book.Text(any, mid.X - Book.Width(any, .68f) / 2, mid.Y - 46, .68f, Book.Accent);
+		}
 		for (int i = 0; i < points.Count; i++)
 			if (Mine(points[i].At))
 				Mark(points[i], At(points[i].At), i);
@@ -161,6 +172,21 @@ internal class WayMap : Block
 		else if (hover)
 			Book.Ring(at.X - 23, at.Y - 22, 46, 44, Book.Red, 1.8f, seed, 1.12f);
 		Book.Icon(p.C, at.X, at.Y, side ? 27 : 35);
+		if (!p.Done && side && Skips.Is(ch.k))
+			Book.Over(() => Book.Line(new[] { new Vector2(at.X - 13, at.Y + 10), new Vector2(at.X + 13, at.Y - 10) }, Book.Faded, 2.4f, seed, .4f));
+		// bosses of other mods go off from here and come back at the next boss
+		if (p.C < GuideData.Bosses && (Progress.Tier(ch.k) is { Length: 0 } || Progress.Tier(ch.k)[^1] == ch.k) && Branches.After(Armory.Step(ch.k)) is { Count: > 0 } off && ch.k != "hm")
+		{
+			var twig = new Vector2(at.X + 24, at.Y - 24);
+			bool near = Book.In(twig.X - 9, twig.Y - 9, 20, 19);
+			Book.Line(new[] { new Vector2(at.X + 11, at.Y - 12), new Vector2(at.X + 17, at.Y - 21), twig }, near ? Book.Red : Book.Accent * .8f, 1.6f, seed, .3f);
+			Book.Text("+" + off.Count, twig.X - 5, twig.Y - 9, .62f, near ? Book.Red : Book.Accent);
+			if (near)
+			{
+				Book.LeadWays(FargoGuide.T("BranchHere") + ": " + string.Join(", ", off.Take(5).Select(o => o.E.Step <= Branches.Sight ? o.E.Name : "?")));
+				hover = false;
+			}
+		}
 		if (p.Done)
 			Book.Over(() => Book.Medal("Done", at.X + 13, at.Y + 12, Color.White));
 		else if (p.C != Next && Hints.Why(p.C) != null)
@@ -181,6 +207,8 @@ internal class WayCount : Block
 		if (map.Next < 0)
 			return;
 		string to = FargoGuide.T("WayNext"), name = GuideData.Chapters[map.Next].Name;
+		if (Progress.Tier(GuideData.Chapters[map.Next].k) is { Length: > 0 } tier && tier[0] == "twins")
+			name += FargoGuide.T("PackLeft", tier.Count(k => !Progress.Done(GuideData.Chapters.Find(c => c.k == k))));
 		float a = Book.Width(to, .98f) + 8, s = Math.Min(.98f, .98f * (W - a) / Book.Width(name, .98f)), w = Book.Width(name, s);
 		bool on = Book.In(x + a - 2, y + 24, w + 4, 25);
 		Book.Text(to, x, y + 25, .98f, Book.Ink);

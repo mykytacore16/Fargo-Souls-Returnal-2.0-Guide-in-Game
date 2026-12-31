@@ -49,6 +49,14 @@ internal static class Purpose
 		// tools and things that throw something harmless are no weapons
 		if (kind == null || i.pick > 0 || i.axe > 0 || i.hammer > 0 || i.consumable && i.maxStack > 1 && !i.DamageType.CountsAsClass(DamageClass.Ranged))
 			return null;
+		if (!Armory.Ours(type))
+		{
+			// nobody has judged this one by hand: the shot and the description tell how it fights, or they tell nothing
+			if (Armory.Judge(type, kind) is not { } j)
+				return (0, 0, FargoGuide.T("AutoNone"), FargoGuide.T("AutoNone"));
+			bool alone = kind is "minion" or "sentry";
+			return (j.reach == 2 ? j.seeks || alone ? 3 : 2 : j.reach + 1, j.hits, FargoGuide.T(alone ? "BossAlone" : j.reach == 2 ? "BossFar" : j.reach == 1 ? "BossNear" : "BossClose"), FargoGuide.T(j.hits == 3 ? "MobMany" : j.hits == 2 ? alone ? "MobAlone" : "MobSome" : "MobOne"));
+		}
 		if (best == null)
 		{
 			best = new();
@@ -74,6 +82,8 @@ internal static class Purpose
 
 	/// <summary>Weapons that need the player beside the enemy: fine for hunting, dangerous beside a boss.</summary>
 	public static bool Close(int type) => Of(type) is { boss: 1 };
+	/// <summary>The marks were counted by the book itself.</summary>
+	public static bool Auto(int type) => Of(type) != null && !Armory.Ours(type);
 
 	private const float Line = 18.5f;
 	/// <summary>Height of the marks: beside each other when the note is wide enough, otherwise under each other.</summary>
@@ -99,11 +109,34 @@ internal static class Purpose
 	{
 		if (Of(type) is not { } o)
 			return;
+		if (o.boss == 0)
+		{
+			Book.Text(FargoGuide.T("AutoNone"), x, y, Math.Min(.76f, .76f * room / Math.Max(1, Book.Width(FargoGuide.T("AutoNone"), .76f))), Book.Faded);
+			return;
+		}
 		float w = Marks(FargoGuide.T("ForBoss"), o.boss, x, y, .76f, Book.Red, seed);
 		bool two = room < Wide;
 		w = Math.Max(w, (two ? 0 : w) + Marks(FargoGuide.T("ForMob"), o.mob, two ? x : x + w, two ? y + Line : y, .76f, Book.Teal, seed + 7));
 		if (Book.In(x - 2, y, w, High(type, room) - 1))
-			Book.HoverText = FargoGuide.T("ForBoss") + ": " + o.whyBoss + "\n" + FargoGuide.T("ForMob") + ": " + o.whyMob;
+			Book.HoverText = FargoGuide.T("ForBoss") + ": " + o.whyBoss + "\n" + FargoGuide.T("ForMob") + ": " + o.whyMob + (Auto(type) ? "\n" + FargoGuide.T("AutoMarks") : "");
+	}
+	/// <summary>The marks in one short line for a list. True when the mouse is on them and the reasons are told.</summary>
+	public static bool Small(int type, float x, float y, float room, int seed)
+	{
+		if (Of(type) is not { } o)
+			return false;
+		if (o.boss == 0)
+		{
+			string no = FargoGuide.T("AutoNone");
+			Book.Text(no, x, y, Math.Min(.68f, .68f * room / Math.Max(1, Book.Width(no, .68f))), Book.Faded);
+			return false;
+		}
+		float s = Math.Min(.64f, .64f * (room - 98) / Math.Max(1, Book.Width(FargoGuide.T("ForBoss") + FargoGuide.T("ForMob"), .64f))), w = Marks(FargoGuide.T("ForBoss"), o.boss, x, y - 1, s, Book.Red, seed);
+		w += Marks(FargoGuide.T("ForMob"), o.mob, x + w - 3, y - 1, s, Book.Teal, seed + 7) - 3;
+		if (!Book.In(x, y, w, 15))
+			return false;
+		Book.HoverText = FargoGuide.T("ForBoss") + ": " + o.whyBoss + "\n" + FargoGuide.T("ForMob") + ": " + o.whyMob + (Auto(type) ? "\n" + FargoGuide.T("AutoMarks") : "");
+		return true;
 	}
 	/// <summary>Width of the row above.</summary>
 	public static float Wide => Book.Width(FargoGuide.T("ForBoss"), .76f) + Book.Width(FargoGuide.T("ForMob"), .76f) + 2 * 51;

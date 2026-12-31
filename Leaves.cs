@@ -46,7 +46,8 @@ internal static partial class Book
 	{
 		var (a, b, c) = (old, fresh2, paper);
 		(old, fresh2, paper) = (null, null, null);
-		DropReel();
+		(bound, staged) = (false, false);
+		Settle();
 		painted = ready2 = false;
 		if (a != null || b != null || c != null)
 			Main.QueueMainThreadAction(() => { a?.Dispose(); b?.Dispose(); c?.Dispose();});
@@ -55,7 +56,8 @@ internal static partial class Book
 	/// <summary>Before anything else of the frame is drawn, the only moment when other pictures may be painted without harm to the screen.</summary>
 	internal static void Prepaint(GameTime _)
 	{
-		if (!Open || turn >= 1 || before.Count == 0 || Main.gameMenu)
+		bool cover = Open && staged && turn >= 1;
+		if (!Open || !cover && (turn >= 1 || before.Count == 0) || Main.gameMenu)
 			return;
 		var d = Main.graphics.GraphicsDevice;
 		int w = d.PresentationParameters.BackBufferWidth, h = d.PresentationParameters.BackBufferHeight;
@@ -71,8 +73,30 @@ internal static partial class Book
 		fresh2 = Canvas(fresh2);
 		var (sb, mouse, alpha, k, o) = (Sb, Mouse, Alpha, K, O);
 		(Sb, Mouse, Alpha, raster) = (Main.spriteBatch, false, 1, null);
+		if (cover)
+		{
+			(K, O) = (Rest, home);
+			(front, third) = (Canvas(front), Canvas(third));
+		}
 		try
 		{
+			if (cover)
+			{
+				if (!bound)
+				{
+					d.SetRenderTarget(front);
+					d.Clear(Color.Transparent);
+					Sb.Begin(SpriteSortMode.Deferred, null, null, null, null, null, Main.UIScaleMatrix);
+					Front();
+					Sb.End();
+				}
+				// the drawings of these pages may still be on their way, while the cover hides them they are painted again and again
+				for (; primed < 2 || primed < 16 && clock > (primed - 2) * .7f; primed++)
+					Spread2(primed % 2 == 0 ? old : third, pages, (Spread + 1 + primed % 2) % Spreads, FootNow());
+				Spread2(fresh2, pages, Spread, FootNow());
+				(bound, painted) = (true, false);
+				return;
+			}
 			if (!painted)
 				Spread2(old, before, beforeSpread, beforeFoot);
 			painted = true;

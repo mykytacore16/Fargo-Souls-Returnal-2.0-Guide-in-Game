@@ -222,9 +222,12 @@ internal static partial class Pages
 			var mobs = c.wep.Where(q => q.Key != "summon").SelectMany(q => Types((q.Value.mob ?? new()).Take(2).Concat(q.Value.many.Take(3)).Concat(q.Value.more.Where(m => Purpose.Close(GuideData.Item(m))).Take(2)))).Distinct().Take(12).ToList();
 			if (mobs.Count > 0)
 				Handful(mobs.Select(t => (new[] { t }, FargoGuide.T("ForMob") + ": " + Purpose.Of(t)?.whyMob)).ToList(), 44, "Crowd");
+			Everything(c, null);
 			return;
 		}
 		var set = c.wep[cls];
+		// what another boss of this tier gives is advised only when he is beaten
+		List<int> Now(IEnumerable<string> q) => Types(q).Where(t => Armory.Open(c, t)).ToList();
 		var before = new HashSet<int>();
 		foreach (var p in GuideData.Chapters.Take(c.Index))
 			if (p.ev == 0 && p.wep != null && p.wep.TryGetValue(cls, out var a))
@@ -239,16 +242,20 @@ internal static partial class Pages
 				return (Func<float, Block>)(w => old ? new Pick(new[] { t }, seed, w) : new ItemNote(t, w, seed, false));
 			}), head, false, new[] { 208f, 216, 238, 268, 310 });
 		}
-		Best(Types(set.one), cls == "summon" ? "Minions" : "OneTarget");
-		var more = Types(set.more);
+		Best(Now(set.one), cls == "summon" ? "Minions" : "OneTarget");
+		var more = Now(set.more);
+		var known = Now(set.one.Concat(set.many)).Concat(more).ToHashSet();
 		// what has to be held beside the enemy is for hunting, not for a boss; simple swords are cheap and do that well too
 		var hunt = cls == "summon" ? new List<int>() : more.Where(Purpose.Close).Concat(Types(set.mob ?? new())).ToList();
 		more = more.Except(hunt).ToList();
-		Best(Types(set.many).Concat(hunt).Distinct().ToList(), cls == "summon" ? "Whips" : "Crowd");
+		Best(Now(set.many).Concat(hunt).Distinct().ToList(), cls == "summon" ? "Whips" : "Crowd");
 		Picks(more.Where(t => !before.Contains(t)).Select(t => new[] { t }), "Others");
 		var again = more.Where(before.Contains).ToList();
 		// already described in an earlier chapter, so only the numbers and what the thing does
 		Batch(again.Select(t => { int seed = note++; return (Func<float, Block>)(w => new Pick(new[] { t }, seed, w, true)); }), "StillGood", false, picks);
+		Picks(Armory.Won(c, cls).Where(t => !known.Contains(t)).Select(t => new[] { t }), "FromBeaten");
+		OtherMods(c, cls);
+		Everything(c, cls);
 	}
 
 	/// <summary>Accessories by purpose: more damage, more defense or more speed.</summary>

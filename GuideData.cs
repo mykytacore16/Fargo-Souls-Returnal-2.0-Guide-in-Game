@@ -193,6 +193,9 @@ internal static class GuideData
 	public static List<Recipe> Recipes(int type) => recipes.TryGetValue(type, out var l) ? l : new();
 	public static List<int> UsedIn(int type) => usedIn.TryGetValue(type, out var l) ? l : new();
 
+	/// <summary>Everything any recipe makes of it.</summary>
+	public static List<int> AnyUse(int type) => anyUse.TryGetValue(type, out var l) ? l : new();
+
 	/// <summary>Everything that is made of it, what is worth making first. Walls and furniture only when there is nothing else.</summary>
 	public static List<int> AllUses(int type)
 	{
@@ -380,7 +383,7 @@ internal static class Progress
 	public static int Next()
 	{
 		var l = GuideData.Chapters;
-		bool Waits(int i) => !Foreign(l[i].k) && !Done(l[i]);
+		bool Waits(int i) => !Foreign(l[i].k) && !Done(l[i]) && !(Skips.Allowed(l[i].k) && Skips.Is(l[i].k));
 		var all = Enumerable.Range(0, GuideData.Bosses).ToList();
 		int last = all.LastOrDefault(i => l[i].k != "hm" && Done(l[i])), gate = all.FirstOrDefault(i => RoadMap.Need(l[i].k) == "must" && Waits(i), GuideData.Bosses - 1);
 		if (last >= gate)
@@ -702,6 +705,70 @@ internal static class ChecklistLink
 		}
 	}
 
+	/// <summary>One boss, mini-boss or event as Boss Checklist lists it, from whatever mod it comes.</summary>
+	public class Entry
+	{
+		public string Key, Mod, Name, Info;
+		public bool Boss, Mini;
+		public float At;
+		public List<int> Npcs, Call;
+		/// <summary>It belongs neither to the game nor to Fargo: a way of its own.</summary>
+		public bool Branch;
+		/// <summary>The step of the way after which it is meant to be fought.</summary>
+		public int Step;
+		/// <summary>The chapter that stands right before it in the checklist.</summary>
+		public int After;
+		public bool Down => Npcs.Any(n => n >= Terraria.ID.NPCID.Count && NPCLoader.GetNPC(n)?.FullName is { } id && Progress.Down(id));
+	}
+	private static List<Entry> entries;
+	private static readonly Dictionary<int, int> place = new();
+
+	/// <summary>Everything that Boss Checklist knows, in its order. Empty without it.</summary>
+	public static List<Entry> Entries
+	{
+		get
+		{
+			if (entries != null)
+				return entries;
+			entries = new();
+			place.Clear();
+			if (failed || !ModLoader.TryGetMod("BossChecklist", out var m))
+				return entries;
+			try
+			{
+				object tracker = m.Code.GetType("BossChecklist.BossChecklist").GetField("bossTracker", Any).GetValue(null);
+				foreach (object e in (System.Collections.IEnumerable)tracker.GetType().GetField("SortedEntries", Any).GetValue(tracker))
+				{
+					var t = e.GetType();
+					object Of(string n) => t.GetField(n, Any)?.GetValue(e) ?? t.GetProperty(n, Any)?.GetValue(e);
+					if (Of("hidden") is true)
+						continue;
+					string kind = Of("type").ToString(), from = (string)Of("modSource"), info = "";
+					try { info = (string)Of("DisplaySpawnInfo"); } catch { }
+					entries.Add(new Entry { Key = (string)Of("Key"), Mod = from, Name = ((string)Of("DisplayName") ?? "").Trim('.', ' ', '…'), Info = info ?? "", Boss = kind == "Boss", Mini = kind == "MiniBoss", At = (float)Of("progression"), Npcs = ((List<int>)Of("npcIDs"))?.ToList() ?? new(), Call = ((List<int>)Of("spawnItem"))?.ToList() ?? new() });
+				}
+			}
+			catch (Exception e)
+			{
+				ModContent.GetInstance<FargoGuide>().Logger.Warn("Boss Checklist entries: " + e.Message);
+			}
+			// our chapters are the milestones: a boss of another mod stands after the last of them that comes before it
+			var marks = GuideData.Chapters.Take(GuideData.Bosses).Select(c => (c: c.Index, s: Armory.Step(c.k), at: entries.Where(q => q.Boss && c.b.Any(b => !b.Mini && q.Npcs.Contains(b.Type))).Select(q => q.At).DefaultIfEmpty(-1).Min())).Where(q => q.at >= 0).ToList();
+			foreach (var e in entries)
+			{
+				e.Branch = e.Mod != "Terraria" && !e.Mod.StartsWith("Fargowiltas") && (e.Boss || e.Mini) && e.Npcs.Count > 0;
+				e.Step = marks.Where(q => q.at <= e.At).Select(q => q.s).DefaultIfEmpty(0).Max();
+				e.After = marks.Where(q => q.at <= e.At).OrderBy(q => q.at).Select(q => q.c).LastOrDefault();
+				if (e.Branch)
+					foreach (int n in e.Npcs)
+						place.TryAdd(n, e.Step);
+			}
+			return entries;
+		}
+	}
+	/// <summary>Step of a boss from another mod, or null.</summary>
+	public static int? Place(int npc) => Entries.Count > 0 && place.TryGetValue(npc, out int s) ? s : null;
+
 	private static readonly HashSet<string> down = new();
 	private static ulong frame;
 	private static bool read;
@@ -772,7 +839,7 @@ internal static class ChecklistLink
 	}
 
 	internal static IEnumerable<string> Dump() { Read(); return down; }
-	public static void Forget() => read = false;
+	public static void Forget() => (read, entries) = (false, null);
 
 	public static void Close()
 	{

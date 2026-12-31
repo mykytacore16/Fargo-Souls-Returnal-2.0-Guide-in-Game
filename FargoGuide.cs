@@ -53,6 +53,10 @@ public class GuideConfig : ModConfig
 	[Slider]
 	public int BookSize { get; set; } = 120;
 
+	/// <summary>The cover and the sheets turn whenever the book is opened. The tongues around it slide out in any case.</summary>
+	[DefaultValue(true)]
+	public bool ShowOpening { get; set; } = true;
+
 	/// <summary>A chapter about shortcuts and exploits. It spoils the game a little, so it is off.</summary>
 	[DefaultValue(false)]
 	public bool ShowTricks { get; set; }
@@ -100,6 +104,7 @@ public class GuidePlayer : ModPlayer
 		Book.Reset();
 		Collected.Reset();
 		ChecklistLink.Forget();
+		Branches.Forget();
 		Herald.Forget();
 		Hints.Settle(this);
 		Hints.Forget();
@@ -154,6 +159,7 @@ public class GuideSystem : ModSystem
 		{
 			RoadMap.Load(Mod);
 			GuideData.Load(Mod);
+			Armory.Load(Mod);
 			Farms.Load(Mod);
 			Art.Load(Mod);
 			Info.Load(Mod);

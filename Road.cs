@@ -471,6 +471,20 @@ internal static partial class Pages
 		int seed = rng.Next(1000);
 		Block All(float w) => new Pile(next.Select((s, i) => (Block)new Milestone(s, seed + i, w, next.Count < 4)).Append(new Further(global::FargoGuide.Lore.Road, -1, FargoGuide.T("Road"), null, seed, w)), 6);
 		Head("WhatNext", All, 300, 340, 390, 424);
+		// bosses of other mods that fit in here, a way beside the way
+		var tier = Progress.Tier(k);
+		if (GuideData.Chapters.FindIndex(c => c.k == k) >= GuideData.Bosses || tier.Length > 0 && k != tier[^1] || k is "hm")
+			return;
+		var side = Branches.After(Armory.Step(k)).Take(4).ToList();
+		for (int i = 0; i < side.Count; i++)
+		{
+			int n = i, sd = note++;
+			Block Make(float w) => new SideBoss(side[n], sd, w);
+			if (i == 0)
+				Head("BranchHere", true, Make, new[] { 240f, 280, 330 });
+			else
+				Place(Make, 240, 280, 330);
+		}
 	}
 
 	/// <summary>Everything from this boss or event that the Soul of Eternity needs.</summary>
