@@ -14,6 +14,7 @@ internal class ArmRow : Block
 	public const float Size = 210, Tall = 42;
 	private readonly int type, seed;
 	private readonly string name;
+	private readonly List<string> lines;
 	private readonly float s;
 	public ArmRow(int type, int seed, float w)
 	{
@@ -22,13 +23,16 @@ internal class ArmRow : Block
 		(W, H) = (w, Tall);
 		name = Lang.GetItemNameValue(type);
 		s = Math.Clamp(.86f * (W - 44) / Math.Max(1, Book.Width(name, .86f)), .58f, .86f);
+		// a very long name takes two lines instead of running into the next column
+		lines = Book.Width(name, s) > W - 42 ? Fit(name, W - 44, s) : new() { name };
 	}
 	public override IEnumerable<int> Things => new[] { type };
 	public override void Draw(float x, float y)
 	{
 		Book.Thing(type, x, y, 38, 38, max: 1.7f);
 		bool on = Book.In(x, y, W, Tall - 2);
-		Book.Text(name, x + 44, y - 1 + (.86f - s) * 9, s, on ? Book.Red : Book.Accent);
+		for (int i = 0; i < lines.Count; i++)
+			Book.Text(lines[i], x + 44, y - 1 + (.86f - s) * 9 + (i - (lines.Count - 1) * .62f) * 11.5f, s, on ? Book.Red : Book.Accent);
 		if (!Purpose.Small(type, x + 44, y + 19, W - 44, seed) && on)
 			Book.Lead(type, name + (Armory.Ours(type) ? "" : "\n" + FargoGuide.T("GearMod", ItemLoader.GetItem(type).Mod.DisplayName)));
 	}
@@ -136,11 +140,15 @@ internal static partial class Pages
 		for (int at = 0, n; at < l.Count; at += n)
 		{
 			n = Math.Min(l.Count - at, at == 0 ? 14 : 20);
-			// a lonely row on a page of its own looks forgotten
-			if (l.Count - at - n is > 0 and < 3)
-				n = l.Count - at;
-			var part = l.Skip(at).Take(n).ToList();
+			// a lonely row on a page of its own looks forgotten: this table gives it some of its rows
+			if (l.Count - at - n is > 0 and < 6)
+				n = Math.Max(2, (l.Count - at - 6) / 2 * 2);
 			int seed = note;
+			List<int> part;
+			// long names make a table higher: it never gets higher than the paper
+			do
+				part = l.Skip(at).Take(n).ToList();
+			while (n > 4 && Table(424).H > Foot - (at == 0 ? 110 : 8) && (n -= 2) > 0);
 			note += n;
 			Block Table(float w) => new Grid(part.Select((t, i) => (Func<float, Block>)(z => new ArmRow(t, seed + i, z))), w);
 			var widths = n < 4 ? new[] { 210f, 230 } : new[] { 424f };

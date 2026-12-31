@@ -144,7 +144,7 @@ UI: {
 	BranchText: The Soul of Eternity does not need these bosses, this is the way of the mod itself. Those you cannot skip in it have a red ring. The main way runs on the left: the branch goes off from it and comes back at the next common boss. The item beside a name calls the boss. Beaten: {0} of {1}.
 	BranchAfter: Go after: {0}
 	BranchOpens: Opens: {0}
-	BranchMade: Things made of its loot: {0}
+	BranchMade: Made of its loot: {0}
 	BranchMust: Needed in its own mod
 	BranchGood: Can be skipped, but the loot is useful
 	BranchFree: If you like

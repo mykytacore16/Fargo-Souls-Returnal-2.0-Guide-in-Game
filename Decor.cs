@@ -141,12 +141,14 @@ internal static partial class Pages
 		if (!fill)
 			return;
 		kin.Clear();
+		uses.Clear();
 		small.Clear();
 		foreach (var p in pages)
 			p.Sheet.GiveBack();
 		Tell();
 		(waiting, bare) = (0, pages);
-		topics = kinds ? pages.SelectMany(p => p.Blocks).SelectMany(q => q.b.Topics).Distinct().SelectMany(Art.Topic).Distinct().OrderBy(_ => rng.Next()).ToList() : new();
+		// a page of the handbook speaks of many things in passing: its own subjects come again rather than a shark on the page about money
+		topics = kinds && !theme.StartsWith("g_") ? pages.SelectMany(p => p.Blocks).SelectMany(q => q.b.Topics).Distinct().SelectMany(Art.Topic).Distinct().OrderBy(_ => rng.Next()).ToList() : new();
 		// the first spreads are drawn at once, the others one by one while the reader looks at them
 		Finish(Studio.Now ? 999 : 1);
 	}
@@ -264,6 +266,7 @@ internal static partial class Pages
 		for (int i = 0; i < groups; i++)
 			Bunch();
 		Leftovers();
+		Patch();
 
 		bool Draw(float size, float least)
 		{
@@ -281,6 +284,7 @@ internal static partial class Pages
 					b.Pale = topic == null;
 					seen.Add(name);
 					when[name] = turnOf;
+					uses[name] = uses.GetValueOrDefault(name) + 1;
 					spread.Add(Nature.Family(name));
 					kin[Nature.Family(name)] = kin.GetValueOrDefault(Nature.Family(name)) + 1;
 					page.Blocks.Add((b, at.X, at.Y));
@@ -366,6 +370,46 @@ internal static partial class Pages
 			}
 		}
 
+		// what still looks forgotten gets a drawing that was seen before: it may come again, it only has to suit this page
+		void Patch()
+		{
+			for (int n = 0; n < 4; n++)
+			{
+				var (hx, hy, hw, hh) = sheet.Hole();
+				// a wide and low strip under a table looks as forgotten as a square: a row of little drawings goes there
+				bool strip = Math.Min(hw, hh) < 96;
+				if (Math.Min(hw, hh) < 68 || hw * hh < (strip ? 19000 : 20000))
+					return;
+				float most = n == 0 && drawn.All(d => d.w * d.h < 24000) ? R(176, 236) : R(96, 146);
+				Sketch b = null;
+				string name = null;
+				foreach (string q in Again(page, here, spread).Take(5))
+				{
+					b = new Sketch(q, Math.Min(hw - 16, most * 1.25f), Math.Min(hh - (strip ? 8 : 14), most), rng.Next(1000), 1, Nature.Turn(q, rng));
+					// a thin thing in a wide place would stay a small mark
+					if (b.W <= hw - 8 && b.H <= hh - 6 && b.W * b.H > (strip ? 2600 : 4600))
+					{
+						name = q;
+						break;
+					}
+				}
+				if (name == null)
+					return;
+				float free = hw - b.W - 8, side = R(0, 1) * .45f, x = hx + 4 + free * (outer ? side : 1 - side), y = hy + 3 + (hh - b.H - 6) * R(.25f, .85f);
+				var topic = Art.Real.GetValueOrDefault(name) is { } r && r.Overlaps(here) ? r : null;
+				(b.Topic, b.Pale) = (topic, topic == null);
+				seen.Add(name);
+				when[name] = turnOf;
+				uses[name] = uses.GetValueOrDefault(name) + 1;
+				spread.Add(Nature.Family(name));
+				page.Blocks.Add((b, x, y));
+				sheet.Mark(x - 7, y - 6, b.W + 14, b.H + 13);
+				drawn.Add((x, y, b.W, b.H, name));
+				if (topic != null)
+					Point(page, b, new Vector2(x, y), topic);
+			}
+		}
+
 		// traces of a hand at work: a false start, a word struck out, a ring of a cup, drops of ink
 		void Leftovers()
 		{
@@ -387,6 +431,41 @@ internal static partial class Pages
 			else if (q < .48f && Seat(34, 34, 5, 60, true) is { } k)
 				page.Blocks.Add((new Trace(1, R(18, 46), rng.Next(100)), k.X, k.Y));
 		}
+	}
+
+	/// <summary>How often a drawing already stands in this chapter.</summary>
+	private static readonly Dictionary<string, int> uses = new();
+	private static readonly Dictionary<string, string[]> alike = new();
+
+	/// <summary>Drawings of real things of one kind: guns for a page about guns.</summary>
+	private static string[] Alike(string kind) => alike.TryGetValue(kind, out var l) ? l : alike[kind] = Art.Real.Where(q => Art.Has(q.Key) && q.Value.Any(t => t > 0 && Kinds.Of(t) == kind)).Select(q => q.Key).Concat(Art.Topic(kind).Where(Art.Has)).Distinct().ToArray();
+
+	/// <summary>
+	/// Drawings for an empty place, the best first. They may have been used already: what is mentioned on the page comes before the boss himself,
+	/// then things of the same kind and class, then the subject of the chapter. The rarely used ones go first, and nothing comes back on the next spread.
+	/// </summary>
+	private static List<string> Again(Page page, HashSet<int> here, HashSet<string> spread)
+	{
+		var pool = new Dictionary<string, float>();
+		void Add(IEnumerable<string> l, float rank)
+		{
+			foreach (string n in l)
+				if (!pool.ContainsKey(n) && Art.Has(n) && !spread.Contains(Nature.Family(n)) && !(when.TryGetValue(n, out int at) && turnOf - at < 2))
+					pool[n] = rank + uses.GetValueOrDefault(n) * 1.25f + (float)rng.NextDouble();
+		}
+		Add(Art.Real.Where(q => q.Value.Overlaps(here)).Select(q => q.Key), 0);
+		Add(left, .7f);
+		if (kinds)
+		{
+			foreach (string k in page.Blocks.SelectMany(q => q.b.Topics).Distinct().ToList())
+				Add(Alike(k), theme.StartsWith("g_") ? 4 : 1);
+			if (Book.Class != null)
+				Add(Art.Topic(Book.Class), 1.3f);
+		}
+		Add(theme0, 1.5f);
+		if (kinds)
+			Add(topics, 5);
+		return pool.OrderBy(q => q.Value).Select(q => q.Key).ToList();
 	}
 
 	/// <summary>

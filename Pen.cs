@@ -267,7 +267,7 @@ internal static partial class Book
 
 	private static Rectangle MobFrame(int npc, Texture2D t)
 	{
-		var one = new Rectangle(0, 0, t.Width, t.Height / Math.Max(1, Main.npcFrameCount[npc]));
+		var one = new Rectangle(0, 0, t.Width, t.Height / Math.Max(1, Main.npcFrameCount[Kin(npc)]));
 		if (npc is NPCID.DD2DarkMageT1 or NPCID.DD2DarkMageT3) one = new Rectangle(0, 0, t.Width / 5, t.Height / 9);
 		else if (npc is NPCID.DD2OgreT2 or NPCID.DD2OgreT3) one = new Rectangle(0, 0, t.Width / 5, t.Height / 10);
 		else if (npc >= NPCID.Count)
@@ -691,12 +691,15 @@ internal static partial class Book
 		return Flesh(npc).Size() * (Body(npc) != null ? 1 : ContentSamples.NpcsByNetId[npc].scale);
 	}
 
+	/// <summary>Pinky, the small and the coloured slimes have numbers below zero: they share the sheet of their kind.</summary>
+	internal static int Kin(int npc) => npc < 0 ? NPCID.FromNetId(npc) : npc;
+
 	/// <summary>Sheet the creature is drawn from.</summary>
 	internal static Texture2D Skin(int npc, out bool whole)
 	{
 		var b = Body(npc);
 		whole = b != null;
-		return b ?? Measure.Ready(TextureAssets.Npc[npc]);
+		return b ?? Measure.Ready(TextureAssets.Npc[Kin(npc)]);
 	}
 
 	/// <summary>Visible part of the creature inside its frame.</summary>
