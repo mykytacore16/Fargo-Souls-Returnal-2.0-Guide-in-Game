@@ -616,6 +616,10 @@ internal static partial class Pages
 		}
 		List("EventLoot", fargo.Select(t => (t, 0)));
 		List("EventNeed", need.Select(q => (q.t, q.use[0])));
+		// what drops here is told together with the spoils and never beside the weapons one should come with
+		var loot = facts.Where(q => q.a > 0).ToList();
+		facts.RemoveAll(q => q.a > 0);
+		Batch(loot.Select(q => { int seed = note++; return (Func<float, Block>)(w => new Fact(q, seed, w)); }), "EventMore", false, new[] { 206f, 230, 250 });
 		var shelf = Potions(GuideData.Chapters.Find(q => q.k == (c.after ?? "eye").Split(',')[0]) ?? GuideData.Chapters.Find(q => q.k == "prime"), Book.Class);
 		Head("Potions", w => new Shelf(shelf, w), 240, 300, 360, 430);
 		Onwards(c.k);
@@ -643,7 +647,7 @@ internal static partial class Pages
 			rate = Pct(d.Rate);
 			name = Fit(Lang.GetItemNameValue(item), W - tx, .98f);
 			text = Fit(use > 0 ? FargoGuide.T("For", Lang.GetItemNameValue(use)) : Info.Effect(item), W - tx - (use > 0 ? 50 : 0), .86f);
-			H = Math.Max(m + 8, name.Count * 22.5f + 6 + text.Count * 20 + (ev ? 20 : 0)) + 4;
+			H = Math.Max(m + 8, name.Count * 22.5f + 6 + Math.Max(text.Count * 20, use > 0 ? 46 : 0) + (ev ? 20 : 0)) + 4;
 			Tilt = Lean(seed, .024f);
 		}
 		public override void Draw(float x, float y)

@@ -119,6 +119,7 @@ UI: {
 	Foes: Кого опасаться
 	EventLoot: Что забрать отсюда
 	EventNeed: Что нужно для крафта Fargo
+	EventMore: Ещё о добыче
 	For: Для: {0}
 	Events: События
 	Miniboss: Мини-босс

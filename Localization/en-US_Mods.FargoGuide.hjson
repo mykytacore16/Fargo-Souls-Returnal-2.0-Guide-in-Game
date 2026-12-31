@@ -119,6 +119,7 @@ UI: {
 	Foes: Who to watch out for
 	EventLoot: What to take from here
 	EventNeed: Needed for Fargo crafts
+	EventMore: More about the spoils
 	For: For: {0}
 	Events: Events
 	Miniboss: Miniboss

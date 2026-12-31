@@ -77,14 +77,9 @@
      "Starts the rain at once, but not in normal rain"
     ],
     [
-     "Terraria/3090",
-     "С ним слизни не нападают и не ранят касанием",
-     "With it slimes do not attack or hurt you by touch"
-    ],
-    [
-     "FargowiltasSouls/SlimyShield",
-     "Защищает от «Слизи», приземление бьёт врагов рядом",
-     "Blocks Slimed, and your landing hits enemies nearby"
+     "Terraria/966",
+     "Костёр на поверхности лечит, пока вы бьёте слизней",
+     "A campfire on the surface heals you while you fight the slimes"
     ]
    ]
   },
