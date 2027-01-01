@@ -481,7 +481,7 @@ internal static partial class Pages
 		Start(c.k);
 		if (Book.Open)
 			GuidePlayer.Local.Read(c.k);
-		string cls = Book.Class;
+		string guild = Guilds.Is(Book.Class) ? Book.Class : null, cls = guild != null ? null : Book.Class;
 		var main = c.b.FirstOrDefault(b => !b.Mini);
 		// the Dragon Snatcher is described once, in the chapter of this world's evil
 		var minis = c.b.Where(b => b.Mini && (c.k is not ("eater" or "brain") || (c.k == "brain") == WorldGen.crimson)).ToList();
@@ -505,7 +505,7 @@ internal static partial class Pages
 					Place(Make, 190, 210, 236, 262);
 			}
 			Fight(c);
-			Gear(c, cls);
+			Gear(c, cls, guild);
 			spoils = pages.Count - 1;
 			foreach (var b in c.b)
 				Mini(b, null);
@@ -533,7 +533,7 @@ internal static partial class Pages
 		}
 
 		// gear for the fight in six hands: first one thing of every kind, then the second ones
-		string[] cats = cls == null ? new[] { "combat", "movement", "melee", "ranged", "magic", "summon" } : new[] { "combat", cls, "movement" };
+		string[] cats = guild != null ? new[] { "combat", "movement" } : cls == null ? new[] { "combat", "movement", "melee", "ranged", "magic", "summon" } : new[] { "combat", cls, "movement" };
 		var groups = cats.Where(c.rec.ContainsKey).Select(q => (q, sets: c.rec[q].Select(g => g.Select(GuideData.Item).Where(t => t > 0).ToArray()).Where(g => g.Length > 0).ToList())).ToList();
 		var all = Enumerable.Range(0, 12).SelectMany(i => groups.Where(g => g.sets.Count > i).Select(g => (g.q, g.sets[i]))).ToList();
 		// six hands never stay empty: what Fargo does not mention is taken from the official wiki
@@ -547,10 +547,10 @@ internal static partial class Pages
 			Put(new Wear(all.Take(6).ToList(), rng.Next(1000), theme), 0, 0);
 			sheet.Mark(0, 0, Page.Width, Page.Height);
 		}
-		Gear(c, cls);
+		Gear(c, cls, guild);
 		if (main != null)
 		{
-			Head("Potions", w => new Shelf(Potions(c, cls), w), 240, 300, 360, 430);
+			Head("Potions", w => new Shelf(Potions(c, guild ?? cls), w), 240, 300, 360, 430);
 		}
 
 		var looted = new HashSet<int>();
@@ -591,6 +591,8 @@ internal static partial class Pages
 		Fight(c);
 		if (plan != null)
 			Armed(plan, Book.Class);
+		if (Guilds.Is(Book.Class))
+			GuildArms(GuideData.Chapters.Find(q => q.k == (c.after ?? "eye").Split(',')[0] && q.ev == 0) ?? GuideData.Chapters.Find(q => q.k == "prime"), Book.Class, "EvWeapons", 4);
 		for (int i = 0; i < c.foes.Count; i++)
 		{
 			int n = i;
@@ -857,9 +859,7 @@ internal static partial class Pages
 		floor = y + 4;
 		last = Vector2.Zero;
 		Head("HowTo", w => new TextBlock(FargoGuide.T("HowToText"), .90f, Book.Ink, w), 300, 340, 390, 430);
-		Place(_ => new Toggle(FargoGuide.T("ShowAll"), () => GuideConfig.Instance.ShowAllChapters, () => { var q = GuideConfig.Instance; q.ShowAllChapters = !q.ShowAllChapters; q.SaveChanges(null, null, true, false); }), 436);
-		Place(_ => new Toggle(FargoGuide.T("ShowTricks"), () => GuideConfig.Instance.ShowTricks, () => { var q = GuideConfig.Instance; q.ShowTricks = !q.ShowTricks; q.SaveChanges(null, null, true, false); }), 436);
-		Place(_ => new Toggle(FargoGuide.T("ShowOpening"), () => GuideConfig.Instance.ShowOpening, () => { var q = GuideConfig.Instance; q.ShowOpening = !q.ShowOpening; q.SaveChanges(null, null, true, false); }), 436);
+		Place(w => new Command(FargoGuide.T("SettingsOpen"), () => Book.ShowCard(global::FargoGuide.Lore.Settings), w), 380);
 		return End();
 	}
 

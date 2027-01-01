@@ -23,7 +23,7 @@ internal static partial class Book
 			if (Progress.Unlocked(i))
 				rows.Add((i, GuideData.Chapters[i].Name, Card == 0 && Chapter == i));
 		rows.Add((-2, FargoGuide.T("Creatures"), Card < 0 || Card >= Wild.Lands && !Lore.Is(Card)));
-		rows.Add((-3, FargoGuide.T("Lore"), Lore.Is(Card)));
+		rows.Add((-3, FargoGuide.T("Lore"), Lore.Is(Card) && Card != global::FargoGuide.Lore.Settings));
 
 		float u = U, size = .90f;
 		// the rows are as high as there is room for all of them

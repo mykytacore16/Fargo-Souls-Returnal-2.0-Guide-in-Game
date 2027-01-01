@@ -11,7 +11,7 @@ namespace FargoGuide;
 
 /// <summary>
 /// The book is opened: a thick closed book with a red ribbon, its cover turns over and the sheets follow it like a fan, every sheet by itself.
-/// Then the tongues and the panels slide out from under it. Who does not want to wait switches the first part off in the book, the sliding always stays.
+/// Then the tongues and the panels slide out from under it. Who does not want to wait chooses in the settings that it simply appears, the sliding always stays.
 /// </summary>
 internal static partial class Book
 {
@@ -28,6 +28,9 @@ internal static partial class Book
 	private static float opening = 1;
 	/// <summary>The cover is on its way, and whether the pictures for it are painted.</summary>
 	private static bool staged, bound;
+	/// <summary>Chosen in the settings: no cover and no sheets, the open book simply appears.</summary>
+	private static bool plain;
+	private const float Plainly = 15;
 	private static float clock;
 	private static int waited, primed, rustle;
 	private static RenderTarget2D front, third;
@@ -56,7 +59,8 @@ internal static partial class Book
 	/// <returns>True the first time in this world: then the book opens at the way that lies ahead.</returns>
 	private static bool Curtain()
 	{
-		(staged, bound, clock, waited, primed, rustle) = (GuideConfig.Instance.ShowOpening, false, 0, 0, 0, 0);
+		(staged, bound, clock, waited, primed, rustle) = (true, false, 0, 0, 0, 0);
+		plain = !GuideConfig.Instance.ShowOpening;
 		if (GuidePlayer.Local.Seen("unfolded"))
 			return false;
 		GuidePlayer.Local.Mark("unfolded");
@@ -92,10 +96,17 @@ internal static partial class Book
 		bool enough = clock > 4 && Main.mouseLeft && Main.mouseLeftRelease;
 		if (enough)
 			Main.mouseLeftRelease = false;
-		if (enough || turn < 1 || clock >= Fanning || front == null || third == null || old == null || fresh2 == null)
+		if (enough || turn < 1 || clock >= (plain ? Plainly : Fanning) || front == null || third == null || old == null || fresh2 == null)
 		{
 			Settle();
 			return false;
+		}
+		if (plain)
+		{
+			if (rustle++ == 0)
+				SoundEngine.PlaySound(SoundID.Grass with { Volume = .3f, Pitch = .2f });
+			Appear(clock / Plainly);
+			return true;
 		}
 		for (; rustle < Fan && clock >= 11 + rustle * 3.9f; rustle++)
 			SoundEngine.PlaySound(SoundID.Grass with { Volume = .20f, Pitch = .25f + rustle * .06f, PitchVariance = .2f, MaxInstances = 8 });
@@ -130,10 +141,26 @@ internal static partial class Book
 	}
 
 	// ---------- one moment ----------
+	/// <summary>The open book as one picture: it comes a little nearer while it gets solid.</summary>
+	private static void Appear(float t)
+	{
+		float p = 1 - MathF.Pow(1 - Math.Clamp(t, 0, 1), 3);
+		O = home;
+		Alpha = p;
+		Img(Tex("Shadow"), -70, -40, W + 140, H + 110, Color.White * .55f);
+		Alpha = 1;
+		Sb.Draw(fresh2, new Vector2(Main.screenWidth, Main.screenHeight) / 2, null, Color.White * p, 0, fresh2.Size() / 2, (.95f + .05f * p) / Main.UIScale, SpriteEffects.None, 0);
+	}
+
+	/// <summary>How far below its place the book still is.</summary>
+	private static float Pushed(float t) => MathF.Pow(1 - Math.Clamp(t, 0, 1), 3) * 760;
+
 	private static void Scene(float t)
 	{
 		float ui = Main.UIScale, p = Smooth((t - .08f) / .62f), lift = Thick * (1 - Smooth(t / .58f)), q = lift / Thick;
-		float show = Math.Clamp(t / .07f, 0, 1), cover = MathHelper.Pi * p;
+		// the book consists of many layers: half seen through they would shine through each other, so it never fades in but is pushed onto the table from below
+		const float show = 1;
+		float cover = MathHelper.Pi * p;
 		Span<float> angle = stackalloc float[Fan];
 		int risen = 0, landed = 0;
 		for (int i = 0; i < Fan; i++)
@@ -143,7 +170,7 @@ internal static partial class Book
 			landed += angle[i] >= MathHelper.Pi - .001f ? 1 : 0;
 		}
 		// the closed book lies in the middle, while it opens its spine gets there
-		O = home + new Vector2(-W / 4 * (1 - Smooth(p)) + lift / 2, lift / 2) * K;
+		O = home + new Vector2(-W / 4 * (1 - Smooth(p)) + lift / 2, lift / 2 + Pushed(t / .2f)) * K;
 		var pix = Tex("Pixel");
 		Vector2 From(float x, float y) => (home + new Vector2(x, y) * K) * ui;
 

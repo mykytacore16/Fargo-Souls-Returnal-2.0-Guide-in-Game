@@ -382,7 +382,7 @@ internal static partial class Pages
 		Put(h, R(0, 14), 2);
 		sheet.Mark(0, 0, Page.Width, h.H + 6);
 		bool right = rng.Next(2) == 0;
-		var art = new ThingArt(type, 196);
+		var art = new ThingArt(type, 158);
 		float ax = right ? Page.Width - art.W - 4 : 4;
 		Put(art, ax, h.H + 12);
 		sheet.Mark(ax - 4, h.H + 6, art.W + 8, art.H + 12);
@@ -393,6 +393,15 @@ internal static partial class Pages
 		var (what, tip) = News(type, told);
 		if (what != null)
 			Head("WhatIs", w => new TextBlock(what, .94f, Book.Ink, w), 206, 230, 262, 300, 424);
+		// then the most important for the player: how to get it. Everything else waits for the next pages
+		var from = Origin.Of(type);
+		var drops = Sources.Drops(type);
+		bool craft = Real(type).Count > 0 && (from is null or { k: "craft" } || drops.Count == 0 && Sources.Sellers(type).Count == 0 && place == null);
+		if (craft)
+			Made1(type);
+		Whereabouts(type, e, place);
+		if (!craft)
+			Made1(type);
 		if (new Values(type, 200).Count > 1)
 			Head("Numbers", w => new Values(type, w), 196, 206, 220);
 		if (Purpose.Of(type) != null)
@@ -418,10 +427,6 @@ internal static partial class Pages
 			Head("Useful", w => new Remarks(notes.Select(Lesson.In), seed, w), 230, 262, 300, 424);
 		}
 
-		// ---- where to get it
-		var from = Origin.Of(type);
-		var drops = Sources.Drops(type);
-		Whereabouts(type, e, place);
 		// nobody should wait for a chance like this without a farm
 		if (Farms.Of(type) != null || drops.Count > 0 && drops.All(q => q.npc > 0 && !ContentSamples.NpcsByNetId[q.npc].boss) && drops.Max(q => Odds.Rate(q.d)) is > 0 and < Farms.Little)
 		{
@@ -511,6 +516,11 @@ internal static partial class Pages
 		}
 		// everything the book says about it elsewhere, about what is made of it and what it is made of
 		Round(new[] { type }.Concat(use.Take(12)).Concat(Real(type).Take(1).SelectMany(r => r.requiredItem).Select(q => q.type)).ToList(), More(type));
+		// a page that was begun for something too large and then left without a word
+		if (!pages.Any(p => p.Blocks.Any(q => q.b is Herd)))
+			for (int i = pages.Count - 2; i > 0; i--)
+				if (!pages[i].Blocks.Any(q => Says(q.b)))
+					pages.RemoveAt(i);
 		return End();
 	}
 }

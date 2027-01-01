@@ -231,7 +231,7 @@ internal static partial class Book
 			(float a0, float t0, Vector2 p0) = (Alpha, Th, Pivot);
 			(Alpha, Th, Pivot) = (a, th, pv);
 			if (g == Got.Craftable)
-				Img(Tex("Hammer"), x - 2, y - 2, 23, 23, Color.White);
+				Medal("Hammer", x + 10, y + 9, Color.White);
 			else
 				Medal("Done", x + 11, y + 9, g == Got.Now ? Color.White : new Color(255, 206, 96));
 			(Alpha, Th, Pivot) = (a0, t0, p0);
@@ -265,6 +265,26 @@ internal static partial class Book
 		return one;
 	}
 
+	/// <summary>Creatures that the mod draws in a way of its own: their first step is almost empty, so they stand still in the fullest one.</summary>
+	private static readonly HashSet<int> stiff = new();
+	private static Rectangle Fullest(int npc, Texture2D t, Rectangle one)
+	{
+		int All(Rectangle f)
+		{
+			var px = new Color[f.Width * f.Height];
+			t.GetData(0, f, px, 0, px.Length);
+			return px.Count(c => c.A > 40);
+		}
+		int now = All(one);
+		if (now * 5 > one.Width * one.Height)
+			return one;
+		var l = Enumerable.Range(0, Math.Min(40, t.Height / one.Height)).Select(i => new Rectangle(one.X, i * one.Height, one.Width, one.Height)).Select(f => (f, n: All(f))).OrderByDescending(q => q.n).First();
+		if (l.n < now * 3)
+			return one;
+		stiff.Add(npc);
+		return l.f;
+	}
+
 	private static Rectangle MobFrame(int npc, Texture2D t)
 	{
 		var one = new Rectangle(0, 0, t.Width, t.Height / Math.Max(1, Main.npcFrameCount[Kin(npc)]));
@@ -280,6 +300,7 @@ internal static partial class Book
 				n.FindFrame();
 				if (n.frame.Width > 4 && n.frame.Height > 4 && t.Bounds.Contains(n.frame))
 					one = n.frame;
+				one = Fullest(npc, t, one);
 			}
 			catch { }
 		if (npc is not (NPCID.DD2DarkMageT1 or NPCID.DD2DarkMageT3 or NPCID.DD2OgreT2 or NPCID.DD2OgreT3))
@@ -633,6 +654,8 @@ internal static partial class Book
 			case "ev_ooa": return Ex(79);
 			case "ev_lunar": return (TextureAssets.NpcHeadBoss[28].Value, null, 0);
 		}
+		if (Guilds.Get(k) is { } guild)
+			return It(guild.Sign);
 		// own pixel icons of the handbook
 		if (k.StartsWith("g_") && ModContent.HasAsset("FargoGuide/Assets/Icon/" + k))
 			return (Tex("Icon/" + k), null, 0);
@@ -680,7 +703,7 @@ internal static partial class Book
 			q.frame = (uint)Main.GameUpdateCount;
 		}
 		alive[npc] = q;
-		return q.n != null && q.n.frame.Size() == still.Size() && t.Bounds.Contains(q.n.frame) ? q.n.frame : still;
+		return !stiff.Contains(npc) && q.n != null && q.n.frame.Size() == still.Size() && t.Bounds.Contains(q.n.frame) ? q.n.frame : still;
 	}
 
 	/// <summary>Size of a creature in the game, in its own pixels.</summary>

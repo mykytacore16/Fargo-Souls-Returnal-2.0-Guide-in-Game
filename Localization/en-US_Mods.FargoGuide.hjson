@@ -44,8 +44,8 @@ Configs: {
 		}
 
 		ShowOpening: {
-			Label: Opening animation
-			Tooltip: The cover and the sheets turn every time you open the book. A click skips it.
+			Label: Open the book with a fan of sheets
+			Tooltip: When off, the book simply appears. A click skips the opening.
 		}
 
 		BookSize: {
@@ -75,7 +75,6 @@ UI: {
 	Title: Guide
 	SubTitle: One chapter for every boss
 	Button: Guide
-	ShowOpening: Opening animation
 	CoverName: Guide
 	Way: Your way
 	WayUnknown: Still unknown. You will find out on the way.
@@ -127,6 +126,41 @@ UI: {
 	EventNeed: Needed for Fargo crafts
 	EventMore: More about the spoils
 	FromBeaten: From bosses you have beaten
+	GuildBest: Best at this stage
+	GuildNone: "{0}: there are no weapons of this class at this stage yet."
+	GuildOld: Could be had before and still useful.
+	GuildCharms: Accessories for this class
+	GuildDefense: Defense of the set {0}
+	Guild_RitualistClass: Ritualist
+	Guild_RogueDamageClass: Rogue
+	Guild_BardDamage: Bard
+	Guild_HealerDamage: Healer
+	GuildKey: the key of the ability
+	Settings: Settings
+	SettingsOpen: Open the settings of the book
+	SetNo: No
+	SetYes: Yes
+	SetOpening: How the book opens
+	SetOpeningSay: A click skips the opening.
+	SetFan: A fan of sheets
+	SetPlain: It simply appears
+	SetSize: Size of the book
+	SetSizeSay: On a small screen the book gets smaller by itself.
+	SetFigure: Who shows the gear
+	SetFigureSay: The page "What to wear". A click on the figure changes it too.
+	SetDrawing: A drawing
+	SetPixels: Pixels
+	SetHero: My character
+	SetDefault: Put everything back
+	SetShown: What is shown
+	SetAllSay: Otherwise a new chapter appears after every victory.
+	SetTricks: The Tricks tab
+	SetTricksSay: Unfair methods that spoil the fun of the game.
+	SetButton: Button of the book in the inventory
+	SetButtonSay: It can be dragged with the right mouse button.
+	SetButtonHome: Put the button back in its place
+	SetKey: Key of the book: {0}. It is changed in the settings of the game under Controls. All these settings are in the menu of mods too.
+	SetNoKey: none
 	OtherMods: From other mods
 	OtherModsText: Chosen automatically by numbers and description, not checked.
 	AllNew: All new weapons
@@ -271,7 +305,6 @@ UI: {
 	MenuUnfold: Click: show the bosses
 	MenuLocked: Opens when you get to these bosses
 	Ground: Where to fight
-	ShowTricks: Show the Tricks tab (unfair methods)
 	Kind_blade: melee, hits up close
 	Kind_beam: melee, sword with a projectile
 	Kind_far: melee, reaches far

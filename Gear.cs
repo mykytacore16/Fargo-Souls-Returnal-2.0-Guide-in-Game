@@ -149,8 +149,16 @@ internal static partial class Pages
 		return Math.Max(0, at);
 	}
 
-	private static void Gear(Chapter c, string cls)
+	private static void Gear(Chapter c, string cls, string guild = null)
 	{
+		if (guild != null)
+		{
+			GuildWear(c, guild);
+			GuildArms(c, guild);
+			GuildCharms(c, guild);
+			Trinkets(c, null);
+			return;
+		}
 		Armor(c, cls);
 		Arms(c, cls);
 		Trinkets(c, cls);

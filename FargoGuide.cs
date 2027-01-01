@@ -105,6 +105,8 @@ public class GuidePlayer : ModPlayer
 		Collected.Reset();
 		ChecklistLink.Forget();
 		Branches.Forget();
+		Guilds.Forget();
+		Book.Classless();
 		Herald.Forget();
 		Hints.Settle(this);
 		Hints.Forget();

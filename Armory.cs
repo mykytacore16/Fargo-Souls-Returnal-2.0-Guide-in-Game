@@ -96,7 +96,11 @@ internal static class Armory
 		{
 			if (t <= 0 || level.ContainsKey(t))
 				continue;
-			int s = Sources.Drops(t).Select(q => Met(q.npc)).Concat(Sources.Boxes(t).Where(q => level.ContainsKey(q.box)).Select(q => level[q.box])).DefaultIfEmpty(99).Min();
+			// nobody knows when a plain creature of another mod begins to live; a boss with a place in the checklist knows it, so he is asked first
+			var who = Sources.Drops(t).Select(q => q.npc).Distinct().ToList();
+			if (t >= ItemID.Count && who.Where(n => n < NPCID.Count || Progress.ChapterOf(n) != null || ChecklistLink.Place(n) != null).ToList() is { Count: > 0 } sure)
+				who = sure;
+			int s = who.Select(Met).Concat(Sources.Boxes(t).Where(q => level.ContainsKey(q.box)).Select(q => level[q.box])).DefaultIfEmpty(99).Min();
 			if (s < 99)
 				level[t] = s;
 			else if (GuideData.Recipes(t).Count == 0)
@@ -210,6 +214,8 @@ internal static class Armory
 		if (Info.KindOf(type) is not { } kind || Purpose.Of(type) == null)
 			return null;
 		var i = ContentSamples.ItemsByType[type];
+		if (Guilds.Of(type) is { } guild)
+			return guild;
 		return kind is "whip" or "minion" or "sentry" ? "summon" : i.CountsAsClass(DamageClass.Magic) ? "magic" : i.CountsAsClass(DamageClass.Ranged) || i.CountsAsClass(DamageClass.Throwing) ? "ranged" : i.CountsAsClass(DamageClass.Melee) ? "melee" : "any";
 	}
 
@@ -276,6 +282,20 @@ internal static class Armory
 			.OrderBy(q => Guessed(q.t)).ThenByDescending(q => Math.Min(q.r, 1.6f) + Marks(q.t) * .08f).Take(most).Select(q => q.t).ToList();
 	}
 
+	/// <summary>
+	/// The best weapons of a class that a mod has brought. Nobody has chosen any by hand, so they are measured against those that are advised here for all other classes:
+	/// strong, good marks, and rather new than old.
+	/// </summary>
+	public static List<int> Best(Chapter c, string guild, int most)
+	{
+		int x = Step(c.k);
+		var early = Early(c);
+		var par = Middle((c.wep ?? GuideData.Chapters.Where(q => q.wep != null).OrderBy(q => Math.Abs(Step(q.k) - x)).First().wep).Where(q => q.Key != "summon").SelectMany(q => q.Value.one.Concat(q.Value.many)).Select(GuideData.Item).Where(t => t > 0).Select(Power).ToList());
+		return Weapons().Where(t => Class(t) == guild && (Level(t) < x || c.k is "start" or "hm" && Level(t) <= x || early.Contains(t)))
+			.Select(t => (t, r: Power(t) / Math.Max(1, par))).Where(q => q.r <= (Guessed(q.t) ? 1.8f : 3f))
+			.OrderByDescending(q => Math.Min(q.r, 1.5f) + Marks(q.t) * .07f + Level(q.t) / (float)Math.Max(1, x) * .6f).Take(most).Select(q => q.t).ToList();
+	}
+
 	/// <summary>Where to get a thing of another mod, in one line.</summary>
 	public static string Way(int type)
 	{
@@ -306,10 +326,15 @@ internal static class Armory
 		bool own = p?.ModProjectile != null && p.aiStyle <= 0, held = i.noUseGraphic && i.noMelee;
 		bool seeks = homing.IsMatch(say) || p != null && ProjectileID.Sets.CultistIsResistantTo[p.type];
 		// a shot with rules of its own in a hand that shows nothing: a flail, a gun or a sword, only words can tell
-		bool blind = own && held && kind is not ("minion" or "sentry" or "whip" or "yoyo" or "bow" or "gun" or "gel" or "rocket" or "dart");
-		if (blind && !homing.IsMatch(say) && !throws.IsMatch(say) && !swings.IsMatch(say) || kind == "any" && !throws.IsMatch(say) && !swings.IsMatch(say) && !seeks)
+		// swung like a sword, but nothing stays in the hand: it is thrown
+		bool thrown = held && p != null && i.useStyle == ItemUseStyleID.Swing && i.shootSpeed > 4 && !i.channel;
+		bool blind = own && held && !thrown && kind is not ("minion" or "sentry" or "whip" or "yoyo" or "bow" or "gun" or "gel" or "rocket" or "dart");
+		// a blade drawn by its own shot: it only hits what the player himself could reach
+		if (blind && p.ownerHitCheck && !homing.IsMatch(say) && !throws.IsMatch(say))
+			return (0, p.penetrate is < 0 or > 2 || many.IsMatch(say) ? 3 : p.penetrate == 2 ? 2 : 1, false);
+		if (blind && !homing.IsMatch(say) && !throws.IsMatch(say) && !swings.IsMatch(say) || kind == "any" && !thrown && !throws.IsMatch(say) && !swings.IsMatch(say) && !seeks)
 			return null;
-		int reach = kind is "minion" or "sentry" or "bow" or "gun" or "rocket" or "dart" ? 2 : kind is "whip" or "gel" or "spear" or "flail" ? 1 : kind == "blade" ? 0 : blind ? seeks || throws.IsMatch(say) ? 2 : 1 : p == null ? 0 : 2;
+		int reach = kind is "minion" or "sentry" or "bow" or "gun" or "rocket" or "dart" ? 2 : kind is "whip" or "gel" or "spear" or "flail" ? 1 : thrown ? 2 : kind == "blade" ? 0 : blind ? seeks || throws.IsMatch(say) ? 2 : 1 : p == null ? 0 : 2;
 		int hits = many.IsMatch(say) || blast.IsMatch(say) || kind is "blade" or "spear" or "flail" or "whip" or "gel" or "rocket" || p != null && p.aiStyle == ProjAIStyleID.Explosive || p != null && !held && (p.penetrate < 0 || p.penetrate > 2) && kind is not ("minion" or "sentry") ? 3
 			: kind is "minion" or "sentry" or "boomerang" or "yoyo" || p?.penetrate == 2 ? 2 : 1;
 		return (reach, hits, seeks);

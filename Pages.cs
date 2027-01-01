@@ -367,7 +367,7 @@ internal static class Info
 		if (k == null)
 			return "";
 		var i = ContentSamples.ItemsByType[type];
-		string s = FargoGuide.T("Damage", i.damage) + ", " + FargoGuide.T("Kind_" + k);
+		string s = FargoGuide.T("Damage", i.damage) + ", " + (Guilds.Of(type) is { } guild ? Guilds.Title(guild).ToLower() : FargoGuide.T("Kind_" + k));
 		if (i.mana > 0)
 			s += ", " + FargoGuide.T("Mana", i.mana);
 		return s;

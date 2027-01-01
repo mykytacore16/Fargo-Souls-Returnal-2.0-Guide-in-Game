@@ -89,7 +89,7 @@ internal static partial class Lore
 	public static int Page(string key) => Array.FindIndex(LoreData.All.art, a => a.k == key) is >= 0 and var i ? Index + 1 + i : 0;
 
 	/// <summary>Name of a page for its title, the footer and the way back.</summary>
-	public static string Name(int page) => page == Road ? FargoGuide.T("Road") : IsBuff(page) ? Effects.Name(page - Buffs) : Article(page) is { } a ? LoreData.Say(a.n) : FargoGuide.T("Lore");
+	public static string Name(int page) => page == Road ? FargoGuide.T("Road") : page == Settings ? FargoGuide.T("Settings") : IsBuff(page) ? Effects.Name(page - Buffs) : Article(page) is { } a ? LoreData.Say(a.n) : FargoGuide.T("Lore");
 	/// <summary>Chapter whose colours and drawings suit the page.</summary>
 	public static string Mood(int page) => IsBuff(page) ? Effects.Mood(page - Buffs) : Article(page)?.mood ?? "contents";
 	/// <summary>Everything the search has to know: page, name, name in the other language.</summary>
@@ -105,7 +105,7 @@ internal static partial class Lore
 			if (seen.Add(Effects.Name(b)))
 				yield return (Buffs + b, Effects.Name(b), LoreData.All.names.GetValueOrDefault(Effects.Key(b))?[other]);
 	}
-	public static List<Page> Build(int page) => page == Road ? Pages.WholeRoad() : IsBuff(page) ? Pages.Effect(page - Buffs) : Article(page) is { } a ? Pages.Article(a, page) : Pages.Lore();
+	public static List<Page> Build(int page) => page == Road ? Pages.WholeRoad() : page == Settings ? Pages.Options() : IsBuff(page) ? Pages.Effect(page - Buffs) : Article(page) is { } a ? Pages.Article(a, page) : Pages.Lore();
 }
 
 internal static partial class Pages

@@ -141,7 +141,7 @@ internal static partial class Book
 	{
 		if (!OverMenu)
 			return false;
-		scrollTo = Math.Clamp(scrollTo - Math.Sign(wheel) * RowH * 2, 0, extra);
+		scrollTo = Math.Clamp(scrollTo - Math.Sign(wheel) * RowH * 3, 0, extra);
 		return true;
 	}
 

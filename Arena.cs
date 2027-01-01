@@ -60,7 +60,11 @@ internal class ArenaPicker : Block
 	private static void Hammers(int n, float x, float y, float a = 1)
 	{
 		for (int i = 0; i < 3; i++)
-			Book.Img(Book.Tex("Hammer"), x + i * 19, y, 20, 20, i < n ? Color.White * a : new Color(120, 100, 90) * .22f * a);
+		{
+			var at = new Vector2(x + i * 19 + 10, y + 10);
+			var c = i < n ? Color.White * a : new Color(120, 100, 90) * .22f * a;
+			Book.Over(() => Book.Medal("Hammer", at.X, at.Y, c));
+		}
 	}
 
 	/// <summary>Three circles, the filled ones tell how much it helps.</summary>

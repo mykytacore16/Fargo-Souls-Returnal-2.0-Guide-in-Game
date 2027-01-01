@@ -112,7 +112,7 @@ internal static partial class Book
 		if (!OverBar)
 			return false;
 		if (BarScrolls)
-			Leaf(-Math.Sign(wheel), 1);
+			Leaf(-Math.Sign(wheel), 2);
 		return true;
 	}
 

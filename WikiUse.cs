@@ -225,7 +225,7 @@ internal static partial class Pages
 	};
 
 	/// <summary>How it is made: one recipe with everything about its parts, the others in a line each, and the whole tree if the parts are made too.</summary>
-	private static void HowMade(int type)
+	private static void Made1(int type)
 	{
 		var rs = Real(type);
 		if (rs.Count > 0)
@@ -234,6 +234,8 @@ internal static partial class Pages
 			int seed = note;
 			note += 20;
 			var parts = new List<Func<float, Block>>();
+			// where it is made is as important as what of: a long recipe never pushes it to another page
+			var bench = new List<Func<float, Block>>();
 			for (int n = 0; n < r.requiredItem.Count; n++)
 			{
 				int k = n;
@@ -246,25 +248,42 @@ internal static partial class Pages
 			foreach (int tile in r.requiredTile.Where(t => t >= 0))
 			{
 				bool also = tile != r.requiredTile[0];
-				parts.Add(w => new Bench(tile, also ? 1 : r.createItem.stack, seed + 9, w, also));
+				bench.Add(w => new Bench(tile, also ? 1 : r.createItem.stack, seed + 9, w, also));
 			}
 			if (r.requiredTile.All(t => t < 0))
-				parts.Add(w => new TextBlock(FargoGuide.T("ByHand") + (r.createItem.stack > 1 ? " " + FargoGuide.T("Makes", r.createItem.stack) : ""), .88f, Book.Ink, w));
+				bench.Add(w => new TextBlock(FargoGuide.T("ByHand") + (r.createItem.stack > 1 ? " " + FargoGuide.T("Makes", r.createItem.stack) : ""), .88f, Book.Ink, w));
 			foreach (var c in r.Conditions)
 				if (When.One(c) is { Length: > 0 } need)
 				{
 					string text = FargoGuide.T("SrcNeeds", need);
 					int sign = signs.FirstOrDefault(q => q.key == c.Description.Key).item;
-					parts.Add(sign > 0 ? w => new Fact(new Bit { i = "Terraria/" + sign, t = new[] { text, text } }, seed + 11, w) : w => new TextBlock(text, .88f, Book.Ink, w));
+					bench.Add(sign > 0 ? w => new Fact(new Bit { i = "Terraria/" + sign, t = new[] { text, text } }, seed + 11, w) : w => new TextBlock(text, .88f, Book.Ink, w));
 				}
-			// a very long recipe goes on after its title
-			int most = Math.Min(10, parts.Count);
-			while (most > 1 && new Grid(parts.Take(most), 424).H > 400)
+			// of what does not fit with its whole story the name and the amount stand below
+			int most = Math.Clamp(10 - bench.Count, 1, parts.Count);
+			Block Whole(float w, int n)
+			{
+				var grid = new Grid(parts.Take(n).Concat(bench), w);
+				if (n == parts.Count)
+					return grid;
+				var more = r.requiredItem.Skip(n).Select((q, i) => (Func<float, Block>)(z => new Kin(GuideData.Variants(r, q.type).Take(14).ToArray(), q.stack > 1 ? "×" + q.stack : "", seed + 12 + i, z))).ToList();
+				// dozens of parts are only shown with their amounts
+				Block tail = more.Count > 8 ? new Stock(r.requiredItem.Skip(n).Select(q => new Stock.Cell(GuideData.Variants(r, q.type).Take(14).ToArray(), "×" + q.stack, null, null, q.stack)).ToList(), w) : new Grid(more, w);
+				return new Pile(new Block[] { grid, tail }, 6);
+			}
+			while (most > 1 && Whole(424, most).H > (most == parts.Count ? 400 : 428))
 				most--;
-			var start = parts.Take(most).ToList();
-			Head("Recipe", w => new Grid(start, w), start.Count > 3 ? new[] { 424f } : new[] { 208f, 232, 424 });
-			foreach (var p in parts.Skip(most))
-				Place(p, 200, 212, 236);
+			Head("Recipe", w => Whole(w, most), most + bench.Count > 3 ? new[] { 424f } : new[] { 208f, 232, 424 });
+		}
+	}
+
+	/// <summary>The other ways to make it, the whole tree and what has to be gathered for it.</summary>
+	private static void HowMade(int type)
+	{
+		var rs = Real(type);
+		if (rs.Count > 0)
+		{
+			var r = rs[0];
 			if (rs.Count > 1)
 				Ways(rs.Skip(1).ToList(), "SrcAlso");
 			var tree = new CraftTree(type, 420, t => t == type ? r : Step(t));

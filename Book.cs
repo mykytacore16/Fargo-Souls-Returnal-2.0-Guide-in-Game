@@ -28,7 +28,10 @@ internal static partial class Book
 	public static int Spread;
 	/// <summary>null shows items of every class.</summary>
 	public static string Class;
-	public static readonly string[] Classes = { null, "melee", "ranged", "magic", "summon" };
+	private static string[] classes;
+	/// <summary>The classes of the game, then those that other mods have brought.</summary>
+	public static string[] Classes => classes ??= new[] { null, "melee", "ranged", "magic", "summon" }.Concat(Guilds.All.Select(g => g.Key)).ToArray();
+	internal static void Classless() => (classes, Class) = (null, null);
 
 	/// <summary>Where the reader came from by links, the last page on top.</summary>
 	private static readonly Stack<(int chapter, int card, int spread)> trail = new();
@@ -217,9 +220,19 @@ internal static partial class Book
 			Go(Neighbour(-1), -1, -1);
 	}
 
+	private static readonly HashSet<Keys> held = new();
+	/// <summary>A key that has just gone down. Every press counts once, however often the game paints before its next update. To be asked in every frame.</summary>
+	private static bool Struck(Keys k)
+	{
+		if (Main.keyState.IsKeyDown(k))
+			return held.Add(k) && Main.oldKeyState.IsKeyUp(k);
+		held.Remove(k);
+		return false;
+	}
+
 	private static int rolled;
 	private static uint rolledAt;
-	/// <summary>One notch of the wheel is one page, and the wheel never leaves the chapter: other chapters are opened by the lists, the arrows and the keys.</summary>
+	/// <summary>One notch of the wheel is one spread, and the wheel never leaves the chapter: other chapters are opened by the lists, the arrows and the keys.</summary>
 	private static void Roll(int wheel)
 	{
 		// a touchpad sends a notch in many small parts
@@ -314,7 +327,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Cog", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -533,6 +546,7 @@ internal static partial class Book
 		Away(0, (1 - Slid(.64f, .32f)) * 74, () =>
 		{
 			ClassTabs();
+			Cog();
 			Closer();
 		});
 		Flush();
@@ -557,13 +571,16 @@ internal static partial class Book
 			Main.LocalPlayer.mouseInterface = true;
 			PlayerInput.LockVanillaMouseScroll("FargoGuide/Book");
 			int wheel = PlayerInput.ScrollWheelDeltaForUI;
+			// the game paints several times between two updates, and the same notch is still there every time: it counts once
+			PlayerInput.ScrollWheelDeltaForUI = 0;
 			if (wheel != 0 && !BarWheel(wheel) && !MenuWheel(wheel))
 				Roll(wheel);
 		}
+		bool next = Struck(Keys.Right), previous = Struck(Keys.Left), leave = Struck(Keys.Back);
 		if (!Main.drawingPlayerChat && !Main.editSign && !Main.editChest && !Search.Active)
 		{
-			if (Main.keyState.IsKeyDown(Keys.Right) && Main.oldKeyState.IsKeyUp(Keys.Right)) Turn(1);
-			if (Main.keyState.IsKeyDown(Keys.Left) && Main.oldKeyState.IsKeyUp(Keys.Left)) Turn(-1);
+			if (next) Turn(1);
+			if (previous) Turn(-1);
 		}
 
 		if (Hover > 0)
@@ -595,7 +612,7 @@ internal static partial class Book
 				else
 					Jump(leadChapter);
 			}
-			else if (over && (rclick || Main.keyState.IsKeyDown(Keys.Back) && Main.oldKeyState.IsKeyUp(Keys.Back) && !Main.drawingPlayerChat && !Search.Active))
+			else if (over && (rclick || leave && !Main.drawingPlayerChat && !Search.Active))
 				Back();
 		}
 		if (over && Mouse && (click || rclick))
@@ -707,14 +724,18 @@ internal static partial class Book
 		return null;
 	}
 
-	private static readonly float[] classY = new float[5];
+	private static readonly float[] classY = new float[12];
 	private static void ClassTabs()
 	{
 		if ((Chapter < 0 || Chapter >= GuideData.Handbook) && Card == 0)
 			return;
-		for (int i = 0; i < 5; i++)
+		// every new class stands right beside the others; when they would come to the settings, the whole row moves to the left, up to the search
+		const float w = 52, right = 850, left = 418;
+		int n = Classes.Length;
+		float step = Math.Min(60, (right - w - left) / (n - 1)), start = Math.Min(556, right - w - (n - 1) * step);
+		for (int i = 0; i < n; i++)
 		{
-			float x = 556 + i * 60, w = 52;
+			float x = start + i * step;
 			bool on = Classes[i] == Class, h = In(x, -52, w, 56);
 			Glide(ref classY[i], on ? -56 : h ? -52 : -47, .25f);
 			float y = classY[i];
@@ -726,7 +747,7 @@ internal static partial class Book
 			Drawn(Classes[i] ?? "all", x + w / 2, y / 2 + 3.5f, on || h ? 34 : 32, Color.White);
 			if (!h)
 				continue;
-			HoverText = FargoGuide.T("Class" + (Classes[i] ?? "all"));
+			HoverText = Guilds.Title(Classes[i]) + (Guilds.Get(Classes[i]) is { } g ? "\n" + FargoGuide.T("GearMod", Info.Clean(g.Class.Mod.DisplayName)) : "");
 			if (Clicked())
 			{
 				SoundEngine.PlaySound(SoundID.MenuTick);
