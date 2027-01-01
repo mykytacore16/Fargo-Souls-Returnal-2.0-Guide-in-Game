@@ -261,7 +261,7 @@ internal static class Armory
 	{
 		int x = Step(c.k), from = c.k is "start" ? 0 : c.k == "hm" ? Step("wof") : steps.Values.Where(s => s < x).DefaultIfEmpty(0).Max(), till = c.k is "start" or "hm" ? x : x - 1;
 		var early = Early(c);
-		return Weapons().Where(t => (Level(t) >= from && Level(t) <= till || early.Contains(t)) && (cls == null || Class(t) == cls || Class(t) == "any" && !Ours(t)))
+		return Weapons().Where(t => (Level(t) >= from && Level(t) <= till || early.Contains(t)) && (cls == null || Class(t) == cls || Class(t) == "any" && !Ours(t) && !Guilds.Is(cls)))
 			.OrderBy(t => Ours(t) ? 0 : 1).ThenByDescending(Marks).ThenByDescending(Power).ToList();
 	}
 
