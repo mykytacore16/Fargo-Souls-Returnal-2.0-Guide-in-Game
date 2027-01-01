@@ -170,7 +170,7 @@ internal static partial class Book
 	public static float Wide(int type, float box, float most = 1.75f) => type > 0 && Measure.Shape(type) is var r && Long(r) ? box * Math.Clamp(MathF.Sqrt(r.Width / (float)r.Height), 1, most) : box;
 
 	/// <summary>The item itself without any frame: tooltip on hover, left click opens Recipe Browser, right click opens the card.</summary>
-	public static void Thing(IReadOnlyList<int> types, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0)
+	public static void Thing(IReadOnlyList<int> types, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0, string first = null)
 	{
 		int type = types.Count == 1 ? types[0] : types[(int)(Main.GlobalTimeWrappedHourly / 1.3f) % types.Count];
 		if (type <= 0 || !ContentSamples.ItemsByType.TryGetValue(type, out var item))
@@ -191,7 +191,7 @@ internal static partial class Book
 		sharp.Add(() =>
 		{
 			Sb.Draw(t, at + new Vector2(1.6f, 2.4f) * K, src, Color.Black * .20f * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
-			Sb.Draw(t, at, src, item.GetAlpha(Color.White) * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
+			Sb.Draw(t, at, src, Solid(item.GetAlpha(Color.White)) * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
 			if (item.color != default)
 				Sb.Draw(t, at, src, item.GetColor(Color.White) * a, 0, Vector2.Zero, sc * K, SpriteEffects.None, 0);
 		});
@@ -202,12 +202,15 @@ internal static partial class Book
 			after.Add(() => Utils.DrawBorderStringFourWay(Sb, Font, stack.ToString(), p.X, p.Y, (have >= stack ? new Color(170, 245, 160) : Color.White) * a, new Color(40, 20, 16) * a, Vector2.Zero, .80f * K));
 		}
 		if (tick)
-			Tick(types, cx + Math.Min(w, Math.Max(tw, 24)) / 2 - 7, cy - Math.Min(h, Math.Max(th, 24)) / 2 - 8);
+			Tick(types, first != null, cx + Math.Min(w, Math.Max(tw, 24)) / 2 - 7, cy - Math.Min(h, Math.Max(th, 24)) / 2 - 8);
 		if (on)
-			Point(type, note, types.Count);
+			Point(type, note, types.Count, first);
 	}
 
-	public static void Thing(int type, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0) => Thing(new[] { type }, x, y, w, h, stack, note, tick, max, sit, same);
+	public static void Thing(int type, float x, float y, float w, float h, int stack = 1, string note = null, bool tick = true, float max = 4, bool sit = false, float same = 0, string first = null) => Thing(new[] { type }, x, y, w, h, stack, note, tick, max, sit, same, first);
+
+	/// <summary>Ghostly things glow in the dark of the bag, on pale paper they would be a white spot.</summary>
+	private static Color Solid(Color c) => c.A < 190 && c.R + c.G + c.B > 500 ? new Color(c.R, c.G, c.B, (byte)230) : c;
 
 	/// <summary>A sign with its ring around a point, in whole dots of the screen.</summary>
 	internal static void Medal(string name, float cx, float cy, Color c)
@@ -218,11 +221,11 @@ internal static partial class Book
 		Sb.Draw(t, new Vector2(MathF.Round(at.X), MathF.Round(at.Y)) / ui, null, c * Alpha, 0, Vector2.Zero, s / ui, SpriteEffects.None, 0);
 	}
 
-	/// <summary>Green tick: you have it. Golden tick: you had it. Hammer: everything for it is in your bags.</summary>
-	private static void Tick(IReadOnlyList<int> types, float x, float y)
+	/// <summary>Green tick: you have it. Golden tick: you had it. Hammer: everything for it is in your bags. Question mark: an event or a boss comes first.</summary>
+	private static void Tick(IReadOnlyList<int> types, bool ask, float x, float y)
 	{
 		var g = Collected.State(types);
-		if (g == Got.No)
+		if (g == Got.No && !ask)
 			return;
 		float a = Alpha, th = Th;
 		var pv = Pivot;
@@ -232,6 +235,8 @@ internal static partial class Book
 			(Alpha, Th, Pivot) = (a, th, pv);
 			if (g == Got.Craftable)
 				Medal("Hammer", x + 10, y + 9, Color.White);
+			else if (g == Got.No)
+				Medal("Ask", x + 9, y + 9, Color.White);
 			else
 				Medal("Done", x + 11, y + 9, g == Got.Now ? Color.White : new Color(255, 206, 96));
 			(Alpha, Th, Pivot) = (a0, t0, p0);
@@ -243,7 +248,8 @@ internal static partial class Book
 	/// <summary>Sheets with several columns: the narrowest cut that still holds the creature and goes only through empty pixels.</summary>
 	private static Rectangle Columns(int npc, Texture2D t, Rectangle one)
 	{
-		if (!ContentSamples.NpcsByNetId.TryGetValue(npc, out var s) || one.Width < s.width * 1.7f || one.Width * one.Height > 4000000)
+		// the ship of the pirates is one whole picture
+		if (npc == NPCID.PirateShip || !ContentSamples.NpcsByNetId.TryGetValue(npc, out var s) || one.Width < s.width * 1.7f || one.Width * one.Height > 4000000)
 			return one;
 		var px = new Color[one.Width * one.Height];
 		t.GetData(0, one, px, 0, px.Length);
@@ -624,6 +630,7 @@ internal static partial class Book
 			case "creatures": return It(ItemID.Bunny);
 			case "lore": return It(ItemID.WorldGlobe);
 			case "all": return It(ItemID.AvengerEmblem);
+			case Pages.New2: return It(ItemID.IronAnvil);
 			case "melee": return It(ItemID.WarriorEmblem);
 			case "ranged": return It(ItemID.RangerEmblem);
 			case "magic": return It(ItemID.SorcererEmblem);

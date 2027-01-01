@@ -229,6 +229,6 @@ internal static partial class Book
 		if (why != null)
 			HoverText = (HoverText == null ? "" : HoverText + "\n") + FargoGuide.T(why);
 		if (Clicked())
-			Go(c);
+			Lead2(c);
 	}
 }

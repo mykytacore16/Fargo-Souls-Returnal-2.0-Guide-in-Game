@@ -13,18 +13,20 @@ namespace FargoGuide;
 
 public class FargoGuide : Mod
 {
-	internal static ModKeybind Toggle;
+	internal static ModKeybind Toggle, Look;
 
 	public override void Load()
 	{
-		if (!Main.dedServ)
-			Toggle = KeybindLoader.RegisterKeybind(this, "ToggleBook", "N");
+		if (Main.dedServ)
+			return;
+		Toggle = KeybindLoader.RegisterKeybind(this, "ToggleBook", "N");
+		Look = KeybindLoader.RegisterKeybind(this, "LookUp", "G");
 	}
 
 	public override void Unload()
 	{
 		Search.Unload();
-		Toggle = null;
+		Toggle = Look = null;
 		Demos.Unload();
 		Book.Forget();
 	}
@@ -108,6 +110,7 @@ public class GuidePlayer : ModPlayer
 		Guilds.Forget();
 		Book.Classless();
 		Herald.Forget();
+		Book.GiveKeys();
 		Hints.Settle(this);
 		Hints.Forget();
 		// what was beaten before the book appeared is simply shown, without an animation for each boss
@@ -124,6 +127,11 @@ public class GuidePlayer : ModPlayer
 
 	public override void ProcessTriggers(Terraria.GameInput.TriggersSet triggersSet)
 	{
+		// the key that is being chosen does nothing yet
+		if (Book.Listening != null)
+			return;
+		if (FargoGuide.Look.JustPressed && Book.LookUp())
+			return;
 		if (FargoGuide.Toggle.JustPressed)
 			Book.SetOpen(!Book.Open);
 	}
@@ -132,7 +140,9 @@ public class GuidePlayer : ModPlayer
 	{
 		if (!Book.Open || Player.whoAmI != Main.myPlayer)
 			return;
-		if (Player.controlInv)
+		if (Player.controlInv && Book.Listening != null)
+			Player.releaseInventory = false;
+		else if (Player.controlInv)
 		{
 			Book.SetOpen(false);
 			Player.releaseInventory = false;

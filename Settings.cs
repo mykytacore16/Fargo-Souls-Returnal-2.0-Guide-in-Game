@@ -16,19 +16,19 @@ internal static partial class Lore
 
 internal static partial class Book
 {
-	private static float cogY = -47;
+	private static float cogY = -44;
 
-	/// <summary>A tongue beside the cross: all settings of the mod on a page of the book. A second click leads back. It is blue, for it is no class.</summary>
+	/// <summary>A tongue before the search: all settings of the mod on a page of the book. A second click leads back. It is blue, for it is no class.</summary>
 	private static void Cog()
 	{
-		const float x = 856, w = 50;
-		bool here = Card == global::FargoGuide.Lore.Settings, on = In(x, -40, w, 44);
-		Glide(ref cogY, here ? -44 : on ? -42 : -35, .25f);
+		const float x = 32, w = 54;
+		bool here = Card == global::FargoGuide.Lore.Settings, on = In(x, -48, w, 52);
+		Glide(ref cogY, here ? -52 : on ? -50 : -44, .25f);
 		Crisp(() =>
 		{
-			Flap("TabUp", x, cogY, w, 64, Color.Lerp(new Color(132, 182, 214), Color.White, here ? .30f : on ? .22f : 0), here);
+			Flap("TabUp", x, cogY, w, 66, Color.Lerp(new Color(132, 182, 214), Color.White, here ? .30f : on ? .22f : 0), here);
 			// in the middle of what is seen above the book, the room around it is the same on all sides
-			Medal("Cog", x + w / 2, cogY / 2 + 2.5f, Color.White);
+			Piece("Cog", x + w / 2, cogY / 2 + 2.5f, Color.White);
 		});
 		if (!on)
 			return;
@@ -167,14 +167,14 @@ internal static partial class Pages
 			new Choice(T("SetOpening"), T("SetOpeningSay"), new[] { T("SetFan"), T("SetPlain") }, () => c.ShowOpening ? 0 : 1, i => Keep(q => q.ShowOpening = i == 0), w),
 			new Amount(T("SetSize"), T("SetSizeSay"), "%", 5, () => c.BookSize, by => Keep(q => q.BookSize = Math.Clamp(q.BookSize + by, 60, 140)), w),
 			new Choice(T("SetFigure"), T("SetFigureSay"), new[] { T("SetDrawing"), T("SetPixels"), T("SetHero") }, () => (int)c.GearFigure, i => Keep(q => q.GearFigure = (Figure)i), w),
+			new KeyRow(T("KeyBook"), T("KeyBookSay"), FargoGuide.Toggle, w),
 			new Command(T("SetDefault"), () => Keep(q => (q.ShowOpening, q.BookSize, q.GearFigure, q.ShowAllChapters, q.ShowTricks, q.ShowButton, q.ButtonX, q.ButtonY) = (true, 120, Figure.Drawing, false, false, true, 0, 0)), 380));
-		var keys = FargoGuide.Toggle?.GetAssignedKeys();
 		Side(T("SetShown"), 4,
 			new Choice(T("ShowAll"), T("SetAllSay"), no, () => c.ShowAllChapters ? 1 : 0, i => Keep(q => q.ShowAllChapters = i == 1), w),
 			new Choice(T("SetTricks"), T("SetTricksSay"), no, () => c.ShowTricks ? 1 : 0, i => Keep(q => q.ShowTricks = i == 1), w),
 			new Choice(T("SetButton"), T("SetButtonSay"), no, () => c.ShowButton ? 1 : 0, i => Keep(q => q.ShowButton = i == 1), w),
 			new Command(T("SetButtonHome"), () => Keep(q => (q.ButtonX, q.ButtonY) = (0, 0)), 380),
-			new TextBlock(FargoGuide.T("SetKey", keys is { Count: > 0 } ? string.Join(", ", keys) : T("SetNoKey")), .88f, Book.Faded, w));
+			new KeyRow(T("KeyLook"), T("KeyLookSay"), FargoGuide.Look, w));
 		return End();
 	}
 }

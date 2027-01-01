@@ -394,10 +394,38 @@ internal class Backdrop : Block
 /// <summary>Real golden chest above the loot.</summary>
 internal class Chest : Block
 {
-	public Chest(float w) { W = w; H = w * .84f; }
+	private static readonly Dictionary<int, int> bags = new();
+	private readonly int type;
+	public Chest(int npc, float w) { type = Of(npc); W = w; H = w * .84f; }
+	public override IEnumerable<int> Things => System.Array.Empty<int>();
+
+	/// <summary>The treasure bag of this boss in any difficulty. Who has none is known by his relic or his trophy.</summary>
+	private static int Of(int npc)
+	{
+		if (bags.TryGetValue(npc, out int t))
+			return t;
+		try
+		{
+			var l = new List<Terraria.GameContent.ItemDropRules.DropRateInfo>();
+			foreach (var r in Terraria.Main.ItemDropsDB.GetRulesForNPCID(npc, false))
+				r.ReportDroprates(l, new Terraria.GameContent.ItemDropRules.DropRateInfoChainFeed(1));
+			string Name(int i) => Terraria.ID.ItemID.Search.TryGetName(i, out string s) ? s : "";
+			t = l.Select(d => d.itemId).FirstOrDefault(i => Terraria.ID.ItemID.Sets.BossBag[i]);
+			foreach (string word in new[] { "Relic", "MasterTrophy", "Trophy" })
+				if (t == 0)
+					t = l.Select(d => d.itemId).FirstOrDefault(i => Name(i).EndsWith(word));
+		}
+		catch { }
+		return bags[npc] = t;
+	}
 	public override void Draw(float x, float y)
 	{
 		Book.Blot(x - 8, y - 6, W + 16, H + 12, 3, .3f);
+		if (type > 0)
+		{
+			Book.Thing(type, x, y, W, H, max: 4, tick: false);
+			return;
+		}
 		Terraria.Main.instance.LoadItem(Terraria.ID.ItemID.GoldChest);
 		Book.Pixels(Terraria.GameContent.TextureAssets.Item[Terraria.ID.ItemID.GoldChest].Value, null, x + W / 2, y + H / 2, W, H, 4);
 	}

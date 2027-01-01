@@ -371,10 +371,12 @@ internal class Kin : Block
 	private readonly int[] types;
 	private readonly string equal;
 	private readonly int seed;
-	private readonly List<string> name, text;
+	private readonly List<string> name, text, wait;
+	private readonly string first;
 	private const float Box = 40, NS = .90f, NL = 20.6f, TS = .80f, TL = 18.4f;
 	public override IEnumerable<int> Things => types.Take(1);
-	public Kin(int[] types, string text, int seed, float w)
+	/// <param name="gate">Tell which event or boss has to come first.</param>
+	public Kin(int[] types, string text, int seed, float w, bool gate = false)
 	{
 		this.types = types;
 		equal = Told.Equal(types);
@@ -382,7 +384,9 @@ internal class Kin : Block
 		W = w;
 		name = Told.Name(types, w - Box - 9, NS);
 		this.text = Fit(text, w - Box - 9, TS);
-		H = Math.Max(Box, name.Count * NL + this.text.Count * TL) + 5;
+		first = gate ? Gate.Word(types[0]) : null;
+		wait = first == null ? new() : Fit(first, w - Box - 9, TS);
+		H = Math.Max(Box, name.Count * NL + (this.text.Count + wait.Count) * TL) + 5;
 		Tilt = Lean(seed, .014f);
 	}
 	public override void Draw(float x, float y)
@@ -390,8 +394,9 @@ internal class Kin : Block
 		bool on = Book.In(x + Box + 9, y, W - Box - 9, name.Count * NL);
 		if (seed % 3 == 0)
 			Book.Blot(x - 4, y - 3, Box + 8, Box + 8, seed, .24f);
-		Book.Thing(types[0], x, y, Box, Box, note: equal);
+		Book.Thing(types[0], x, y, Box, Box, note: equal, first: first);
 		Text(name, x + Box + 9, y, NS, NL, on ? Book.Red : Book.Accent);
+		Text(wait, x + Box + 9, y + name.Count * NL + 1 + text.Count * TL, TS, TL, Swap.Wait);
 		Book.Under(x + Box + 9, y + name.Count * NL - 2, Book.Width(name[^1], NS), (on ? Book.Red : Book.Accent) * (on ? 1 : .55f), on ? 1.8f : 1.1f, seed);
 		Text(text, x + Box + 9, y + name.Count * NL + 1, TS, TL, Book.Ink);
 		if (on)

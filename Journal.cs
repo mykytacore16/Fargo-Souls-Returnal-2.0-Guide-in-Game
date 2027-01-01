@@ -34,6 +34,7 @@ internal static partial class Pages
 	// ---------- paper ----------
 	private static void Start(string k)
 	{
+		Gate.Page = null;
 		bare = null;
 		waysTold.Clear();
 		// nothing of the page that was made before may be left over, or the same chapter would look different the next time
@@ -51,7 +52,8 @@ internal static partial class Pages
 		// who is described in the chapter is not photographed once more
 		var foes = GuideData.Chapters.Find(c => c.k == k)?.foes;
 		mobs = Art.Of(k).m.Select(m => m.n).Where(n => Progress.ChapterOf(n) == null && foes?.Any(f => f.npc == n) != true).ToList();
-		facts = GuideData.Chapters.Find(c => c.k == k)?.facts?.Where(q => q.Suits(Book.Class)).ToList() ?? new();
+		// the handbook has no tabs of classes, all its notes stand together
+		facts = GuideData.Chapters.Find(c => c.k == k) is { } own ? own.facts?.Where(q => own.ev > 1 || q.Suits(Book.Class)).ToList() ?? new() : new();
 		spoils = 999;
 		when.Clear();
 		fill = true;
@@ -324,7 +326,7 @@ internal static partial class Pages
 		return (FargoGuide.Russian ? s.Replace('.', ',') : s) + "%";
 	}
 
-	private static string Names(Boss b) => b.it.Select((id, i) => (id, i)).Aggregate(FargoGuide.Russian ? b.ru : b.en, (t, q) => t.Replace("{" + q.i + "}", "«" + Lang.GetItemNameValue(GuideData.Item(q.id)) + "»"));
+	private static string Names(Boss b) => b.it.Select((id, i) => (id, i)).Aggregate(FargoGuide.Russian ? b.ru : b.en, (t, q) => t.Replace("{" + q.i + "}", (FargoGuide.Russian ? "«" : "\"") + Lang.GetItemNameValue(GuideData.Item(q.id)) + (FargoGuide.Russian ? "»" : "\""))).Replace("используйте «", "используйте предмет «").Replace("Используйте «", "Используйте предмет «").Replace("с помощью «", "с помощью предмета «");
 
 	/// <summary>How to summon: the thing in a ring, an arrow and the sentence.</summary>
 	private class SummonLine : Block
@@ -378,7 +380,7 @@ internal static partial class Pages
 		Vector2? from = null;
 		if (head != null)
 		{
-			Head(head, w => new Chest(w), 104, 118, 130);
+			Head(head, w => new Chest(b.Type, w), 104, 118, 130);
 			spoils = pages.Count - 1;
 			from = last + new Vector2(pages[^1].Blocks[^1].b.W, pages[^1].Blocks[^1].b.H) / 2;
 		}
@@ -387,6 +389,7 @@ internal static partial class Pages
 			Heap(small, 40);
 	}
 
+	private static List<Entry> helpers;
 	private static void Items(List<Entry> l, string head = null)
 	{
 		// Mutant Mod is only a helper here, so its small things go to one heap
@@ -406,7 +409,11 @@ internal static partial class Pages
 		{
 			if (part.Count == 0)
 				continue;
-			Heap(part.Select(e => (new[] { e.Type }, (string)null)).ToList(), 46, name);
+			// the small things of a chapter are shown once, however many lists they come from
+			if (name == "Cat_helper" && helpers != null)
+				helpers.AddRange(part);
+			else
+				Heap(part.Select(e => (new[] { e.Type }, (string)null)).ToList(), 46, name);
 		}
 	}
 
@@ -479,12 +486,14 @@ internal static partial class Pages
 	public static List<Page> Chapter(Chapter c)
 	{
 		Start(c.k);
+		Gate.Page = c.ev <= 1 ? c : null;
 		if (Book.Open)
 			GuidePlayer.Local.Read(c.k);
-		string guild = Guilds.Is(Book.Class) ? Book.Class : null, cls = guild != null ? null : Book.Class;
 		var main = c.b.FirstOrDefault(b => !b.Mini);
 		// the Dragon Snatcher is described once, in the chapter of this world's evil
 		var minis = c.b.Where(b => b.Mini && (c.k is not ("eater" or "brain") || (c.k == "brain") == WorldGen.crimson)).ToList();
+		if (c.ev is 0 or 1 && Book.Class != null)
+			return Book.Class == New2 ? Novelties(c) : Dressed(c);
 		if (c.ev == 1)
 			return Event(c);
 		if (c.ev == 2)
@@ -505,7 +514,9 @@ internal static partial class Pages
 					Place(Make, 190, 210, 236, 262);
 			}
 			Fight(c);
-			Gear(c, cls, guild);
+			Place(w => new ClassLinks(w), 260, 300, 360);
+			Packing(c);
+			ForAll(c);
 			spoils = pages.Count - 1;
 			foreach (var b in c.b)
 				Mini(b, null);
@@ -520,6 +531,7 @@ internal static partial class Pages
 		{
 			Head("Prepare", w => SummonOf(main, w), 236, 270, 310, 360, 420);
 			Rank(c);
+			Place(w => new ClassLinks(w), 210, 260, 310);
 			if (Tip(main) is { } tip)
 				Place(w => new Note(FargoGuide.T("Tip") + ": " + tip, w), 220, 250, 290, 330, 390);
 			if (c.arena != null)
@@ -532,26 +544,12 @@ internal static partial class Pages
 			Data(c);
 		}
 
-		// gear for the fight in six hands: first one thing of every kind, then the second ones
-		string[] cats = guild != null ? new[] { "combat", "movement" } : cls == null ? new[] { "combat", "movement", "melee", "ranged", "magic", "summon" } : new[] { "combat", cls, "movement" };
-		var groups = cats.Where(c.rec.ContainsKey).Select(q => (q, sets: c.rec[q].Select(g => g.Select(GuideData.Item).Where(t => t > 0).ToArray()).Where(g => g.Length > 0).ToList())).ToList();
-		var all = Enumerable.Range(0, 12).SelectMany(i => groups.Where(g => g.sets.Count > i).Select(g => (g.q, g.sets[i]))).ToList();
-		// six hands never stay empty: what Fargo does not mention is taken from the official wiki
-		if (all.Count is > 0 and < 6 && c.acc != null)
-			foreach (string k in new[] { "D", "S", "M", "D", "S", "M" })
-				if (all.Count < 6 && c.acc[cls ?? "all"][k].Select(g => Types(g).ToArray()).FirstOrDefault(g => g.Length > 0 && all.All(q => !q.Item2.Intersect(g).Any())) is { } add)
-					all.Add((k == "M" ? "movement" : k == "D" && cls != null ? cls : "combat", add));
-		if (all.Count > 0)
-		{
-			New(0);
-			Put(new Wear(all.Take(6).ToList(), rng.Next(1000), theme), 0, 0);
-			sheet.Mark(0, 0, Page.Width, Page.Height);
-		}
-		Gear(c, cls, guild);
+		// what everybody packs, whatever his class
 		if (main != null)
-		{
-			Head("Potions", w => new Shelf(Potions(c, guild ?? cls), w), 240, 300, 360, 430);
-		}
+			Packing(c);
+		else
+			Place(w => new ClassLinks(w), 210, 260, 310);
+		ForAll(c);
 
 		var looted = new HashSet<int>();
 		foreach (var b in c.b)
@@ -590,9 +588,8 @@ internal static partial class Pages
 			Place(w => new SummonLine(it, string.Join(", ", it.Select(Lang.GetItemNameValue)), w), 220, 250, 290);
 		Fight(c);
 		if (plan != null)
-			Armed(plan, Book.Class);
-		if (Guilds.Is(Book.Class))
-			GuildArms(GuideData.Chapters.Find(q => q.k == (c.after ?? "eye").Split(',')[0] && q.ev == 0) ?? GuideData.Chapters.Find(q => q.k == "prime"), Book.Class, "EvWeapons", 4);
+			Armed(plan, null);
+		Place(w => new ClassLinks(w), 210, 260, 310);
 		for (int i = 0; i < c.foes.Count; i++)
 		{
 			int n = i;
@@ -633,8 +630,6 @@ internal static partial class Pages
 		var loot = facts.Where(q => q.a > 0).ToList();
 		facts.RemoveAll(q => q.a > 0);
 		Batch(loot.Select(q => { int seed = note++; return (Func<float, Block>)(w => new Fact(q, seed, w)); }), "EventMore", false, new[] { 206f, 230, 250 });
-		var shelf = Potions(GuideData.Chapters.Find(q => q.k == (c.after ?? "eye").Split(',')[0]) ?? GuideData.Chapters.Find(q => q.k == "prime"), Book.Class);
-		Head("Potions", w => new Shelf(shelf, w), 240, 300, 360, 430);
 		Onwards(c.k);
 		return End();
 	}
@@ -646,7 +641,7 @@ internal static partial class Pages
 		private readonly string rate;
 		private readonly bool ev;
 		private readonly List<string> name, text;
-		private readonly float tx, m;
+		private readonly float tx, m, ts;
 		public Trophy(int item, int npc, Drop d, bool ev, int use, int seed, float w)
 		{
 			this.item = item;
@@ -659,7 +654,11 @@ internal static partial class Pages
 			tx = m + 122;
 			rate = Pct(d.Rate);
 			name = Fit(Lang.GetItemNameValue(item), W - tx, .98f);
-			text = Fit(use > 0 ? FargoGuide.T("For", Lang.GetItemNameValue(use)) : Info.Effect(item), W - tx - (use > 0 ? 50 : 0), .86f);
+			// one long word is written smaller, or it would run under the picture beside it
+			string say = use > 0 ? FargoGuide.T("For", Lang.GetItemNameValue(use)) : Info.Effect(item);
+			float room = W - tx - (use > 0 ? 56 : 0);
+			ts = Math.Min(.86f, .86f * room / Math.Max(1, say.Split(' ').Max(q => Book.Width(q, .86f))));
+			text = Fit(say, room, ts);
 			H = Math.Max(m + 8, name.Count * 22.5f + 6 + Math.Max(text.Count * 20, use > 0 ? 46 : 0) + (ev ? 20 : 0)) + 4;
 			Tilt = Lean(seed, .024f);
 		}
@@ -685,7 +684,7 @@ internal static partial class Pages
 				ty += 20;
 			}
 			for (int i = 0; i < text.Count; i++)
-				Book.Text(text[i], x + tx + (i * 5 + seed) % 5, ty + i * 20, .86f, use > 0 ? Book.Faded : Book.Ink);
+				Book.Text(text[i], x + tx + (i * 5 + seed) % 5, ty + i * 20, ts, use > 0 ? Book.Faded : Book.Ink);
 			if (use > 0)
 				Book.Thing(use, x + W - 48, ty - 2, 46, 46);
 		}
@@ -762,7 +761,11 @@ internal static partial class Pages
 
 	private static void Rest(Chapter c, HashSet<int> looted)
 	{
+		helpers = new();
 		var all = GuideData.Items.Where(e => e.Stage == c.Index && e.Fits(Book.Class)).ToList();
+		// a stage without a boss: gear has its own tabs, and the list of new things names all of it
+		if (c.b.Count == 0)
+			all.RemoveAll(e => ContentSamples.ItemsByType.TryGetValue(e.Type, out var i) && departments.Any(d => d.which(i)));
 		var craft = all.Where(e => e.cr == 1 && GuideData.Recipes(e.Type).Count > 0).ToList();
 		var found = all.Where(e => !craft.Contains(e) && !looted.Contains(e.Type) && !ItemID.Sets.BossBag[e.Type]).ToList();
 		var good = craft.Where(e => order.Contains(e.c)).ToList();
@@ -773,6 +776,9 @@ internal static partial class Pages
 		var extra = all.Where(e => !order.Contains(e.c) && !looted.Contains(e.Type)).ToList();
 		if (extra.Count > 0)
 			Items(extra);
+		if (helpers.Count > 0)
+			Heap(helpers.DistinctBy(e => e.Type).Select(e => (new[] { e.Type }, (string)null)).ToList(), 46, "Cat_helper");
+		helpers = null;
 	}
 
 	public static List<Page> Contents()

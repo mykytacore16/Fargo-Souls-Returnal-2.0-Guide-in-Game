@@ -169,6 +169,8 @@ internal class Titled : Block
 	}
 	/// <summary>Name of the section that begins here.</summary>
 	public readonly string Section;
+	/// <summary>A large group of creatures stands under this title, it fills two facing pages.</summary>
+	public bool Herds => parts[1].b is Herd;
 	public override bool Open => parts[1].b.Open;
 	/// <summary>Where the announced thing begins, and whether it begins with words and not with a picture.</summary>
 	public float Lead => parts[1].y;
@@ -311,7 +313,26 @@ internal static class Info
 		// the game puts the name of the mouse button into the sentence as it is
 		if (s.Contains("Щелчок"))
 			s = Regex.Replace(s, @"(?<=\b(?:[Нн]аж\w+|[Уу]держивайте) (?:Щелчок левой клавиши мыши и )?)Щелчок (прав|лев)ой клавиши мыши", "$1ую кнопку мыши").Replace("с помощью Щелчок правой клавиши мыши", "правой кнопкой мыши");
-		return Dots(Regex.Replace(s, @"\[[a-zA-Z]+(/[^:\]]*)?:[^\]]*\]\s*", "")).Trim();
+		return Dots(Regex.Replace(s, @"\[([a-zA-Z]+)(?:/[^:\]]*)?:([^\]]*)\](\s*)", Tag)).Trim();
+	}
+
+	/// <summary>
+	/// Pictures inside of a sentence are left out. Mods have tags of their own, for example for names of buffs: the mod itself says what stands there,
+	/// without that the sentence would lose its words.
+	/// </summary>
+	private static string Tag(Match m)
+	{
+		if (m.Groups[1].Value.ToLowerInvariant() is "i" or "item" or "g" or "glyph" or "a" or "achievement" or "n" or "name")
+			return "";
+		string body = m.Groups[2].Value.Trim(), said = "";
+		try
+		{
+			said = string.Concat(Terraria.UI.Chat.ChatManager.ParseMessage(m.Value.Trim(), Color.White).Select(q => q.Text)).Trim();
+		}
+		catch { }
+		if (said.Length == 0 || said[0] == '[' || said == body)
+			said = ModContent.TryFind(body, out ModBuff b) ? b.DisplayName.Value : BuffID.Search.TryGetId(body[(body.LastIndexOf('/') + 1)..], out int id) ? Lang.GetBuffName(id) : body.Contains('/') ? "" : body;
+		return said.Length == 0 ? "" : said + m.Groups[3].Value;
 	}
 
 	/// <summary>No trailing dots in the book: the thought either goes on or ends.</summary>
@@ -355,7 +376,8 @@ internal static class Info
 			s += (s.Length == 0 ? "" : s[^1] is '.' or '!' or '?' ? " " : ". ") + l;
 		}
 		var i = ContentSamples.ItemsByType[type];
-		if (i.defense > 0 && s.Length < 90)
+		// some short texts name the defense themselves
+		if (i.defense > 0 && s.Length < 90 && !System.Text.RegularExpressions.Regex.IsMatch(s, $@"\b{i.defense} (к )?(защит|defense)"))
 			s = FargoGuide.T("Defense", i.defense) + (s.Length > 0 ? ". " + s : "");
 		return memo[type] = s;
 	}
@@ -389,6 +411,8 @@ internal static class Info
 			k = "magic";
 		else if (i.CountsAsClass(DamageClass.Ranged))
 			k = i.useAmmo == AmmoID.Arrow ? "bow" : i.useAmmo == AmmoID.Bullet ? "gun" : i.useAmmo == AmmoID.Dart ? "dart" : i.useAmmo == AmmoID.Gel ? "gel" : i.useAmmo == AmmoID.Rocket ? "rocket" : i.consumable ? "throw" : i.useAmmo > 0 ? "ammo" : "ranged";
+		else if (ItemID.Search.TryGetName(type, out string called) && called is "FargowiltasSouls/Twinrangs" or "FargowiltasSouls/TwinRangs")
+			k = "boomerang";
 		else if (i.CountsAsClass(DamageClass.Melee))
 			k = ItemID.Sets.Yoyo[type] || p?.aiStyle == ProjAIStyleID.Yoyo ? "yoyo" : ItemID.Sets.Spears[type] || p?.aiStyle == ProjAIStyleID.Spear ? "spear" : p?.aiStyle == ProjAIStyleID.Boomerang ? "boomerang" : p?.aiStyle == ProjAIStyleID.Flail ? "flail" : p == null || i.shoot <= 0 || i.noMelee && p.ownerHitCheck && p.aiStyle != 191 ? "blade" : i.noMelee ? "far" : "beam";
 		else
@@ -400,7 +424,9 @@ internal static class Info
 	public static string Parts(int type)
 	{
 		var r = Pages.Here(type);
-		return string.Join(", ", r.requiredItem.Take(4).Select(q => (GuideData.Variants(r, q.type).Skip(1).Any() && r.ProcessGroupsForText(q.type, out string g) ? GuideData.Group(g, GuideData.Variants(r, q.type)) : Lang.GetItemNameValue(q.type)) + (q.stack > 1 ? " ×" + q.stack : "")));
+		// two parts may have one name in the Russian game
+		string all = string.Join(", ", r.requiredItem.Take(4).Select(q => (GuideData.Variants(r, q.type).Skip(1).Any() && r.ProcessGroupsForText(q.type, out string g) ? GuideData.Group(g, GuideData.Variants(r, q.type)) : Lang.GetItemNameValue(q.type)) + (q.stack > 1 ? " ×" + q.stack : "")).Distinct());
+		return r.requiredItem.Count > 4 ? FargoGuide.T("PartsMore", all, r.requiredItem.Count - 4) : all;
 	}
 
 	/// <summary>The word "Drops" is clear without saying it.</summary>
@@ -468,7 +494,7 @@ internal class ItemNote : Block
 		kind = Fit(Info.Kind(type), effW, .80f);
 		string said = Info.Effect(type);
 		if (drop != null && Odds.Notes(drop, ev) is { Length: > 0 } when)
-			said = When.Line(said) + (said.Length > 0 ? " " : "") + When.Line(when);
+			said = When.Line(said) + (said.Length > 0 ? " " : "") + When.Line(when.StartsWith("если ") || when.StartsWith("if ") ? FargoGuide.T("DropsIf", when) : when);
 		effect = Fit(said, effW, es);
 		mark = Purpose.High(type, effW);
 		y = effY + kind.Count * 18.4f + mark + effect.Count * el + 6;
@@ -649,15 +675,17 @@ internal class Wear : Block
 	private const float S = .80f, L = 17.8f;
 	private readonly (string cat, int[] t)?[] slot = new (string, int[])?[6];
 	private readonly List<string>[] notes = new List<string>[6], brief = new List<string>[6];
-	private readonly string[] names = new string[6];
+	private readonly string[] names = new string[6], first = new string[6];
 	private readonly float[] sizes = new float[6], small = new float[6];
 	private readonly int[] place = new int[6];
 	private readonly int seed;
+	/// <summary>The side where the second thing must stay right under the first one.</summary>
+	private readonly int tied = -1;
 	private readonly string theme;
 	private readonly Heading head, side;
 
 	/// <summary>Places of the notes around the figure: x, y and width.</summary>
-	private static readonly Vector3[] around = { new(2, 224, 146), new(2, 304, 112), new(6, 424, 202), new(290, 224, 144), new(326, 304, 108), new(228, 424, 204) };
+	private static readonly Vector3[] around = { new(2, 224, 146), new(2, 304, 106), new(6, 424, 202), new(290, 224, 144), new(326, 304, 108), new(228, 424, 204) };
 
 	public Wear(List<(string cat, int[] t)> sets, int seed, string theme)
 	{
@@ -670,6 +698,17 @@ internal class Wear : Block
 		int[] Want(string cat) => cat == "movement" ? new[] { 2, 5 } : cat == "combat" ? new[] { 0, 1 } : new[] { 3, 4 };
 		foreach (var q in sets.Take(6))
 			slot[Want(q.cat).Concat(Enumerable.Range(0, 6)).First(k => slot[k] == null)] = q;
+		// the Wizard Enchantment strengthens what stands right under it, so an enchantment has to stand there
+		int wizard = Array.FindIndex(slot, q => q is { } v && GuideData.ByType.TryGetValue(v.t[0], out var e) && e.id == "FargowiltasSouls/WizardEnchant");
+		int side2 = wizard < 3 ? 0 : 3, pupil = wizard < 0 ? -1 : Array.FindIndex(slot, q => q is { } v && GuideData.ByType.TryGetValue(v.t[0], out var e) && e.c == "ench" && e.id != "FargowiltasSouls/WizardEnchant");
+		if (pupil >= 0)
+		{
+			(slot[wizard], slot[side2]) = (slot[side2], slot[wizard]);
+			if (pupil == side2)
+				pupil = wizard;
+			(slot[pupil], slot[side2 + 1]) = (slot[side2 + 1], slot[pupil]);
+			tied = side2;
+		}
 		static string What((string cat, int[] t) v) => Info.Effect(v.t[0]) is { Length: > 0 } q ? q : FargoGuide.T("Rec_" + v.cat);
 		// a hand and its note have the same number, so the letters go from top to bottom; a long note moves to a roomier place together with its hand
 		foreach (int from in new[] { 0, 3 })
@@ -679,6 +718,7 @@ internal class Wear : Block
 			if (slot[i] is not { } v)
 				continue;
 			string name = Lang.GetItemNameValue(v.t[0]), what = What(v);
+			first[i] = Gate.Word(v.t[0]);
 			sizes[i] = S;
 			notes[i] = Fit(what, around[place[i]].Z - 22, ref sizes[i], Room(place[i]));
 			names[i] = name;
@@ -705,6 +745,8 @@ internal class Wear : Block
 		float best = 1e9f;
 		foreach (var order in new[] { new[] { 0, 1, 2 }, new[] { 1, 0, 2 }, new[] { 0, 2, 1 }, new[] { 2, 1, 0 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 } })
 		{
+			if (from == tied && order[1] != order[0] + 1)
+				continue;
 			float cost = 0;
 			for (int i = 0; i < 3; i++)
 				if (what(i) is { } s)
@@ -757,10 +799,10 @@ internal class Wear : Block
 			bool right = i > 2;
 			var h = new Vector2(ox, oy) + hands[place[i]] * size;
 			Book.Ring(h.X - 27, h.Y - 27, 54, 54, Book.Accent, 1.8f, i + 2);
-			Book.Thing(v.t[0], h.X - 23, h.Y - 23, 46, 46);
+			Book.Thing(v.t[0], h.X - 23, h.Y - 23, 46, 46, first: first[i]);
 			// letters tie the things to the notes
 			string k = (FargoGuide.Russian ? "АБВГДЕ" : "ABCDEF")[place[i]].ToString();
-			Book.Text(k, h.X + (right ? 22 : -34), h.Y - 32, .95f, Book.Accent);
+			Book.Text(k, h.X + (right ? first[i] != null ? 33 : 22 : -34), h.Y - 32, .95f, Book.Accent);
 			float tx = x + around[place[i]].X, ty = y + around[place[i]].Y + (i * 7 + seed) % 5;
 			Book.Text(k, tx + 3, ty - 1, .95f, Book.Accent);
 			Book.Ring(tx - 2, ty - 3, 20, 21, Book.Accent, 1.2f, i);
@@ -794,7 +836,7 @@ internal class Wear : Block
 				continue;
 			float bend = MathF.Sin((row + .5f) / 6 * MathF.PI) * 24, ix = x + 196 + bend + (row * 5 + seed) % 7 - 3, iy = y + 26 + row * 75 + (row * 3 + seed) % 6;
 			Book.Ring(ix, iy, 54, 54, Book.Accent, 1.8f, i + 2);
-			Book.Thing(v.t[0], ix + 4, iy + 4, 46, 46);
+			Book.Thing(v.t[0], ix + 4, iy + 4, 46, 46, first: first[i]);
 			var to = v.cat == "movement" ? new Vector2(cx + 42, feet - 26) : v.cat == "combat" ? new Vector2(cx + 48, feet - 128) : new Vector2(cx + 54, feet - 88);
 			if (row is 1 or 2 or 4)
 				Book.Arrow(ix - 5, iy + 30, x + to.X + 8, y + to.Y, row < 3 ? .20f : -.20f, Book.Accent * .8f, 1.7f, i);
@@ -945,7 +987,7 @@ internal class ContentsLine : Block
 				Book.HoverText = FargoGuide.T(why);
 		}
 		if (h && Book.Clicked())
-			Book.Go(c);
+			Book.Lead2(c);
 	}
 }
 

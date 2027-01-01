@@ -45,7 +45,7 @@ internal class ArmorCard : Block
 		float tw = W - Doll - 8;
 		name = Fit(s.n[l], tw, NS);
 		text = Fit(s.t[l], tw, TS);
-		from = Fit(s.w?[l] ?? "", tw, FS);
+		from = Fit(s.w?[l] ?? Info.Parts(GuideData.Item(s.p[0])), tw, FS);
 		suit = Book.Suit(parts, 51);
 		H = Math.Max(148, 21 + name.Count * nl + 6 + text.Count * tl + 4 + 54 + from.Count * fl + 4);
 		Tilt = Lean(seed, .014f);
@@ -102,7 +102,7 @@ internal class Pick : Block
 		why = Fit(Info.Effect(t[0]), tw, TS);
 		// what can be crafted now is not described by a boss that drops it much later
 		bool made = GuideData.ByType.TryGetValue(t[0], out var e) && e.cr == 1 || GuideData.Source(t[0]) == null && GuideData.Recipes(t[0]).Count > 0;
-		from = brief ? new() : Fit(made ? Info.Parts(t[0]) : same > 0 ? FargoGuide.T("A2Same", Lang.GetItemNameValue(same)) : Info.Short(GuideData.Source(t[0])), tw, FS);
+		from = brief ? new() : Fit(made ? Info.Parts(t[0]) : same > 0 ? FargoGuide.T("A2Same", Lang.GetItemNameValue(same)) : Pages.Whence(t[0]), tw, FS);
 		// the picture, the effect and the way belong to one thing, the others are only named
 		if (t.Length > 1)
 			from.AddRange(Fit(FargoGuide.T("A2Instead", string.Join(", ", t.Skip(1).Take(3).Select(Lang.GetItemNameValue).Distinct())), tw, FS));
@@ -147,21 +147,6 @@ internal static partial class Pages
 			at = l.FindIndex(p => p.Blocks.Any(q => q.b is Titled t && t.Section != null && heads.Contains(t.Section)));
 		}
 		return Math.Max(0, at);
-	}
-
-	private static void Gear(Chapter c, string cls, string guild = null)
-	{
-		if (guild != null)
-		{
-			GuildWear(c, guild);
-			GuildArms(c, guild);
-			GuildCharms(c, guild);
-			Trinkets(c, null);
-			return;
-		}
-		Armor(c, cls);
-		Arms(c, cls);
-		Trinkets(c, cls);
 	}
 
 	private static void Armor(Chapter c, string cls)
@@ -264,27 +249,6 @@ internal static partial class Pages
 		Picks(Armory.Won(c, cls).Where(t => !known.Contains(t)).Select(t => new[] { t }), "FromBeaten");
 		OtherMods(c, cls);
 		Everything(c, cls);
-	}
-
-	/// <summary>Accessories by purpose: more damage, more defense or more speed.</summary>
-	private static void Trinkets(Chapter c, string cls)
-	{
-		if (c.acc == null || !c.acc.TryGetValue(cls ?? "all", out var l))
-			return;
-		var groups = new[] { "D", "S", "M" }.Select(k => (k, all: l[k].Select(g => Types(g).ToArray()).Where(g => g.Length > 0).ToList())).Where(q => q.all.Count > 0).ToList();
-		string head = "AccChoice";
-		foreach (var (k, all) in groups)
-		{
-			// the page for everybody tells about the best ones, the rest lies in one heap after them
-			var some = all.Take(cls == null ? 3 : 99).ToList();
-			if (head != null)
-				Picks(Opening(head, "AccText", "More_" + k, some), null, true);
-			else
-				Picks(some, "More_" + k, true);
-			head = null;
-		}
-		if (cls == null)
-			Heap(groups.SelectMany(q => q.all.Skip(3)).Select(g => (g, (string)null)).ToList(), 44, "A2More");
 	}
 }
 

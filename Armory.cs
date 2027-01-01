@@ -106,7 +106,9 @@ internal static class Armory
 			else if (GuideData.Recipes(t).Count == 0)
 			{
 				// sold, found in a chest or caught: the numbers have to do
-				level[t] = ByRarity(t);
+				// a thing of the makers with the strength of a god and the rarity of a stone: nobody is meant to have it
+				var odd = ContentSamples.ItemsByType[t];
+				level[t] = odd.rare is >= 0 and <= 4 && odd.damage > 60 + ByRarity(t) * 40 ? 99 : ByRarity(t);
 				guessed.Add(t);
 			}
 			if (GuideData.Recipes(t).Count > 0)
@@ -134,6 +136,9 @@ internal static class Armory
 					foreach (int tile in r.requiredTile)
 						if (stations.TryGetValue(tile, out var l))
 							s = Math.Max(s, l.Min(i => level.GetValueOrDefault(i, i < ItemID.Count ? 0 : 99)));
+					// "forged by somebody", "after this or that": only the mod knows when that is, the rarity has to do
+					if (t >= ItemID.Count && !Ours(t) && r.Conditions.Count > 0)
+						(s, sure) = (Math.Max(s, ByRarity(t)), false);
 					if (s >= was)
 						continue;
 					level[t] = was = s;
@@ -157,6 +162,13 @@ internal static class Armory
 				level[t] = least;
 				guessed.Add(t);
 			}
+	}
+
+	/// <summary>Things that stand as this crafting station.</summary>
+	public static List<int> Placers(int tile)
+	{
+		Build();
+		return stations.GetValueOrDefault(tile);
 	}
 
 	/// <summary>After which step the thing can be had, 99 if nobody knows a way.</summary>

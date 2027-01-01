@@ -19,8 +19,8 @@ internal class Bit
 	public string Text => Lesson.In(t);
 	/// <summary>1: about the spoils or about what comes after the victory, it has no place on the pages that prepare for the fight.</summary>
 	public int a;
-	/// <summary>Nobody needs notes about the weapons of another class.</summary>
-	public bool Suits(string cls) => cls == null || Item <= 0 || Kinds.Of(Item) is not ("melee" or "ranged" or "magic" or "summon") || Kinds.Of(Item) == cls;
+	/// <summary>A note about a weapon belongs to the tab of its class, everything else to the boss.</summary>
+	public bool Suits(string cls) => (Item > 0 && a == 0 && ContentSamples.ItemsByType[Item] is { pick: <= 0, axe: <= 0, hammer: <= 0 } && Kinds.Of(Item) is ("melee" or "ranged" or "magic" or "summon") and var kind ? kind : null) == cls;
 }
 
 /// <summary>Fact in a free corner of the page.</summary>
@@ -140,7 +140,7 @@ internal class Numbers : Block
 		static string Name(int b) => Lang.GetBuffName(b).TrimEnd('!') is var s && !FargoGuide.Russian ? s : b == BuffID.OnFire ? "огонь" : char.ToLower(s[0]) + s[1..];
 		string List(bool immune) => string.Join(", ", burns.Where(b => n.buffImmune[b] == immune).Select(Name).Distinct());
 		int immune = burns.Count(b => n.buffImmune[b]);
-		works = Fit(immune == 0 ? FargoGuide.T("A2AllWork") : immune < burns.Length ? FargoGuide.T("Works", List(false)) : "", W, TS);
+		works = Fit(immune == 0 ? FargoGuide.T(n.buffImmune[BuffID.Frostburn] ? "A2NoFrost" : "A2AllWork") : immune < burns.Length ? FargoGuide.T("Works", List(false)) : "", W, TS);
 		fails = Fit(immune == burns.Length ? FargoGuide.T("A2NoneWork") : immune > 0 ? FargoGuide.T("Fails", List(true)) : "", W, TS);
 		H = 26 + rows.Count * L + (works.Count + fails.Count) * TL + 10;
 		Tilt = Lean(npc, .012f);

@@ -250,6 +250,9 @@ internal static class Sources
 					if (l.Count > 3 || !seen.Add(q.type) || GuideData.Variants(r, q.type).Skip(1).Any())
 						continue;
 					var d = Drops(q.type);
+					// ore is dug, nobody waits for a boss who happens to drop it
+					if (Origin.Of(q.type)?.k == "world")
+						continue;
 					bool made = GuideData.Recipes(q.type).Count > 0;
 					// what every second creature drops is not worth a hunt
 					if (d.Count is > 0 and < 14 && d[0].d.Rate >= .004f && !ItemID.Sets.BossBag[q.type] && q.type != ItemID.Gel)

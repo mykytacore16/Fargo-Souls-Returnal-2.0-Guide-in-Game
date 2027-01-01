@@ -30,11 +30,11 @@ internal static partial class Book
 	public static string Class;
 	private static string[] classes;
 	/// <summary>The classes of the game, then those that other mods have brought.</summary>
-	public static string[] Classes => classes ??= new[] { null, "melee", "ranged", "magic", "summon" }.Concat(Guilds.All.Select(g => g.Key)).ToArray();
+	public static string[] Classes => classes ??= new[] { null, Pages.New2, "melee", "ranged", "magic", "summon" }.Concat(Guilds.All.Select(g => g.Key)).ToArray();
 	internal static void Classless() => (classes, Class) = (null, null);
 
 	/// <summary>Where the reader came from by links, the last page on top.</summary>
-	private static readonly Stack<(int chapter, int card, int spread)> trail = new();
+	private static readonly Stack<(int chapter, int card, int spread, string cls)> trail = new();
 	/// <summary>0: the chapter itself. Otherwise an item, a creature with a minus, or a place (see Wild).</summary>
 	private static int Card;
 	private static List<Page> pages = new();
@@ -89,8 +89,13 @@ internal static partial class Book
 		if (sound)
 			SoundEngine.PlaySound(open ? SoundID.MenuOpen : SoundID.MenuClose);
 		Search.Close();
+		Listening = null;
 		if (!open)
+		{
+			Return();
 			return;
+		}
+		bag = false;
 		Main.playerInventory = false;
 		ChecklistLink.Close();
 		(opening, drawer, unrolled) = (Covering, 0, 0);
@@ -99,6 +104,9 @@ internal static partial class Book
 		// the pages made in advance are still right if nobody was beaten since then
 		beaten = GuideData.Chapters.Count(Progress.Done);
 		Collected.Reset();
+		// things were made while the book was closed: they leave the list
+		if (Class != null)
+			built = null;
 		if (Card == 0 && Chapter >= 0)
 			GuidePlayer.Local.Read(GuideData.Chapters[Chapter].k);
 		if (fresh)
@@ -132,16 +140,26 @@ internal static partial class Book
 		Spread = spread < 0 ? Spreads - 1 : spread;
 	}
 
+	/// <summary>From a list to the first tab: who the boss is comes before what to wear.</summary>
+	public static void Lead2(int chapter)
+	{
+		if (chapter < 0 || Progress.Unlocked(chapter))
+			Class = null;
+		Go(chapter);
+	}
+
 	/// <summary>Opens a chapter by a link: the way back is remembered.</summary>
 	public static void Jump(int chapter)
 	{
-		if (chapter >= 0 && !Progress.Unlocked(chapter) || Card == 0 && chapter == Chapter)
+		if (chapter >= 0 && !Progress.Unlocked(chapter) || Card == 0 && chapter == Chapter && Class == null)
 			return;
-		trail.Push((Chapter, Card, Spread));
+		trail.Push((Chapter, Card, Spread, Class));
 		Flip(chapter >= Chapter && Card == 0 ? 1 : -1, 6);
 		Chapter = chapter;
 		Card = 0;
 		Spread = 0;
+		// a list or a link leads to the boss himself, the gear is one click farther
+		Class = null;
 		built = null;
 	}
 
@@ -169,7 +187,7 @@ internal static partial class Book
 	{
 		if (Card == page)
 			return;
-		trail.Push((Chapter, Card, Spread));
+		trail.Push((Chapter, Card, Spread, Class));
 		// the encyclopedia is at the end of the book, so from a chapter it is a long way there
 		Flip(Card == 0 || Order(page) > Order(Card) ? 1 : -1, page > 0 && page < Wild.Lands ? 3 : Card == 0 ? 7 : 5);
 		Card = page;
@@ -184,9 +202,9 @@ internal static partial class Book
 		if (trail.Count == 0)
 			return;
 		bool far = Card < 0 || Card >= Wild.Lands || Card == 0;
-		var (chapter, card, spread) = trail.Pop();
+		var (chapter, card, spread, cls) = trail.Pop();
 		Flip(-1, far ? 6 : 3);
-		(Chapter, Card) = (chapter, card);
+		(Chapter, Card, Class) = (chapter, card, cls);
 		built = null;
 		Build();
 		Spread = Math.Clamp(spread, 0, Spreads - 1);
@@ -255,39 +273,22 @@ internal static partial class Book
 		Turn(d);
 	}
 
-	/// <summary>Another class: the book opens at once where the gear of this class begins, all classes are read from the first page.</summary>
-	private static void Choose(int i)
+	/// <summary>The first tab tells about the boss, every other about the gear of one class. From the page of a thing they lead back to the chapter.</summary>
+	internal static void Choose(int i)
 	{
-		bool same = Classes[i] == Class;
-		if (Card == global::FargoGuide.Lore.Settings)
-		{
-			// from the settings a class leads back to where the book was read
-			Back();
-			Class = Classes[i];
-			built = null;
+		if (Card == global::FargoGuide.Lore.Settings && trail.Count > 0)
+			trail.Pop();
+		else if (Card != 0)
+			trail.Push((Chapter, Card, Spread, Class));
+		else if (Classes[i] == Class && Spread == 0)
 			return;
-		}
-		if (Card != 0)
-		{
-			Class = Classes[i];
-			built = null;
-			return;
-		}
-		int to = same ? Kit(i) : -1;
-		if (to == Spread)
-			return;
-		Flip(same ? to > Spread ? 1 : -1 : i > Array.IndexOf(Classes, Class) ? 1 : -1, 2);
-		Class = Classes[i];
-		if (!same)
-		{
-			built = null;
-			Build();
-			to = Kit(i);
-		}
-		Spread = to;
+		Flip(Card != 0 || Array.IndexOf(Classes, Class) >= i ? -1 : 1, 2);
+		(Card, Class, Spread) = (0, Classes[i], 0);
+		built = null;
 	}
 
-	private static int Kit(int i) => i == 0 ? 0 : Math.Clamp(Pages.Outfit(pages) / 2, 0, Spreads - 1);
+	/// <summary>The sign of a class.</summary>
+	internal static void Emblem(string cls, float cx, float cy, float size) => Drawn(cls ?? "all", cx, cy, size, Color.White);
 
 	/// <summary>Next or previous open chapter in the order of the menu, -1 if there is none.</summary>
 	private static int Neighbour(int d)
@@ -335,7 +336,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Cog", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Cog", "Close", "Ask", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -465,7 +466,7 @@ internal static partial class Book
 		return false;
 	}
 
-	private static void Point(int type, string note, int variants)
+	private static void Point(int type, string note, int variants, string first = null)
 	{
 		Hover = type;
 		HoverLines.Clear();
@@ -473,6 +474,8 @@ internal static partial class Book
 			HoverLines.Add(FargoGuide.T("AnyOf", variants));
 		if (note != null)
 			HoverLines.Add(note);
+		if (first != null)
+			HoverLines.Add(first);
 		var got = Collected.State(type);
 		if (got != Got.No)
 			HoverLines.Add(FargoGuide.T(got == Got.Now ? "Have" : got == Got.Before ? "HadBefore" : "CanCraft"));
@@ -735,17 +738,17 @@ internal static partial class Book
 	private static readonly float[] classY = new float[12];
 	private static void ClassTabs()
 	{
-		if ((Chapter < 0 || Chapter >= GuideData.Handbook) && Card == 0)
+		if (Chapter < 0 || Chapter >= GuideData.Handbook)
 			return;
-		// every new class stands right beside the others; when they would come to the settings, the whole row moves to the left, up to the search
-		const float w = 52, right = 850, left = 418;
+		// the row ends beside the cross and grows to the left, up to the search
+		const float w = 52, right = 896, left = 434;
 		int n = Classes.Length;
-		float step = Math.Min(60, (right - w - left) / (n - 1)), start = Math.Min(556, right - w - (n - 1) * step);
+		float step = Math.Min(60, (right - w - left) / (n - 1)), start = right - w - (n - 1) * step;
 		for (int i = 0; i < n; i++)
 		{
 			float x = start + i * step;
-			// on the page of the settings only their own tongue is the chosen one
-			bool on = Classes[i] == Class && Card != global::FargoGuide.Lore.Settings, h = In(x, -52, w, 56);
+			// on other pages none of them is the chosen one
+			bool on = Classes[i] == Class && Card == 0, h = In(x, -52, w, 56);
 			Glide(ref classY[i], on ? -56 : h ? -52 : -47, .25f);
 			float y = classY[i];
 			Crisp(() =>
@@ -753,10 +756,13 @@ internal static partial class Book
 				Flap("TabUp", x, y, w, 68, Color.Lerp(on ? new Color(255, 196, 214) : new Color(222, 200, 180), Color.White, h ? .35f : 0), on);
 			});
 			// in the middle of what is seen above the book, so the room is the same above and below
-			Drawn(Classes[i] ?? "all", x + w / 2, y / 2 + 3.5f, on || h ? 34 : 32, Color.White);
+			if (i == 0)
+				Icon(Chapter, x + w / 2, y / 2 + 3.5f, on || h ? 36 : 34);
+			else
+				Emblem(Classes[i], x + w / 2, y / 2 + 3.5f, on || h ? 34 : 32);
 			if (!h)
 				continue;
-			HoverText = Guilds.Title(Classes[i]) + (Guilds.Get(Classes[i]) is { } g ? "\n" + FargoGuide.T("GearMod", Info.Clean(g.Class.Mod.DisplayName)) : "");
+			HoverText = i == 0 ? FargoGuide.T(GuideData.Chapters[Chapter] is { ev: 1 } ? "TabEvent" : GuideData.Chapters[Chapter].b.Any(b => !b.Mini) ? "TabBoss" : "TabStage", GuideData.Chapters[Chapter].Name) : Guilds.Title(Classes[i]) + (Guilds.Get(Classes[i]) is { } g ? "\n" + FargoGuide.T("GearMod", Info.Clean(g.Class.Mod.DisplayName)) : "");
 			if (Clicked())
 			{
 				SoundEngine.PlaySound(SoundID.MenuTick);

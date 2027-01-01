@@ -77,7 +77,7 @@ internal static partial class Book
 			else if (c == -3)
 				ShowCard(Lore.Index);
 			else
-				Go(c);
+				Lead2(c);
 		}
 		Flush();
 	}

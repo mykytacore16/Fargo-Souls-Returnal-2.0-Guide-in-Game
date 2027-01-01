@@ -151,17 +151,17 @@ internal static partial class Book
 		return on && Clicked();
 	}
 
-	private static float closeY = -34;
+	private static float closeY = -44;
 	/// <summary>A small tongue above the book with a cross on it.</summary>
 	private static void Closer()
 	{
-		const float x = 912, w = 50;
-		bool on = In(x, -40, w, 44);
-		Glide(ref closeY, on ? -42 : -35, .25f);
+		const float x = 906, w = 54;
+		bool on = In(x, -48, w, 52);
+		Glide(ref closeY, on ? -50 : -44, .25f);
 		Crisp(() =>
 		{
-			Flap("TabUp", x, closeY, w, 64, on ? new Color(255, 170, 170) : new Color(240, 150, 176), false);
-			Piece("Cross", x + w / 2, closeY + 21, Color.White);
+			Flap("TabUp", x, closeY, w, 66, on ? new Color(255, 170, 170) : new Color(240, 150, 176), false);
+			Piece("Close", x + w / 2, closeY / 2 + 2.5f, Color.White);
 		});
 		if (!on)
 			return;
@@ -175,7 +175,7 @@ internal static partial class Book
 
 	private static Foot FootNow()
 	{
-		string title = Title(Chapter, Card);
+		string title = Title(Chapter, Card) + (Card == 0 && Class != null && Chapter >= 0 && Chapter < GuideData.Handbook ? ", " + Guilds.Title(Class).ToLower() : "");
 		return new Foot(Spread > 0 || Chapter >= 0 || Card != 0, Spread + 1 < Spreads || Card == 0 && Neighbour(1) >= 0,
 			trail.Count > 0 ? FargoGuide.T("BackTo", Title(trail.Peek().chapter, trail.Peek().card)) : null,
 			title + (Spreads > 1 ? $"  ·  {Spread + 1} / {Spreads}" : ""));
@@ -199,7 +199,14 @@ internal static partial class Book
 			Text(f.Way, 91, 535, z, Accent);
 			Under(91, 554, w, Accent * .7f, 1.3f, 5);
 		}
-		Text(f.Title, 738 - Width(f.Title, .86f) / 2, 535, .86f, Faded);
+		Named(f.Title);
+	}
+
+	/// <summary>The name of the page never reaches the arrow beside it.</summary>
+	private static void Named(string title)
+	{
+		float z = Math.Min(.86f, .86f * 350 / Math.Max(1, Width(title, .86f)));
+		Text(title, 738 - Width(title, z) / 2, 535 + (.86f - z) * 10, z, Faded);
 	}
 
 	private static void Footer()
@@ -232,6 +239,6 @@ internal static partial class Book
 					Back();
 			}
 		}
-		Text(f.Title, 738 - Width(f.Title, .86f) / 2, 535, .86f, Faded);
+		Named(f.Title);
 	}
 }

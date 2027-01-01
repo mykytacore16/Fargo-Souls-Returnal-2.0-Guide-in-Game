@@ -18,6 +18,8 @@ internal class Origin
 	public string Text => t == null || t.Length < 2 ? "" : t[FargoGuide.Russian ? 0 : 1];
 
 	private static Dictionary<int, Origin> all = new();
+	/// <summary>It lies, grows or swims somewhere: the bosses without whom the place stays closed, null when this is not known about the thing.</summary>
+	public static string[] Found(int type) => all.TryGetValue(type, out var o) && o.k is ("fish" or "world" or "chest") ? o.b ?? Array.Empty<string>() : null;
 	public static void Load(Mod mod)
 	{
 		all = new();
@@ -517,7 +519,7 @@ internal static partial class Pages
 		// everything the book says about it elsewhere, about what is made of it and what it is made of
 		Round(new[] { type }.Concat(use.Take(12)).Concat(Real(type).Take(1).SelectMany(r => r.requiredItem).Select(q => q.type)).ToList(), More(type));
 		// a page that was begun for something too large and then left without a word
-		if (!pages.Any(p => p.Blocks.Any(q => q.b is Herd)))
+		if (!pages.Any(p => p.Blocks.Any(q => q.b is Herd or Titled { Herds: true })))
 			for (int i = pages.Count - 2; i > 0; i--)
 				if (!pages[i].Blocks.Any(q => Says(q.b)))
 					pages.RemoveAt(i);

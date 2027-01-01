@@ -222,12 +222,16 @@ internal static class GuideData
 	/// <summary>Name of a group of parts. The mod builds some of them like a machine, and two crates may have the same name.</summary>
 	public static string Group(string g, IEnumerable<int> any) => any.All(t => ContentSamples.ItemsByType[t].createTile == TileID.Banners) ? FargoGuide.T("AnyFlag") : System.Text.RegularExpressions.Regex.Replace(g, @"^(.+) (или|or) \1$", "$1");
 
+	/// <summary>"Comes in the Frost Moon" sounds as if the thing itself came: whoever drops it is named first.</summary>
+	private static string Who(int type, string s) => s != null && (s.StartsWith("Приходит в ") || s.StartsWith("Comes in the ") || s.StartsWith("Comes during ")) && Sources.Drops(type) is { Count: > 0 } l
+		? FargoGuide.T("AutoDrop", Lang.GetNPCNameValue(l[0].npc)) + ". " + s : s;
+
 	public static string Source(int type)
 	{
 		if (ByType.TryGetValue(type, out var e) && e.Lines.Length > 0)
-			return e.Lines[0];
+			return Who(type, e.Lines[0]);
 		if (Vanilla.TryGetValue(type, out var v))
-			return Sources.Named(new[] { type }, v[FargoGuide.Russian ? 0 : 1]);
+			return Who(type, Sources.Named(new[] { type }, v[FargoGuide.Russian ? 0 : 1]));
 		// ores and drops that only a conversion recipe makes: the words of their own page are the right ones
 		return Origin.Of(type) is { k: not "craft" } o && o.Text.Length > 0 ? o.Text : null;
 	}
@@ -479,6 +483,22 @@ internal static class Progress
 	/// <summary>Only Eternity Mode has this rule.</summary>
 	private static bool Eternal(DropRateInfo d) => d.conditions != null && d.conditions.Any(c => c.GetType().Name is "EModeDropCondition" or "EModeNotMasterDropCondition" or "FirstKillCondition" or "EModeEarlyBirdRewardDropCondition");
 
+	/// <summary>Rules that give several things out of a list, also those that stand inside of other rules.</summary>
+	private static IEnumerable<(int[] ids, int n)> Few(IItemDropRule r, int depth)
+	{
+		if (r == null || depth > 8)
+			yield break;
+		if (r is FewFromOptionsDropRule a && a.amount > 1)
+			yield return (a.dropIds, a.amount);
+		if (r is FewFromOptionsNotScaledWithLuckDropRule b && b.amount > 1)
+			yield return (b.dropIds, b.amount);
+		var inner = r is INestedItemDropRule ? r.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+			.SelectMany(f => f.GetValue(r) is IItemDropRule one ? new[] { one } : f.GetValue(r) is IItemDropRule[] some ? some : Array.Empty<IItemDropRule>()) : Array.Empty<IItemDropRule>();
+		foreach (var q in (r.ChainedRules ?? new()).Select(c => c.RuleToChain).Concat(inner))
+			foreach (var few in Few(q, depth + 1))
+				yield return few;
+	}
+
 	private static List<DropRateInfo> Report(List<IItemDropRule> rules)
 	{
 		var l = new List<DropRateInfo>();
@@ -487,6 +507,11 @@ internal static class Progress
 			{
 				int from = l.Count;
 				r.ReportDroprates(l, new DropRateInfoChainFeed(1f));
+				// "two of these four" is reported by the game as one of three
+				foreach (var few in Few(r, 0))
+					for (int i = from; i < l.Count; i++)
+						if (few.ids.Contains(l[i].itemId))
+							l[i] = l[i] with { dropRate = Math.Min(1, l[i].dropRate * few.n * (few.ids.Length - few.n + 1) / few.ids.Length) };
 				// this rule has a condition but forgets to report it
 				if (r is DropLocalPerClientAndResetsNPCMoneyTo0 { condition: { } hidden } own)
 					for (int i = from; i < l.Count; i++)
@@ -498,7 +523,7 @@ internal static class Progress
 						}
 			}
 			catch { }
-		return l.Where(d => d.itemId > 0 && !ItemID.Sets.CommonCoin[d.itemId] && (d.conditions == null || !d.conditions.Any(c => c.GetType().Name.StartsWith("Swarm")))).ToList();
+		return l.Where(d => d.itemId > 0 && !ItemID.Sets.CommonCoin[d.itemId] && (d.conditions == null || !d.conditions.Any(c => c.GetType().Name is "LockOutsideofCelebSeed" && !Main.tenthAnniversaryWorld || c.GetType().Name.StartsWith("Swarm")))).ToList();
 	}
 
 	/// <summary>

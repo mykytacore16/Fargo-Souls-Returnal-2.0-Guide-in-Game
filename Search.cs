@@ -19,7 +19,7 @@ namespace FargoGuide;
 internal static class Search
 {
 	/// <summary>The field stands on the upper edge of the book, the first row of the list begins at Top.</summary>
-	private const float X = 40, Y = -36, FieldW = 364, FieldH = 39, RowH = 33, Top = 8;
+	private const float X = 100, Y = -36, FieldW = 320, FieldH = 39, RowH = 33, Top = 8;
 	private const int Most = 8, Longest = 40;
 
 	private class Names { public Dictionary<string, string[]> items = new(), npcs = new(); public List<string[]> places = new(); }

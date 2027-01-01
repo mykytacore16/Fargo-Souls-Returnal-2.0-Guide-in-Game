@@ -261,6 +261,7 @@ internal static partial class Pages
 	private static void GuildCharms(Chapter c, string guild)
 	{
 		int step = c.k is "start" or "hm" ? Armory.Step(c.k) + 1 : Armory.Step(c.k);
-		Batch(Guilds.Charms(guild, step, 5).Select(t => { int seed = note++; return (Func<float, Block>)(w => new Stranger(t, seed, w)); }), "GuildCharms", false, new[] { 208f, 230, 260, 300 });
+		// the best two stand among the styles already
+		Batch(Guilds.Charms(guild, step, 7).Skip(2).Select(t => { int seed = note++; return (Func<float, Block>)(w => new Stranger(t, seed, w)); }), "GuildCharms", false, new[] { 208f, 230, 260, 300 });
 	}
 }

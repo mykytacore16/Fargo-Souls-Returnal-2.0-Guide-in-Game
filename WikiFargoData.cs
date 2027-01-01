@@ -265,11 +265,11 @@ internal static class Fargo
 	}
 
 	/// <summary>Name of the key a command is on, null when it has none.</summary>
-	private static string KeyName(ModKeybind k)
+	internal static string KeyName(ModKeybind k)
 	{
 		if (k?.GetAssignedKeys(InputMode.Keyboard).FirstOrDefault() is not { Length: > 0 } s)
 			return null;
-		return s switch { "OemPeriod" => ".", "OemComma" => ",", "OemMinus" => "-", "OemPlus" => "=", "OemTilde" => "~", "OemQuestion" => "/", "OemSemicolon" => ";", "OemQuotes" => "'", "OemOpenBrackets" => "[", "OemCloseBrackets" => "]", "OemPipe" => "\\", _ when s.StartsWith("Oem") => s[3..], _ when s.Length == 2 && s[0] == 'D' && char.IsDigit(s[1]) => s[1..], _ => s };
+		return s switch { "Mouse3" => FargoGuide.T("KeyWheel"), "OemPeriod" => ".", "OemComma" => ",", "OemMinus" => "-", "OemPlus" => "=", "OemTilde" => "~", "OemQuestion" => "/", "OemSemicolon" => ";", "OemQuotes" => "'", "OemOpenBrackets" => "[", "OemCloseBrackets" => "]", "OemPipe" => "\\", _ when s.StartsWith("Oem") => s[3..], _ when s.Length == 2 && s[0] == 'D' && char.IsDigit(s[1]) => s[1..], _ => s };
 	}
 	/// <summary>Key of the menu where active skills are given their keys, and of the menu that switches effects off.</summary>
 	public static string SkillMenu => Ask("key", () => KeyName(Get(Souls("FargowiltasSouls"), "ActiveSkillMenuKey") as ModKeybind));

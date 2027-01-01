@@ -514,6 +514,9 @@ internal static partial class Pages
 	{
 		static List<(int t, string s)> Real(string[][] l) => (l ?? Array.Empty<string[]>()).Select(q => (GuideData.Item(q[0]), q[FargoGuide.Russian ? 1 : 2])).Where(q => q.Item1 > 0 && q.Item1 != (WorldGen.crimson ? ItemID.Vilethorn : ItemID.CrimsonRod)).ToList();
 		var by = new[] { "melee", "ranged", "magic", "summon" }.Where(k => cls == null || cls == k).Select(k => (k, l: Real(e.wep.GetValueOrDefault(k)))).Where(q => q.l.Count > 0).ToList();
+		// the first tab tells about the event itself, weapons stand on the tabs of the classes
+		if (cls == null)
+			by.Clear();
 		bool first = true;
 		foreach (var (k, l) in by)
 		{
@@ -527,7 +530,7 @@ internal static partial class Pages
 			first = false;
 		}
 		var help = Real(e.help);
-		if (help.Count > 0)
+		if (help.Count > 0 && cls == null)
 		{
 			int seed = note;
 			note += 6;

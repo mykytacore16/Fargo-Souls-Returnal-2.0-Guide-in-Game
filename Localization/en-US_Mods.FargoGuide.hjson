@@ -1,4 +1,7 @@
-Keybinds.ToggleBook.DisplayName: Open the Guide
+Keybinds: {
+	ToggleBook.DisplayName: Open the Guide
+	LookUp.DisplayName: Page of the item under the mouse
+}
 
 Configs: {
 	Figure: {
@@ -159,8 +162,63 @@ UI: {
 	SetButton: Button of the book in the inventory
 	SetButtonSay: It can be dragged with the right mouse button.
 	SetButtonHome: Put the button back in its place
-	SetKey: Key of the book: {0}. It is changed in the settings of the game under Controls. All these settings are in the menu of mods too.
 	SetNoKey: none
+	TabBoss: About the boss: {0}
+	TabEvent: About the event: {0}
+	TabStage: About this stage: {0}
+	GearWhere: What to wear and to fight with depends on the class. Choose yours.
+	GearAgainst: Gear for the fight with the boss "{0}". There is no single right build. Below are three styles and replacements for everything, take what suits you.
+	GearEvent: Gear for the event "{0}". There is no single right build. Below are three styles and replacements for everything, take what suits you.
+	GearMany: Gear for the fight: {0}. There is no single right build. Below are three styles and replacements for everything, take what suits you.
+	GearStage: Gear for the stage "{0}". There is no single right build. Below are three styles and replacements for everything, take what suits you.
+	SwapOr: or
+	StyleSafe: Style: survive
+	StyleSafeText: Less damage to you and more health. Good for the first fight.
+	StyleMove: Style: dodge
+	StyleMoveText: Faster, higher and with a dash. For those who never stand still.
+	StyleHit: Style: hit harder
+	StyleHitText: A shorter fight, but mistakes cost more. When you know the attacks already.
+	StyleMore: Worth a try
+	StyleMoreText: There was no room for these in the styles, but somebody will like them best.
+	Pack: Pack your bag
+	PackText: Good for any class. A tick: it is with you.
+	BagCall: Calls the boss
+	BagPick: Pickaxe, power {0}%
+	BagHook: Hook
+	BagWings: Wings
+	BagLight: Lights the way
+	BagHeal: Heals
+	BagBuff: Potion for the fight
+	BagRows: Rows of the arena
+	BagNear: Heals in the arena
+	Classnew: Everything new
+	NewTitle: Everything new
+	NewText: What has become possible to make or get by the stage "{0}". The hammer: you can make it right now. The question mark: an event or a boss comes first. After that comes what you did not make earlier.
+	NewAcc: Accessories
+	NewArms: Weapons
+	NewArmor: Armor
+	NewTools: Wings, hooks, tools
+	NewBrew: Potions and food
+	OldNewAcc: Not made: accessories
+	OldNewArms: Not made: weapons
+	OldNewArmor: Not made: armor
+	OldNewTools: Not made: wings and hooks
+	OldNewBrew: Not made: potions and food
+	NewOld: Outdated by now
+	ForAll: Useful for any class
+	ForAllText: Good whatever you fight with. Beside it stands what may replace it.
+	FirstDo: First: {0}
+	FirstSide: Things with "?" need first: {0}
+	DropsIf: Drops {0}
+	A2NoFrost: Fire, poison, ichor and curses work. Frostburn does not.
+	PartsMore: "{0} and {1} more"
+	KeyLook: Page of a thing
+	KeyLookSay: Point at a thing in the bag, a chest or a shop and press this key. Once more leads back to the bag.
+	KeyBook: Open the book
+	KeyBookSay: To change a key, click it and press a new one.
+	KeyPress: press a key
+	KeyBusy: This key is also used for "{0}".
+	KeyWheel: mouse wheel
 	OtherMods: From other mods
 	OtherModsText: Chosen automatically by numbers and description, not checked.
 	AllNew: All new weapons
