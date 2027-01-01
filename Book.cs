@@ -259,6 +259,14 @@ internal static partial class Book
 	private static void Choose(int i)
 	{
 		bool same = Classes[i] == Class;
+		if (Card == global::FargoGuide.Lore.Settings)
+		{
+			// from the settings a class leads back to where the book was read
+			Back();
+			Class = Classes[i];
+			built = null;
+			return;
+		}
 		if (Card != 0)
 		{
 			Class = Classes[i];
@@ -736,7 +744,8 @@ internal static partial class Book
 		for (int i = 0; i < n; i++)
 		{
 			float x = start + i * step;
-			bool on = Classes[i] == Class, h = In(x, -52, w, 56);
+			// on the page of the settings only their own tongue is the chosen one
+			bool on = Classes[i] == Class && Card != global::FargoGuide.Lore.Settings, h = In(x, -52, w, 56);
 			Glide(ref classY[i], on ? -56 : h ? -52 : -47, .25f);
 			float y = classY[i];
 			Crisp(() =>

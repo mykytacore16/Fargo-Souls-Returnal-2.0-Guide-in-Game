@@ -27,7 +27,8 @@ internal static partial class Book
 		Crisp(() =>
 		{
 			Flap("TabUp", x, cogY, w, 64, Color.Lerp(new Color(132, 182, 214), Color.White, here ? .30f : on ? .22f : 0), here);
-			Piece("Cog", x + w / 2, cogY + 21, Color.White);
+			// in the middle of what is seen above the book, the room around it is the same on all sides
+			Medal("Cog", x + w / 2, cogY / 2 + 2.5f, Color.White);
 		});
 		if (!on)
 			return;
