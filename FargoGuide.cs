@@ -109,6 +109,7 @@ public class GuidePlayer : ModPlayer
 		Branches.Forget();
 		Guilds.Forget();
 		Book.Classless();
+		Crafting.Forget();
 		Herald.Forget();
 		Book.GiveKeys();
 		Hints.Settle(this);

@@ -33,7 +33,7 @@
 - **Души, артефакты и зачарования:** что входит, где взять каждую часть, что уже есть у вас.
 - **Крылья и бой:** какие крылья на каком этапе, как хук возвращает полёт, сколько блоков между рядами арены.
 - **Фермы для каждого этапа с чертежами,** проверенные по коду режима «Вечность». У вещи с маленьким шансом стоит ссылка на нужную ферму.
-- **Что я могу скрафтить:** зачарования и аксессуары для вашего этапа, что уже есть и чего не хватает, цена копии.
+- **Что я могу скрафтить:** на что хватает материалов прямо сейчас и всё новое на вашем этапе, по разделам: зачарования, аксессуары, оружие каждого класса, броня, крылья и крюки, зелья. У каждой вещи видно, каких частей не хватает.
 - **Арены на выбор:** простая, средняя и сложная, с пользой на каждом этапе. Постройки сняты в самой игре.
 - **Что купить, вместо того чтобы фармить,** и как заработать денег.
 - **Дома и биомы, счастье жителей, столбы.**
@@ -76,7 +76,7 @@ A complete guide to Fargo's Souls Returnal inside the game, in the form of a han
 - Souls, forces and enchantments: every part, where to get it and what you already have.
 - Wings and fights: the best wings of every stage, how a hook refills your flight, how far apart the rows of an arena belong.
 - Farms for every stage with plans, checked against the code of Eternity mode.
-- What can be crafted at your stage: what you have, what is missing, the price of a copy.
+- What you can craft right now and everything new on your stage, sorted: enchantments, accessories, weapons of every class, armor, wings and hooks, potions. Every thing shows which parts are missing.
 - Three arenas to choose from. All buildings are photographs taken in the game.
 - What to buy instead of farming, and how to earn money.
 - Houses, home-made biomes, happy residents and pylons.

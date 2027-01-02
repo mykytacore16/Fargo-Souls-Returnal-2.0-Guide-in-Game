@@ -184,6 +184,10 @@ UI: {
 	PackText: Good for any class. A tick: it is with you.
 	BagCall: Calls the boss
 	BagPick: Pickaxe, power {0}%
+	ToolPower: Power: {0}
+	ToolPick: pickaxe {0}%
+	ToolHammer: hammer {0}%
+	ToolAxe: axe {0}%
 	BagHook: Hook
 	BagWings: Wings
 	BagLight: Lights the way
@@ -191,20 +195,33 @@ UI: {
 	BagBuff: Potion for the fight
 	BagRows: Rows of the arena
 	BagNear: Heals in the arena
-	Classnew: Everything new
-	NewTitle: Everything new
-	NewText: What has become possible to make or get by the stage "{0}". The hammer: you can make it right now. The question mark: an event or a boss comes first. After that comes what you did not make earlier.
-	NewAcc: Accessories
-	NewArms: Weapons
-	NewArmor: Armor
-	NewTools: Wings, hooks, tools
-	NewBrew: Potions and food
-	OldNewAcc: Not made: accessories
-	OldNewArms: Not made: weapons
-	OldNewArmor: Not made: armor
-	OldNewTools: Not made: wings and hooks
-	OldNewBrew: Not made: potions and food
 	NewOld: Outdated by now
+	Pack_craft: What to craft
+	Pack_gear: Gear and fights
+	Pack_home: Home and residents
+	Pack_money: Money and farms
+	Pack_world: Creatures and world
+	Leaf_g_gear: Choosing gear
+	ShelfNow: Craft now
+	Shelf_ench: Enchantments
+	Shelf_acc: Accessories
+	Shelf_arms: Weapons
+	Shelf_armor: Armor
+	Shelf_tools: Wings and hooks
+	Shelf_brew: Potions and food
+	ShelfWhole_ench: Enchantments, forces, souls
+	ShelfWhole_tools: Wings, hooks, tools
+	ShelfArms: Weapons: {0}
+	ShelfReady: craft: {0}
+	ShelfFresh: new: {0}
+	ShelfCount: Things you have all materials for: {0}. Click a section, it also shows what came after the last boss.
+	ShelfNone: There are not enough materials for anything yet. Click a section to see what can be had by now.
+	ShelfMore: And {0} more, open the section
+	ShelfBoss: Everything you can craft or find before this fight: {0}. Hammer: you can craft it right now. Question mark: an event or a boss comes first.
+	ShelfStage: Everything you can craft or find on this stage: {0}. Hammer: you can craft it right now. Question mark: an event or a boss comes first.
+	ShelfRelics: Fargo enchantments, forces and souls that you can craft on your stage. The list grows after every boss.
+	ShelfWay: Everything new on your stage, sorted
+	ShelfEmpty: Nothing here yet.
 	ForAll: Useful for any class
 	ForAllText: Good whatever you fight with. Beside it stands what may replace it.
 	FirstDo: First: {0}
@@ -304,7 +321,7 @@ UI: {
 	Since: Available from chapter: {0}
 	EternityOnly: Eternity Mode only
 	HowTo: How to use it
-	HowToText: The arrows and the mouse wheel turn pages. Lists of bosses, events and souls are on the right, preparation and creatures on the left, search and classes at the top. The tab of a class opens its gear at once. Click any item, creature or place and the book opens its page. Right click an item for its recipe in Recipe Browser, right click an empty place to go back.
+	HowToText: The arrows and the mouse wheel turn pages. Lists of bosses, events and souls are on the right, crafting, preparation, creatures and the world on the left, search and classes at the top. The tab of a class opens its gear at once. Click any item, creature or place and the book opens its page. Right click an item for its recipe in Recipe Browser, right click an empty place to go back.
 	ShowAll: Open all chapters at once
 	OtherFigure: Click: another view
 	Classall: All classes

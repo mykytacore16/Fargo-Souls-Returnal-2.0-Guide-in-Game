@@ -55,7 +55,9 @@ internal static partial class Book
 	{
 		var t = Tex(name);
 		float ui = Main.UIScale;
-		int d = Dot, corner = name switch { "Back" or "BackDown" => 16, "TabLong" => 9, _ => 8 }, left = (int)MathF.Round((O.X + x * K) * ui), top = (int)MathF.Round((O.Y + y * K) * ui), wide = (int)MathF.Round((O.X + (x + w) * K) * ui) - left, high = (int)MathF.Round((O.Y + (y + h) * K) * ui) - top;
+		// Tab9 to Tab15 are low tongues: each is drawn for its own height, so its end is a half circle as well
+		bool low = name.Length > 3 && char.IsDigit(name[3]);
+		int d = Dot, corner = low ? (t.Height / 2 + 1) / 2 : name switch { "Back" or "BackDown" => 16, "TabLong" => 9, _ => 8 }, left = (int)MathF.Round((O.X + x * K) * ui), top = (int)MathF.Round((O.Y + y * K) * ui), wide = (int)MathF.Round((O.X + (x + w) * K) * ui) - left, high = (int)MathF.Round((O.Y + (y + h) * K) * ui) - top;
 		if (wide < 2 || high < 2)
 			return;
 		// at, size: dots of the screen; from, dots: of the picture
@@ -83,7 +85,13 @@ internal static partial class Book
 			l.Add((p, full - p, size - k, k));
 		}
 		Cut(across, wide, t.Width, false);
-		Cut(along, high, t.Height, name == "TabUp");
+		if (low)
+		{
+			along.Clear();
+			along.Add((0, high, 0, t.Height));
+		}
+		else
+			Cut(along, high, t.Height, name == "TabUp");
 		foreach (var (ay, sy, fy, ny) in along)
 			foreach (var (ax, sx, fx, nx) in across)
 			{
@@ -175,7 +183,7 @@ internal static partial class Book
 
 	private static Foot FootNow()
 	{
-		string title = Title(Chapter, Card) + (Card == 0 && Class != null && Chapter >= 0 && Chapter < GuideData.Handbook ? ", " + Guilds.Title(Class).ToLower() : "");
+		string title = Title(Chapter, Card) + (Card == 0 && Class != null && Chapter >= 0 && Chapter < GuideData.Handbook ? ", " + Guilds.Title(Class).ToLower() : Card == 0 && Chapter == Crafting.Chapter && Class != null ? ", " + Crafting.Name(Class).ToLower() : "");
 		return new Foot(Spread > 0 || Chapter >= 0 || Card != 0, Spread + 1 < Spreads || Card == 0 && Neighbour(1) >= 0,
 			trail.Count > 0 ? FargoGuide.T("BackTo", Title(trail.Peek().chapter, trail.Peek().card)) : null,
 			title + (Spreads > 1 ? $"  ·  {Spread + 1} / {Spreads}" : ""));

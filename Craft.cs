@@ -10,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace FargoGuide;
 
-/// <summary>What can be made of Fargo's enchantments and accessories: how far the player has come, what lies in the bags and what is still missing.</summary>
+/// <summary>What can be made of Fargo's enchantments, forces and souls: how far the player has come, what lies in the bags and what is still missing.</summary>
 internal static class Smithy
 {
 	/// <param name="Have">Share of the parts that are there, 1: everything.</param>
@@ -19,7 +19,10 @@ internal static class Smithy
 		public bool Ready => Have >= 1;
 	}
 
-	private static readonly string[] kinds = { "ench", "eternity", "acc", "force", "soul" };
+	private static readonly string[] kinds = { "ench", "force", "soul" }, worth = { "ench", "eternity", "acc", "force", "soul" };
+	/// <summary>It stands on the shelf of enchantments and souls, all other accessories have their own.</summary>
+	public static bool Relic(Entry e) => kinds.Contains(e.c);
+	public static IEnumerable<int> Types => All.Select(e => e.Type);
 	private static List<Entry> all;
 	private static List<Entry> All => all ??= GuideData.Items.Where(e => kinds.Contains(e.c) && e.Type > 0 && GuideData.Recipes(e.Type).Count > 0 && ContentSamples.ItemsByType[e.Type].accessory).OrderBy(e => e.Stage).ThenBy(e => Array.IndexOf(kinds, e.c)).ToList();
 	public static void Forget() => all = null;
@@ -58,19 +61,6 @@ internal static class Smithy
 		return l.Count == 0 ? (-1, l) : (l[0].Stage, l.Where(e => e.Stage == l[0].Stage).ToList());
 	}
 
-	/// <summary>Changes when something was made or found: then the pages have to be written anew.</summary>
-	public static int Stamp()
-	{
-		var h = new HashCode();
-		foreach (var m in Now())
-		{
-			h.Add(Collected.Had(m.Type));
-			foreach (var q in m.R.requiredItem)
-				h.Add(Math.Min(q.stack, Count(m.R, q)));
-		}
-		return h.ToHashCode();
-	}
-
 	// ---------- copies ----------
 	private static System.Reflection.MethodInfo dupable;
 	private static bool looked;
@@ -88,7 +78,7 @@ internal static class Smithy
 	}
 
 	/// <summary>What of Fargo's things is made of it.</summary>
-	public static List<int> Next(int type) => GuideData.AllUses(type).Where(t => t != type && GuideData.ByType.TryGetValue(t, out var e) && kinds.Contains(e.c)).OrderBy(t => GuideData.ByType[t].Stage).ToList();
+	public static List<int> Next(int type) => GuideData.AllUses(type).Where(t => t != type && GuideData.ByType.TryGetValue(t, out var e) && worth.Contains(e.c)).OrderBy(t => GuideData.ByType[t].Stage).ToList();
 }
 
 /// <summary>One thing to make: what it does, what it takes, what is there already, what it is good for later and what a copy costs.</summary>
@@ -271,11 +261,11 @@ internal class CraftLater : Block
 
 internal static partial class Pages
 {
-	/// <summary>What can be made now: first what is ready, then what lacks little, then what is new, and at the end what the next boss opens.</summary>
+	/// <summary>The shelf of enchantments and souls: first what is ready, then what lacks little, then what is new, and at the end what the next boss opens.</summary>
 	private static List<Page> Crafts(Chapter c)
 	{
 		New(0);
-		var title = new Heading(c.Name, .62f, rng.Next(1000));
+		var title = new Heading(Crafting.Whole(Crafting.Relics), .62f, rng.Next(1000));
 		Put(title, R(-4, 8), R(0, 5));
 		sheet.Mark(0, 0, title.W + 10, title.H + 4);
 		floor = title.H + 9;
@@ -287,7 +277,7 @@ internal static partial class Pages
 		int last = open.Select(m => m.E.Stage).DefaultIfEmpty(0).Max();
 		var fresh = open.Except(ready).Except(near).Where(m => m.E.Stage == last).Take(12).ToList();
 		var rest = open.Except(ready).Except(near).Except(fresh).OrderByDescending(m => m.E.Stage).ToList();
-		Write(c.Hint, .92f);
+		Write(FargoGuide.T("ShelfRelics"), .92f);
 		Write(FargoGuide.T(ready.Count > 0 ? "CraftCount" : "CraftNone", made.Count, now.Count, ready.Count), .92f, ready.Count > 0 ? Book.Green : Book.Faded);
 		float[] some = { 204, 212, 424 }, half = { 204, 212 };
 		void Cards(List<Smithy.Make> l, string head, bool hint)

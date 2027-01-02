@@ -113,16 +113,16 @@ internal class ClassLinks : Block
 		W = w;
 		text = Fit(FargoGuide.T("GearWhere"), w, .90f);
 		per = Math.Max(1, (int)(w / Cell));
-		H = text.Count * 20.5f + 8 + (Book.Classes.Length - 3 + per) / per * Cell;
+		H = text.Count * 20.5f + 8 + (Book.Classes.Length - 2 + per) / per * Cell;
 	}
 	public override void Draw(float x, float y)
 	{
 		Text(text, x, y, .90f, 20.5f, Book.Ink);
 		y += text.Count * 20.5f + 8;
-		// the first two tabs are no classes
-		for (int i = 2; i < Book.Classes.Length; i++)
+		// the first tab is no class
+		for (int i = 1; i < Book.Classes.Length; i++)
 		{
-			float cx = x + (i - 2) % per * Cell + Cell / 2, cy = y + (i - 2) / per * Cell + 20;
+			float cx = x + (i - 1) % per * Cell + Cell / 2, cy = y + (i - 1) / per * Cell + 20;
 			bool on = Book.In(cx - 22, cy - 22, 44, 44);
 			if (on)
 				Book.Ring(cx - 23, cy - 23, 46, 46, Book.Red, 1.8f, i, 1.1f);
@@ -141,13 +141,15 @@ internal class ClassLinks : Block
 
 internal static partial class Pages
 {
+	/// <summary>A recipe is the usual way to this thing, nobody drops or sells it.</summary>
+	internal static bool Usually(int t) => !Armory.Ours(t) ? GuideData.Recipes(t).Count > 0 : GuideData.ByType.TryGetValue(t, out var e) && e.cr == 1 || GuideData.Source(t) == null && GuideData.Recipes(t).Count > 0;
+
 	/// <summary>Where a thing comes from, in a few words.</summary>
 	internal static string Whence(int t)
 	{
 		if (!Armory.Ours(t))
 			return Armory.Way(t);
-		bool made = GuideData.ByType.TryGetValue(t, out var e) && e.cr == 1 || GuideData.Source(t) == null && GuideData.Recipes(t).Count > 0;
-		return made ? Info.Parts(t) : GuideData.Source(t) is { Length: > 0 } s ? Info.Short(s) : Armory.Way(t);
+		return Usually(t) ? Info.Parts(t) : GuideData.Source(t) is { Length: > 0 } s ? Info.Short(s) : Armory.Way(t);
 	}
 
 	/// <summary>The same, with the name of the one who drops it: the words alone often tell only how to call him.</summary>
@@ -173,7 +175,9 @@ internal static partial class Pages
 
 	private static (Chapter c, List<Page> l, HashSet<int> set) soon;
 	private static bool passed;
-	private static bool Ready(Chapter c, int t)
+	/// <summary>Somebody was beaten since: what his loot opens has to be counted anew.</summary>
+	internal static void Recount() => soon = default;
+	internal static bool Ready(Chapter c, int t)
 	{
 		if (ItemID.Sets.Deprecated[t])
 			return false;

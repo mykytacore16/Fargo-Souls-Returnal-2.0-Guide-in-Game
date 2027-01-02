@@ -25,6 +25,7 @@ internal static class Collected
 	private static readonly Dictionary<int, int> stored = new();
 	/// <summary>How many lie in Magic Storage, as it was looked at last.</summary>
 	public static int Stored(int type) => stored.GetValueOrDefault(type);
+	public static IEnumerable<int> Kept => stored.Keys;
 
 	public static void Reset() => fresh = false;
 

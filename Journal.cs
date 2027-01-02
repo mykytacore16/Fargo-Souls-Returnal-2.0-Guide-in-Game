@@ -493,11 +493,11 @@ internal static partial class Pages
 		// the Dragon Snatcher is described once, in the chapter of this world's evil
 		var minis = c.b.Where(b => b.Mini && (c.k is not ("eater" or "brain") || (c.k == "brain") == WorldGen.crimson)).ToList();
 		if (c.ev is 0 or 1 && Book.Class != null)
-			return Book.Class == New2 ? Novelties(c) : Dressed(c);
+			return Dressed(c);
 		if (c.ev == 1)
 			return Event(c);
 		if (c.ev == 2)
-			return c.k == "g_craft" ? Crafts(c) : Lessons(c);
+			return c.k == "g_craft" ? Shop(c) : Lessons(c);
 		if (c.ev == 3)
 			return Soul(c);
 		Portrait("Boss/" + c.k, c.Name, c.Sub, c.Hint);
@@ -763,9 +763,12 @@ internal static partial class Pages
 	{
 		helpers = new();
 		var all = GuideData.Items.Where(e => e.Stage == c.Index && e.Fits(Book.Class)).ToList();
-		// a stage without a boss: gear has its own tabs, and the list of new things names all of it
+		// a stage without a boss: gear has its own tabs, and the shelves of the workshop name all of it
 		if (c.b.Count == 0)
-			all.RemoveAll(e => ContentSamples.ItemsByType.TryGetValue(e.Type, out var i) && departments.Any(d => d.which(i)));
+		{
+			all.RemoveAll(e => ContentSamples.ItemsByType.TryGetValue(e.Type, out var i) && Crafting.Holds(i));
+			Place(w => new Further(0, Crafting.Chapter, GuideData.Chapters[Crafting.Chapter].Name, FargoGuide.T("ShelfWay"), 6, w), 300, 340);
+		}
 		var craft = all.Where(e => e.cr == 1 && GuideData.Recipes(e.Type).Count > 0).ToList();
 		var found = all.Where(e => !craft.Contains(e) && !looted.Contains(e.Type) && !ItemID.Sets.BossBag[e.Type]).ToList();
 		var good = craft.Where(e => order.Contains(e.c)).ToList();
@@ -835,7 +838,7 @@ internal static partial class Pages
 		Put(new Heading(FargoGuide.T("Handbook"), .50f, 11), 6, y);
 		sheet.Mark(0, y, Page.Width, 42);
 		y += 44;
-		for (int i = GuideData.Handbook; i < GuideData.Souls; i++)
+		foreach (int i in Book.Handbook)
 			if (Progress.Unlocked(i))
 				Line(i);
 		var ev = GuideData.Menu.SelectMany(m => m).Where(i => i >= GuideData.Bosses && i < GuideData.Handbook && Progress.Unlocked(i)).ToList();

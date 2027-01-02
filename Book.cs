@@ -30,7 +30,7 @@ internal static partial class Book
 	public static string Class;
 	private static string[] classes;
 	/// <summary>The classes of the game, then those that other mods have brought.</summary>
-	public static string[] Classes => classes ??= new[] { null, Pages.New2, "melee", "ranged", "magic", "summon" }.Concat(Guilds.All.Select(g => g.Key)).ToArray();
+	public static string[] Classes => classes ??= new[] { null, "melee", "ranged", "magic", "summon" }.Concat(Guilds.All.Select(g => g.Key)).ToArray();
 	internal static void Classless() => (classes, Class) = (null, null);
 
 	/// <summary>Where the reader came from by links, the last page on top.</summary>
@@ -130,6 +130,9 @@ internal static partial class Book
 	{
 		if (chapter >= 0 && !Progress.Unlocked(chapter))
 			return;
+		// a class belongs to a boss and a shelf to the workshop
+		if (Class != null && Crafting.Is(Class) != (chapter == Crafting.Chapter))
+			Class = null;
 		int far = Math.Abs(chapter - Chapter);
 		Flip(dir != 0 ? dir : chapter >= Chapter ? 1 : -1, dir != 0 ? 1 : 2 + far / 6);
 		Chapter = chapter;
@@ -146,6 +149,22 @@ internal static partial class Book
 		if (chapter < 0 || Progress.Unlocked(chapter))
 			Class = null;
 		Go(chapter);
+	}
+
+	/// <summary>A shelf of the workshop, null opens its first page.</summary>
+	public static void OpenShelf(string shelf)
+	{
+		if (Card == 0 && Chapter == Crafting.Chapter && Class == shelf && Spread == 0)
+			return;
+		Take(shelf, 0, Chapter != Crafting.Chapter ? Crafting.Chapter > Chapter ? 1 : -1 : Card != 0 || Crafting.Shelves.IndexOf(shelf) < Crafting.Shelves.IndexOf(Class) ? -1 : 1, 2);
+	}
+	private static void Take(string shelf, int spread, int dir, int leaves)
+	{
+		Flip(dir, leaves);
+		trail.Clear();
+		(Chapter, Card, Class, built) = (Crafting.Chapter, 0, shelf, null);
+		Build();
+		Spread = spread < 0 ? Spreads - 1 : spread;
 	}
 
 	/// <summary>Opens a chapter by a link: the way back is remembered.</summary>
@@ -232,10 +251,18 @@ internal static partial class Book
 			if (d < 0)
 				Back();
 		}
+		else if (Chapter == Crafting.Chapter && Crafting.Beside(Class, d, out var shelf))
+			// the shelves follow each other like chapters
+			Take(shelf, d > 0 ? 0 : -1, d, 1);
 		else if (d > 0 && Neighbour(1) is var n and >= 0)
 			Go(n, 0, 1);
 		else if (d < 0 && Chapter >= 0)
-			Go(Neighbour(-1), -1, -1);
+		{
+			if (Neighbour(-1) is var p && p >= 0 && p == Crafting.Chapter)
+				Take(Crafting.Shelves[^1], -1, -1, 1);
+			else
+				Go(p, -1, -1);
+		}
 	}
 
 	private static readonly HashSet<Keys> held = new();
@@ -293,7 +320,7 @@ internal static partial class Book
 	/// <summary>Next or previous open chapter in the order of the menu, -1 if there is none.</summary>
 	private static int Neighbour(int d)
 	{
-		var l = Chapter >= GuideData.Handbook && Chapter < GuideData.Souls ? Enumerable.Range(GuideData.Handbook, GuideData.Souls - GuideData.Handbook).ToList()
+		var l = Chapter >= GuideData.Handbook && Chapter < GuideData.Souls ? Handbook
 			: Chapter >= GuideData.Souls ? GuideData.Menu[3].Concat(GuideData.Menu[4]).ToList() : GuideData.Menu[0].Concat(GuideData.Menu[1]).Concat(GuideData.Menu[2]).ToList();
 		for (int i = l.IndexOf(Chapter) + d; i >= 0 && i < l.Count; i += d)
 			if (Progress.Unlocked(l[i]))
@@ -312,7 +339,7 @@ internal static partial class Book
 		var tint = Tint(Card != 0 ? Pages.Mood(Card) : Chapter >= 0 ? GuideData.Chapters[Chapter].k : "");
 		Paint = tint;
 		Accent = Color.Lerp(tint, new Color(52, 22, 26), .52f);
-		string key = $"{beaten}|{Chapter}|{Card}|{Class}|{Progress.Top()}|{GuideConfig.Instance.ShowAllChapters}{GuideConfig.Instance.ShowTricks}|{Terraria.Localization.Language.ActiveCulture.Name}|{Progress.Eternity}|{Main.GameMode}|{(Card == 0 && Chapter >= 0 && GuideData.Chapters[Chapter].k == "g_craft" ? Smithy.Stamp() : 0)}|{(Card == 0 && Chapter >= 0 && GuideData.Chapters[Chapter].k == "g_arena" ? ArenaKind.Key : "")}|{Rest:0.000}|{Main.UIScale:0.000}|{(Chapter >= 0 ? GuideData.Chapters[Chapter].b.Count(Progress.Down) : 0)}";
+		string key = $"{beaten}|{Chapter}|{Card}|{Class}|{Progress.Top()}|{GuideConfig.Instance.ShowAllChapters}{GuideConfig.Instance.ShowTricks}|{Terraria.Localization.Language.ActiveCulture.Name}|{Progress.Eternity}|{Main.GameMode}|{(Card == 0 && Chapter == Crafting.Chapter ? Crafting.Stamp() : 0)}|{(Card == 0 && Chapter >= 0 && GuideData.Chapters[Chapter].k == "g_arena" ? ArenaKind.Key : "")}|{Rest:0.000}|{Main.UIScale:0.000}|{(Chapter >= 0 ? GuideData.Chapters[Chapter].b.Count(Progress.Down) : 0)}";
 		if (key == built)
 			return;
 		built = key;
@@ -336,7 +363,7 @@ internal static partial class Book
 		if (Open || GuideData.Chapters.Count == 0)
 			return;
 		int n = ready++ - 150;
-		string[] own = { "Pixel", "Book", "Shadow", "Tab", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Cog", "Close", "Ask", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
+		string[] own = { "Pixel", "Book", "Shadow", "Tab", "Tab9", "Tab10", "Tab11", "Tab12", "Tab13", "Tab14", "Tab15", "TabLong", "Pill", "Back", "BackDown", "Bend", "TabUp", "Frame", "TabDown", "Board", "Sheet", "Row", "Bead", "Lens", "Turn", "TurnOn", "Gold", "GoldOn", "Hint", "Done", "Fold", "Ribbon", "Cover", "Inner", "Cross", "Cog", "Close", "Ask", "Check", "Hammer", "Tape", "Note", "Card", "Blot0", "Blot1", "Blot2", "Cup", "Drops" };
 		if (n < 0)
 			return;
 		if (n < own.Length)
@@ -456,6 +483,13 @@ internal static partial class Book
 			Add(pl.inventory); Add(pl.armor); Add(pl.bank.item); Add(pl.bank2.item); Add(pl.bank3.item); Add(pl.bank4.item);
 		}
 		return owned.GetValueOrDefault(type) + Collected.Stored(type);
+	}
+
+	/// <summary>Everything in the bags and storages with its number.</summary>
+	internal static IEnumerable<(int type, int n)> Bags()
+	{
+		_ = Owned(0);
+		return owned.Keys.Concat(Collected.Kept).Distinct().ToList().Select(t => (t, Owned(t)));
 	}
 
 	public static bool CanCraft(int type)
@@ -584,7 +618,7 @@ internal static partial class Book
 			int wheel = PlayerInput.ScrollWheelDeltaForUI;
 			// the game paints several times between two updates, and the same notch is still there every time: it counts once
 			PlayerInput.ScrollWheelDeltaForUI = 0;
-			if (wheel != 0 && !BarWheel(wheel) && !MenuWheel(wheel))
+			if (wheel != 0 && !BarWheel(wheel) && !MenuWheel(wheel) && !DrawerWheel(wheel))
 				Roll(wheel);
 		}
 		bool next = Struck(Keys.Right), previous = Struck(Keys.Left), leave = Struck(Keys.Back);
